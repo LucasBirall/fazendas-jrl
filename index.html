@@ -190,7 +190,7 @@
                 <option value="12">Dezembro</option>
               </select>
             </div>
-            <button type="button" onclick="resetarFiltroVisaoGeral()" class="px-3 py-2 rounded-xl border border-[#B8860B]/40 bg-[#FBF6E9] hover:bg-[#F5EBC8] text-[#9A7009] text-xs font-bold transition">
+            <button id="vg-btn-ano-atual" type="button" onclick="resetarFiltroVisaoGeral()" class="px-3 py-2 rounded-xl border border-[#B8860B]/40 bg-[#FBF6E9] hover:bg-[#F5EBC8] text-[#9A7009] text-xs font-bold transition">
               Ano Atual (2026)
             </button>
           </div>
@@ -1689,9 +1689,9 @@ function sincronizarSelectAnoVG() {
   const selAno = document.getElementById("vg-filtro-ano");
   if (!selAno) return;
   const anosSet = new Set([ANO_ATUAL_JRL]);
-  basePag.forEach(p => { const dt = (p.data || "").split("/"); if (dt[2]) anosSet.add(dt[2]); });
-  baseNf.forEach(n => { const dt = (n.data || "").split("/"); if (dt[2]) anosSet.add(dt[2]); });
-  DB.fechamentosCaixa.forEach(f => { const dt = (f.data || "").split("/"); if (dt[2]) anosSet.add(dt[2]); });
+  DB.pagamentosIndividuais.forEach(p => { const dt = (p.data || "").split("/"); if (dt[2] && /^\d{4}$/.test(dt[2])) anosSet.add(dt[2]); });
+  DB.notasFiscais.forEach(n => { const dt = (n.data || "").split("/"); if (dt[2] && /^\d{4}$/.test(dt[2])) anosSet.add(dt[2]); });
+  DB.fechamentosCaixa.forEach(f => { const dt = (f.data || "").split("/"); if (dt[2] && /^\d{4}$/.test(dt[2])) anosSet.add(dt[2]); });
   const anosOrdenados = Array.from(anosSet).sort().reverse();
   if (vgFiltroAno !== "ALL" && !anosOrdenados.includes(vgFiltroAno)) {
     vgFiltroAno = anosOrdenados[0] || ANO_ATUAL_JRL;
@@ -1701,7 +1701,13 @@ function sincronizarSelectAnoVG() {
 
   const selMes = document.getElementById("vg-filtro-mes");
   if (selMes) selMes.value = vgFiltroMes;
+  const btnAtual = document.getElementById("vg-btn-ano-atual");
+  if (btnAtual) btnAtual.textContent = `Ano Atual (${ANO_ATUAL_JRL})`;
 }
+
+// Garante que o select já abra com o ano atual selecionado, mesmo antes dos dados carregarem
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", sincronizarSelectAnoVG);
+else sincronizarSelectAnoVG();
 
 function aplicarFiltroVisaoGeral() {
   const selAno = document.getElementById("vg-filtro-ano");
@@ -1732,7 +1738,8 @@ function renderVisaoGeralFiltrada() {
 
   const pags = DB.pagamentosIndividuais.filter(p => passaFiltroPeriodo(p.data, vgFiltroAno, vgFiltroMes));
   const nfs = DB.notasFiscais.filter(n => passaFiltroPeriodo(n.data, vgFiltroAno, vgFiltroMes));
-  const sups = DB.suprimentos.filter(s => !s.data || passaFiltroPeriodo(s.data, vgFiltroAno, vgFiltroMes));
+  const dataValidaBR = (d) => /^\d{2}\/\d{2}\/\d{4}$/.test(String(d || ""));
+  const sups = DB.suprimentos.filter(s => !dataValidaBR(s.data) || passaFiltroPeriodo(s.data, vgFiltroAno, vgFiltroMes));
 
   document.getElementById("kpi-total-colab").textContent = DB.colaboradores.length.toLocaleString("pt-BR");
   const colabAtivosNoPeriodo = new Set(pags.map(p => normStr(p.colaborador)).filter(Boolean)).size;
@@ -1995,7 +2002,7 @@ function renderGraficosVisaoGeral(pagsFiltrados, nfsFiltradas, supsFiltrados) {
   if (c3) {
     destroyChart("fin");
     const map = {};
-    DB.pagamentosIndividuais.forEach(p => {
+    basePag.forEach(p => {
       map[p.fazenda] = (map[p.fazenda] || 0) + (p.tipo.startsWith("4") ? -p.valor : p.valor);
     });
     chartsVG.fin = new Chart(c3, {
@@ -2011,9 +2018,9 @@ function renderGraficosVisaoGeral(pagsFiltrados, nfsFiltradas, supsFiltrados) {
     destroyChart("nf");
     const meses = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
     const vals = Array(12).fill(0);
-    DB.notasFiscais.forEach(n => {
-      const m = parseInt((n.data.split("/")[1] || "0"), 10) - 1;
-      if (m >= 0 && m < 12) vals[m] += n.valor;
+    baseNf.forEach(n => {
+      const m = parseInt((String(n.data || "").split("/")[1] || "0"), 10) - 1;
+      if (m >= 0 && m < 12) vals[m] += (n.valor || 0);
     });
     chartsVG.nf = new Chart(c4, {
       type: "line",
