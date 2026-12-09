@@ -291,29 +291,64 @@
 
       <!-- ==================== TAB 2: FAZENDAS & TALHÕES ==================== -->
       <section id="tab-fazendas" class="tab-panel hidden space-y-6">
-        <div class="card-jrl p-4 sm:p-5">
-          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div class="card-jrl p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h3 class="text-base font-bold text-[#123524]">Cadastro de Fazendas & Talhões</h3>
-              <p class="text-xs text-gray-500">Clique no <strong>Código do Talhão</strong> para abrir os pagamentos realizados naquele talhão</p>
+              <h3 class="text-base font-bold text-[#123524]">Cadastro de Fazendas & Talhões · Custo e Execução por Hectare</h3>
+              <p class="text-xs text-gray-500">Filtre por período ou fazenda e clique no <strong>Código do Talhão</strong> para abrir os pagamentos e produção detalhada</p>
             </div>
-            <div class="flex flex-wrap gap-2 w-full sm:w-auto">
+            <div class="flex flex-wrap gap-2 w-full lg:w-auto">
+              <select id="talhao-filtro-ano" aria-label="Filtrar ano nos talhões" onchange="renderTalhoes()" class="px-3 py-2 rounded-xl border border-gray-300 text-xs font-bold text-[#123524] bg-white">
+                <option value="ALL">Todos os Anos</option>
+              </select>
+              <select id="talhao-filtro-mes" aria-label="Filtrar mês nos talhões" onchange="renderTalhoes()" class="px-3 py-2 rounded-xl border border-gray-300 text-xs font-bold text-[#123524] bg-white">
+                <option value="ALL">Todos os Meses</option>
+                <option value="01">Janeiro</option><option value="02">Fevereiro</option><option value="03">Março</option>
+                <option value="04">Abril</option><option value="05">Maio</option><option value="06">Junho</option>
+                <option value="07">Julho</option><option value="08">Agosto</option><option value="09">Setembro</option>
+                <option value="10">Outubro</option><option value="11">Novembro</option><option value="12">Dezembro</option>
+              </select>
               <select id="filtro-fazenda-talhao" aria-label="Filtrar fazenda nos talhões" onchange="renderTalhoes()" class="flex-1 sm:flex-none px-3 py-2 rounded-xl border border-gray-300 text-xs bg-white">
                 <option value="">Todas as Fazendas</option>
               </select>
               <input id="busca-talhao" aria-label="Buscar talhão" oninput="renderTalhoes()" type="text" placeholder="Buscar código ou talhão..." class="flex-1 sm:flex-none px-3 py-2 rounded-xl border border-gray-300 text-xs" />
+              <button type="button" onclick="exportarTalhoesCSV()" class="px-3.5 py-2 rounded-xl bg-[#B8860B] hover:bg-[#9A7009] text-white text-xs font-semibold transition cursor-pointer">
+                ⬇ Exportar CSV
+              </button>
             </div>
           </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="rounded-xl border border-gray-200 p-3 bg-gray-50/70">
+              <div class="text-[10px] font-bold uppercase text-gray-500">Área Total Filtrada</div>
+              <div id="talhao-kpi-area" class="text-base sm:text-lg font-extrabold text-[#123524] mt-0.5 tabular-nums">0,00 ha</div>
+            </div>
+            <div class="rounded-xl border border-gray-200 p-3 bg-emerald-50/50">
+              <div class="text-[10px] font-bold uppercase text-emerald-800">Investimento nos Talhões</div>
+              <div id="talhao-kpi-investido" class="text-base sm:text-lg font-extrabold text-emerald-900 mt-0.5 tabular-nums">R$ 0,00</div>
+            </div>
+            <div class="rounded-xl border border-gray-200 p-3 bg-amber-50/50">
+              <div class="text-[10px] font-bold uppercase text-amber-800">Custo Médio / Hectare</div>
+              <div id="talhao-kpi-custo-ha" class="text-base sm:text-lg font-extrabold text-amber-900 mt-0.5 tabular-nums">R$ 0,00/ha</div>
+            </div>
+            <div class="rounded-xl bg-[#123524] text-white p-3">
+              <div class="text-[10px] font-bold uppercase text-emerald-200">Executado em Hectares (Tipo 3)</div>
+              <div id="talhao-kpi-exec-ha" class="text-base sm:text-lg font-extrabold text-[#E5B94C] mt-0.5 tabular-nums">0,00 ha</div>
+            </div>
+          </div>
+
           <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse text-xs min-w-[640px]">
+            <table class="w-full text-left border-collapse text-xs min-w-[820px]">
               <thead>
                 <tr class="border-b border-gray-200 text-gray-500 uppercase bg-gray-50">
                   <th class="py-3 px-3">Fazenda / Propriedade</th>
                   <th class="py-3 px-3">Código do Talhão</th>
                   <th class="py-3 px-3">Nome do Talhão</th>
-                  <th class="py-3 px-3 text-center">Lançamentos</th>
-                  <th class="py-3 px-3 text-right">Total Pago no Talhão</th>
                   <th class="py-3 px-3 text-right">Área (ha)</th>
+                  <th class="py-3 px-3 text-center">Lanç.</th>
+                  <th class="py-3 px-3 text-right">Total Pago</th>
+                  <th class="py-3 px-3 text-right">Custo / ha</th>
+                  <th class="py-3 px-3 text-right">Execução (ha / %)</th>
                 </tr>
               </thead>
               <tbody id="tbody-talhoes" class="divide-y divide-gray-100"></tbody>
@@ -345,6 +380,9 @@
                 <option value="">Todas as Fazendas</option>
               </select>
               <input id="busca-equipe" aria-label="Buscar colaborador" oninput="equipePage=1; renderEquipe()" type="text" placeholder="Buscar colaborador..." class="flex-1 sm:flex-none px-3 py-2 rounded-xl border border-gray-300 text-xs" />
+              <button type="button" onclick="exportarEquipeCSV()" class="px-3.5 py-2 rounded-xl bg-[#B8860B] hover:bg-[#9A7009] text-white text-xs font-semibold transition cursor-pointer">
+                ⬇ Exportar CSV
+              </button>
             </div>
           </div>
 
@@ -363,7 +401,9 @@
             </div>
           </div>
 
-          <div class="overflow-x-auto">
+          <div id="cards-equipe-mobile" class="md:hidden space-y-2.5"></div>
+
+          <div class="hidden md:block overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs min-w-[780px]">
               <thead>
                 <tr class="border-b border-gray-200 text-gray-500 uppercase bg-gray-50">
@@ -403,6 +443,9 @@
                 <option value="10">Outubro</option><option value="11">Novembro</option><option value="12">Dezembro</option>
               </select>
               <button type="button" onclick="selecionarDataPagamento('TODAS')" id="btn-todas-datas" class="px-3 py-2 rounded-xl text-xs font-semibold border border-[#123524] text-[#123524] hover:bg-[#123524] hover:text-white transition">Ver Todas as Datas</button>
+              <button type="button" onclick="exportarFinanceiroCSV()" class="px-3 py-2 rounded-xl bg-[#B8860B] hover:bg-[#9A7009] text-white text-xs font-semibold transition cursor-pointer">
+                ⬇ Exportar CSV
+              </button>
             </div>
           </div>
           <div id="calendario-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5"></div>
@@ -454,9 +497,11 @@
               <div class="rounded-xl border border-gray-200 p-3.5">
                 <div class="text-[11px] uppercase text-gray-500 font-semibold">Lançamentos</div>
                 <div id="dia-kpi-regs" class="text-base sm:text-lg font-extrabold text-gray-900 mt-1">0</div>
-                <div class="text-[11px] text-gray-500">Registros</div>
+                <div id="dia-kpi-regs-sub" class="text-[11px] text-gray-500">Registros</div>
               </div>
             </div>
+
+            <div id="dia-alertas-auditoria" class="hidden rounded-xl border border-red-200 bg-red-50/70 p-3.5 text-xs space-y-2"></div>
 
             <div id="dia-conciliacao-bar" class="rounded-xl bg-amber-50 border border-amber-200 p-3 text-xs flex flex-wrap items-center justify-between gap-2 text-amber-950"></div>
             <div class="space-y-2.5" id="acordeao-fazendas-pagamentos"></div>
@@ -487,6 +532,9 @@
                 <option value="">Todas as Fazendas</option>
               </select>
               <input id="nf-busca" aria-label="Buscar fornecedor ou documento" oninput="nfPage=1; renderNotasFiscais()" type="text" placeholder="Buscar fornecedor, nº doc..." class="flex-1 sm:flex-none px-3 py-2 rounded-xl border border-gray-300 text-xs" />
+              <button type="button" onclick="exportarNotasFiscaisCSV()" class="px-3.5 py-2 rounded-xl bg-[#B8860B] hover:bg-[#9A7009] text-white text-xs font-semibold transition cursor-pointer">
+                ⬇ Exportar CSV
+              </button>
               <button type="button" onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-[#123524] text-white text-xs font-semibold hover:bg-[#1B4D36]">Imprimir</button>
             </div>
           </div>
@@ -511,7 +559,9 @@
             <div id="nf-resumo-mensal" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-2.5"></div>
           </div>
 
-          <div class="overflow-x-auto">
+          <div id="cards-notas-mobile" class="md:hidden space-y-2.5"></div>
+
+          <div class="hidden md:block overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs min-w-[780px]">
               <thead>
                 <tr class="border-b border-gray-200 text-gray-500 uppercase bg-gray-50">
@@ -1023,6 +1073,24 @@
   </div>
 </div>
 
+<!-- ==================== MODAL CONFIRMAÇÃO DE RECUSA ==================== -->
+<div id="confirm-recusa-modal" class="fixed inset-0 z-50 hidden bg-black/50 flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl max-w-sm w-full overflow-hidden shadow-2xl border border-[#2C6B4D]">
+    <div class="bg-[#123524] text-white p-4 flex items-center justify-between">
+      <h3 class="text-sm font-extrabold">Recusar Solicitação</h3>
+      <button type="button" aria-label="Fechar" onclick="fecharModalConfirmarRecusa()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold">✕</button>
+    </div>
+    <div class="p-4 space-y-3 text-xs">
+      <input type="hidden" id="recusa-req-id" />
+      <p id="recusa-req-texto" class="text-gray-700">Deseja recusar esta solicitação de acesso?</p>
+      <div class="flex justify-end gap-2 pt-1">
+        <button type="button" onclick="fecharModalConfirmarRecusa()" class="px-3.5 py-2 rounded-xl border border-gray-300 text-gray-700 font-semibold">Cancelar</button>
+        <button type="button" onclick="confirmarRecusaSolicitacao()" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold">Recusar Acesso</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <input id="input-import-snapshot-json" type="file" accept=".json,application/json" class="hidden" onchange="processarArquivoSnapshotJsonImportado(event)" />
 
 <script type="module">
@@ -1031,10 +1099,8 @@ import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.g
 import { getFirestore, doc, setDoc, deleteDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
 // ============================================================================
-// INTEGRAÇÃO OPCIONAL COM NUVEM (QUANDO CONFIGURADA PELO AMBIENTE)
+// INTEGRAÇÃO COM NUVEM (FIREBASE FIRESTORE)
 // ============================================================================
-// Se for usar a nuvem fora do ambiente que já fornece a configuração, cole aqui o
-// objeto firebaseConfig do seu projeto Firebase (apiKey, authDomain, projectId...).
 const FIREBASE_CONFIG_JRL = {
   apiKey: "AIzaSyD24BhGqmBFOh4rgLfuAkqkVcEW-IvBqzY",
   authDomain: "fazendas-jrl.firebaseapp.com",
@@ -1122,7 +1188,6 @@ window.getCloudUsersCache = function() {
   return cloudUsersList;
 };
 
-// ---------- Solicitações de acesso (coleção jrl_requests) ----------
 window.enviarSolicitacaoNuvem = async function(req) {
   try {
     await window.cloudReadyPromise;
@@ -1590,6 +1655,11 @@ let telemetriaAgente = [];
 let equipePage = 1, nfPage = 1;
 const PAGE_SIZE = 100;
 
+let ultimosTalhoesFiltrados = [];
+let ultimasLinhasEquipeFiltradas = [];
+let ultimosPagamentosFiltrados = [];
+let ultimasNotasFiltradas = [];
+
 function normStr(s) {
   return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toUpperCase();
 }
@@ -1694,6 +1764,30 @@ function classificarVerbaPagamento(tipoRaw, atividadeRaw = "") {
   }
 
   return "1";
+}
+
+function exportarDadosParaCSV(nomeArquivo, cabecalhos, linhas) {
+  const escaparCelula = (v) => {
+    const str = String(v == null ? "" : v).replace(/\r?\n/g, " ").trim();
+    if (str.includes(";") || str.includes('"')) {
+      return '"' + str.replace(/"/g, '""') + '"';
+    }
+    return str;
+  };
+  const conteudo = "\uFEFF" + [
+    cabecalhos.map(escaparCelula).join(";"),
+    ...linhas.map(l => l.map(escaparCelula).join(";"))
+  ].join("\n");
+
+  const blob = new Blob([conteudo], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = nomeArquivo;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
 }
 
 function parseCSVRows(text) {
@@ -2256,7 +2350,7 @@ async function executarAtualizacaoCompleta(manual, forcarReexecucao = false) {
 }
 
 // ============================================================================
-// 7. FINANCEIRO & CALENDÁRIO INTERATIVO DE PAGAMENTOS
+// 7. FINANCEIRO, CALENDÁRIO INTERATIVO & ALERTAS DE INCONSISTÊNCIAS
 // ============================================================================
 function aplicarFiltroPeriodoFinanceiro() {
   dataSelecionada = "TODAS";
@@ -2325,6 +2419,56 @@ function expandirTodasFazendasDia(expandir) {
   renderDetalhesDia();
 }
 
+function filtrarInconsistenciasFinanceiro(termo) {
+  const inp = document.getElementById("filtro-dia-busca");
+  if (!inp) return;
+  inp.value = inp.value === termo ? "" : termo;
+  renderDetalhesDia();
+}
+
+function renderAlertasAuditoriaFinanceira(lancamentos) {
+  const box = document.getElementById("dia-alertas-auditoria");
+  if (!box) return;
+
+  const semColab = lancamentos.filter(p => p.colaborador.startsWith("[Sem Colaborador"));
+  const semTalhao = lancamentos.filter(p => (!p.talhao || p.talhao === "-") && !p.fazenda.startsWith("ESCRITÓRIO") && p.fazenda !== "OUTROS PAGAMENTOS");
+  const descontosAltos = lancamentos.filter(p => (p.catCode === "4" || p.valor < 0) && Math.abs(p.valor) >= 500);
+
+  const totalAlertas = semColab.length + semTalhao.length + descontosAltos.length;
+  if (totalAlertas === 0) {
+    box.classList.add("hidden");
+    box.innerHTML = "";
+    return;
+  }
+
+  box.classList.remove("hidden");
+  box.innerHTML = `
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div class="font-extrabold text-red-900 uppercase">⚠️ Conferência & Alertas de Inconsistências (${totalAlertas} ponto(s) no período)</div>
+      <button type="button" onclick="filtrarInconsistenciasFinanceiro('')" class="text-[11px] font-bold text-red-800 underline">Limpar filtro de alerta</button>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      ${semColab.length > 0 ? `
+        <button type="button" onclick="filtrarInconsistenciasFinanceiro('[Sem Colaborador')"
+          class="px-2.5 py-1.5 rounded-lg bg-white border border-red-300 hover:bg-red-100 text-red-900 font-semibold text-left">
+          👤 <strong>${semColab.length}</strong> lançamento(s) sem colaborador informado
+        </button>
+      ` : ""}
+      ${semTalhao.length > 0 ? `
+        <span class="px-2.5 py-1.5 rounded-lg bg-white border border-amber-300 text-amber-900 font-semibold">
+          🌱 <strong>${semTalhao.length}</strong> lançamento(s) em fazenda sem código de talhão
+        </span>
+      ` : ""}
+      ${descontosAltos.length > 0 ? `
+        <button type="button" onclick="filtrarInconsistenciasFinanceiro('DESCONTO')"
+          class="px-2.5 py-1.5 rounded-lg bg-white border border-red-300 hover:bg-red-100 text-red-900 font-semibold text-left">
+          🔻 <strong>${descontosAltos.length}</strong> desconto(s) acima de R$ 500,00
+        </button>
+      ` : ""}
+    </div>
+  `;
+}
+
 function renderDetalhesDia() {
   const isTodas = dataSelecionada === "TODAS";
   const anoFin = document.getElementById("fin-filtro-ano")?.value || "ALL";
@@ -2354,6 +2498,9 @@ function renderDetalhesDia() {
     (!fazFiltro || canonFazenda(p.fazenda) === canonFazenda(fazFiltro)) &&
     (!q || normStr(p.colaborador + " " + p.atividade + " " + p.obs + " " + p.data + " " + p.tipo).includes(q))
   );
+  ultimosPagamentosFiltrados = doDia;
+
+  renderAlertasAuditoriaFinanceira(doDia);
 
   let d = 0, dQtd = 0, he = 0, heQtd = 0, prod = 0, prodQtd = 0, desc = 0, descQtd = 0;
   doDia.forEach(p => {
@@ -2436,47 +2583,96 @@ function renderDetalhesDia() {
         </button>
 
         ${aberta ? `
-          <div class="overflow-x-auto border-t border-gray-200">
-            <table class="w-full text-left border-collapse text-xs min-w-[760px]">
-              <thead>
-                <tr class="border-b border-gray-200 text-gray-500 uppercase bg-white">
-                  <th class="py-2.5 px-3">Data</th>
-                  <th class="py-2.5 px-3">Colaborador</th>
-                  <th class="py-2.5 px-3">Talhão</th>
-                  <th class="py-2.5 px-3">Tipo</th>
-                  <th class="py-2.5 px-3">Atividade / Cultivo</th>
-                  <th class="py-2.5 px-3">Observação</th>
-                  <th class="py-2.5 px-3 text-right">Qtd × Unit.</th>
-                  <th class="py-2.5 px-3 text-right">Valor Pago</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-gray-100">
-                ${itens.map(p => {
-                  const cat = p.catCode || classificarVerbaPagamento(p.tipo, p.atividade);
-                  const valExib = cat === "4" ? -Math.abs(p.valor) : p.valor;
-                  const semColab = p.colaborador.startsWith("[Sem Colaborador");
-                  const escColab = p.colaborador.replace(/'/g, "\\'");
-                  return `
-                    <tr class="hover:bg-gray-50">
-                      <td class="py-2 px-3 text-gray-600">${p.data}</td>
-                      <td class="py-2 px-3 font-bold ${semColab ? 'text-gray-500 italic' : 'text-[#123524] cursor-pointer underline'}" ${semColab ? "" : `onclick="abrirFichaColaborador('${escColab}')"`}>${p.colaborador}</td>
-                      <td class="py-2 px-3">${p.talhao}</td>
-                      <td class="py-2 px-3 font-semibold">${p.tipo}</td>
-                      <td class="py-2 px-3">${p.atividade} · <span class="text-gray-400">${p.cultivo}</span></td>
-                      <td class="py-2 px-3 text-gray-500">${p.obs || "-"}</td>
-                      <td class="py-2 px-3 text-right">${p.qtd} × ${fmtBRL(p.unitario)}</td>
-                      <td class="py-2 px-3 text-right font-extrabold ${cat === '4' ? 'text-red-700' : ''}">${fmtBRL(valExib)}</td>
-                    </tr>
-                  `;
-                }).join("")}
-              </tbody>
-            </table>
+          <div class="border-t border-gray-200">
+            <!-- Cartões mobile -->
+            <div class="md:hidden divide-y divide-gray-100">
+              ${itens.map(p => {
+                const cat = p.catCode || classificarVerbaPagamento(p.tipo, p.atividade);
+                const valExib = cat === "4" ? -Math.abs(p.valor) : p.valor;
+                const semColab = p.colaborador.startsWith("[Sem Colaborador");
+                const escColab = p.colaborador.replace(/'/g, "\\'");
+                return `
+                  <div class="p-3 space-y-1 text-xs">
+                    <div class="flex items-start justify-between gap-2">
+                      <span class="font-bold ${semColab ? 'text-gray-500 italic' : 'text-[#123524] underline'}" ${semColab ? "" : `onclick="abrirFichaColaborador('${escColab}')"`}>${p.colaborador}</span>
+                      <span class="font-extrabold shrink-0 ${cat === '4' ? 'text-red-700' : 'text-[#123524]'}">${fmtBRL(valExib)}</span>
+                    </div>
+                    <div class="text-[11px] text-gray-600">${p.data} · <strong>${p.tipo}</strong> · Talhão: ${p.talhao}</div>
+                    <div class="text-[11px] text-gray-500">${p.atividade} (${p.cultivo}) · ${p.qtd} × ${fmtBRL(p.unitario)}</div>
+                    ${p.obs ? `<div class="text-[10px] text-amber-800">Obs: ${p.obs}</div>` : ""}
+                  </div>
+                `;
+              }).join("")}
+            </div>
+
+            <!-- Tabela desktop -->
+            <div class="hidden md:block overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs min-w-[760px]">
+                <thead>
+                  <tr class="border-b border-gray-200 text-gray-500 uppercase bg-white">
+                    <th class="py-2.5 px-3">Data</th>
+                    <th class="py-2.5 px-3">Colaborador</th>
+                    <th class="py-2.5 px-3">Talhão</th>
+                    <th class="py-2.5 px-3">Tipo</th>
+                    <th class="py-2.5 px-3">Atividade / Cultivo</th>
+                    <th class="py-2.5 px-3">Observação</th>
+                    <th class="py-2.5 px-3 text-right">Qtd × Unit.</th>
+                    <th class="py-2.5 px-3 text-right">Valor Pago</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                  ${itens.map(p => {
+                    const cat = p.catCode || classificarVerbaPagamento(p.tipo, p.atividade);
+                    const valExib = cat === "4" ? -Math.abs(p.valor) : p.valor;
+                    const semColab = p.colaborador.startsWith("[Sem Colaborador");
+                    const escColab = p.colaborador.replace(/'/g, "\\'");
+                    return `
+                      <tr class="hover:bg-gray-50">
+                        <td class="py-2 px-3 text-gray-600">${p.data}</td>
+                        <td class="py-2 px-3 font-bold ${semColab ? 'text-gray-500 italic' : 'text-[#123524] cursor-pointer underline'}" ${semColab ? "" : `onclick="abrirFichaColaborador('${escColab}')"`}>${p.colaborador}</td>
+                        <td class="py-2 px-3">${p.talhao}</td>
+                        <td class="py-2 px-3 font-semibold">${p.tipo}</td>
+                        <td class="py-2 px-3">${p.atividade} · <span class="text-gray-400">${p.cultivo}</span></td>
+                        <td class="py-2 px-3 text-gray-500">${p.obs || "-"}</td>
+                        <td class="py-2 px-3 text-right">${p.qtd} × ${fmtBRL(p.unitario)}</td>
+                        <td class="py-2 px-3 text-right font-extrabold ${cat === '4' ? 'text-red-700' : ''}">${fmtBRL(valExib)}</td>
+                      </tr>
+                    `;
+                  }).join("")}
+                </tbody>
+              </table>
+            </div>
           </div>
         ` : ""}
       </div>
     `;
   }).join("");
   aplicarOrdenacaoTodasTabelas();
+}
+
+function exportarFinanceiroCSV() {
+  const linhas = ultimosPagamentosFiltrados.map(p => {
+    const cat = p.catCode || classificarVerbaPagamento(p.tipo, p.atividade);
+    const valExib = cat === "4" ? -Math.abs(p.valor) : p.valor;
+    return [
+      p.data,
+      p.fazenda,
+      p.talhao,
+      p.colaborador,
+      p.tipo,
+      p.atividade,
+      p.cultivo,
+      String(p.qtd).replace(".", ","),
+      p.unitario.toFixed(2).replace(".", ","),
+      valExib.toFixed(2).replace(".", ","),
+      p.obs || ""
+    ];
+  });
+  exportarDadosParaCSV(
+    `pagamentos-fazendas-jrl-${dataSelecionada === "TODAS" ? "periodo" : dataSelecionada.replace(/\//g, "-")}.csv`,
+    ["Data", "Fazenda", "Talhao", "Colaborador", "Tipo", "Atividade", "Cultivo", "Quantidade", "Valor Unitario (R$)", "Valor Pago (R$)", "Observacao"],
+    linhas
+  );
 }
 
 // ============================================================================
@@ -2494,6 +2690,7 @@ function renderNotasFiscais() {
     if (q && !normStr(n.fornecedor + " " + n.documento + " " + n.descricao + " " + n.fazenda + " " + n.vencimento).includes(q)) return false;
     return true;
   });
+  ultimasNotasFiltradas = filtradas;
 
   const tot = filtradas.reduce((s, n) => s + (n.valor || 0), 0);
   document.getElementById("nf-kpi-valor").textContent = fmtBRL(tot);
@@ -2524,14 +2721,38 @@ function renderNotasFiscais() {
   }).join("");
 
   const tbody = document.getElementById("tbody-notas-fiscais");
+  const mobileBox = document.getElementById("cards-notas-mobile");
   if (!filtradas.length) {
     tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-gray-400">Nenhum documento fiscal encontrado para os filtros selecionados.</td></tr>`;
+    if (mobileBox) mobileBox.innerHTML = `<div class="py-6 text-center text-xs text-gray-400 border rounded-xl">Nenhum documento fiscal encontrado.</div>`;
     renderControlesPaginacao("paginacao-nf", 0, 1, "setNfPage");
     return;
   }
 
   const start = (nfPage - 1) * PAGE_SIZE;
   const slice = filtradas.slice(start, start + PAGE_SIZE);
+
+  if (mobileBox) {
+    mobileBox.innerHTML = slice.map(n => {
+      const escForn = n.fornecedor.replace(/'/g, "\\'");
+      return `
+        <div class="p-3.5 rounded-xl border border-gray-200 bg-white space-y-1.5 text-xs">
+          <div class="flex items-start justify-between gap-2">
+            <button type="button" onclick="abrirRelatorioFornecedor('${escForn}')" class="text-left font-bold text-[#123524] underline">
+              ${n.fornecedor} ↗
+            </button>
+            <span class="font-extrabold text-[#123524] shrink-0">${fmtBRL(n.valor)}</span>
+          </div>
+          <div class="flex flex-wrap gap-2 text-[11px] text-gray-600">
+            <span>Emissão: <strong>${n.data}</strong></span>
+            <span>· Venc.: <strong class="text-amber-800">${n.vencimento}</strong></span>
+            <span>· Doc: <span class="font-mono">${n.documento}</span></span>
+          </div>
+          <div class="text-[11px] text-gray-500">${n.fazenda} · ${n.descricao}</div>
+        </div>
+      `;
+    }).join("");
+  }
 
   tbody.innerHTML = slice.map(n => {
     const escForn = n.fornecedor.replace(/'/g, "\\'");
@@ -2554,6 +2775,23 @@ function renderNotasFiscais() {
   }).join("");
   renderControlesPaginacao("paginacao-nf", filtradas.length, nfPage, "setNfPage");
   aplicarOrdenacaoTodasTabelas();
+}
+
+function exportarNotasFiscaisCSV() {
+  const linhas = ultimasNotasFiltradas.map(n => [
+    n.data,
+    n.vencimento,
+    n.documento,
+    n.fornecedor,
+    n.fazenda,
+    n.descricao,
+    (n.valor || 0).toFixed(2).replace(".", ",")
+  ]);
+  exportarDadosParaCSV(
+    "notas-fiscais-fazendas-jrl.csv",
+    ["Data Emissao", "Data Vencimento", "Numero Documento", "Fornecedor / Favorecido", "Fazenda / Destino", "Descricao", "Valor (R$)"],
+    linhas
+  );
 }
 
 function abrirRelatorioFornecedor(nomeFornecedor) {
@@ -2697,6 +2935,7 @@ function criarIndiceNotasPorColaborador(colaboradores, notas) {
 
 function renderEquipe() {
   const tbody = document.getElementById("tbody-equipe");
+  const mobileBox = document.getElementById("cards-equipe-mobile");
   if (!tbody) return;
 
   const anoEq = document.getElementById("equipe-filtro-ano")?.value || "ALL";
@@ -2733,6 +2972,7 @@ function renderEquipe() {
 
     return { c, qtdLanc: pags.length, qtdNf: nfsColab.length, totalAV, totalNF, totalSoma };
   });
+  ultimasLinhasEquipeFiltradas = linhasCalculadas;
 
   document.getElementById("equipe-kpi-av").textContent = fmtBRL(somaGeralAV);
   document.getElementById("equipe-kpi-nf").textContent = fmtBRL(somaGeralNF);
@@ -2743,6 +2983,27 @@ function renderEquipe() {
 
   const start = (equipePage - 1) * PAGE_SIZE;
   const slice = linhasCalculadas.slice(start, start + PAGE_SIZE);
+
+  if (mobileBox) {
+    mobileBox.innerHTML = slice.map(item => {
+      const { c, qtdLanc, totalAV, totalNF, totalSoma } = item;
+      const escNome = c.nome.replace(/'/g, "\\'");
+      return `
+        <button type="button" onclick="abrirFichaColaborador('${escNome}')"
+          class="w-full p-3.5 rounded-xl border border-gray-200 bg-white hover:border-[#B8860B] text-left space-y-1.5 text-xs">
+          <div class="flex items-start justify-between gap-2">
+            <span class="font-bold text-[#123524] underline">${c.nome}</span>
+            <span class="font-extrabold text-[#123524] shrink-0">${fmtBRL(totalSoma)}</span>
+          </div>
+          <div class="text-[11px] text-gray-500">${c.fazenda} · ${c.cargo} · ${qtdLanc} lanç.</div>
+          <div class="flex justify-between text-[11px] pt-1 border-t border-gray-100">
+            <span class="text-emerald-800 font-semibold">AV: ${fmtBRL(totalAV)}</span>
+            <span class="text-amber-800 font-semibold">NFs: ${fmtBRL(totalNF)}</span>
+          </div>
+        </button>
+      `;
+    }).join("");
+  }
 
   tbody.innerHTML = slice.map(item => {
     const { c, qtdLanc, qtdNf, totalAV, totalNF, totalSoma } = item;
@@ -2763,6 +3024,24 @@ function renderEquipe() {
   }).join("");
   renderControlesPaginacao("paginacao-equipe", lista.length, equipePage, "setEquipePage");
   aplicarOrdenacaoTodasTabelas();
+}
+
+function exportarEquipeCSV() {
+  const linhas = ultimasLinhasEquipeFiltradas.map(item => [
+    item.c.nome,
+    item.c.fazenda,
+    item.c.cargo,
+    item.c.cc,
+    item.qtdLanc,
+    item.totalNF.toFixed(2).replace(".", ","),
+    item.totalAV.toFixed(2).replace(".", ","),
+    item.totalSoma.toFixed(2).replace(".", ",")
+  ]);
+  exportarDadosParaCSV(
+    "equipe-rh-fazendas-jrl.csv",
+    ["Colaborador", "Fazenda", "Cargo", "Centro de Custo", "Lancamentos", "Notas Fiscais (R$)", "Pagamentos AV (R$)", "Total Geral (R$)"],
+    linhas
+  );
 }
 
 function setModoFichaColaborador(modo) {
@@ -2980,9 +3259,11 @@ function fecharFichaModal() {
 }
 
 // ============================================================================
-// 10. FAZENDAS, TALHÕES & UNIDADES
+// 10. FAZENDAS, TALHÕES & UNIDADES (CUSTO/HA & EXECUÇÃO)
 // ============================================================================
 function renderTalhoes() {
+  const anoTal = document.getElementById("talhao-filtro-ano")?.value || "ALL";
+  const mesTal = document.getElementById("talhao-filtro-mes")?.value || "ALL";
   const fazFiltro = document.getElementById("filtro-fazenda-talhao")?.value || "";
   const q = normStr(document.getElementById("busca-talhao")?.value || "");
   const tbody = document.getElementById("tbody-talhoes");
@@ -2993,23 +3274,59 @@ function renderTalhoes() {
     (!q || normStr(t.fazenda + " " + t.codigo + " " + t.nome).includes(q))
   );
 
-  if (!filtrados.length) {
-    tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-gray-400">Nenhum talhão encontrado para o filtro selecionado.</td></tr>`;
-    return;
-  }
+  const pagsPeriodo = DB.pagamentosIndividuais.filter(p => passaFiltroPeriodo(p.data, anoTal, mesTal));
 
-  tbody.innerHTML = filtrados.map(t => {
+  let somaAreaFiltrada = 0;
+  let somaTotalInvestido = 0;
+  let somaHaExecutado = 0;
+
+  const linhasCalculadas = filtrados.map(t => {
     const codNorm = normStr(t.codigo);
     const nomeNorm = normStr(t.nome);
-    const pagsTalhao = DB.pagamentosIndividuais.filter(p => {
+    const pagsTalhao = pagsPeriodo.filter(p => {
       const pt = normStr(p.talhao);
       return pt && pt !== "-" && (pt === codNorm || pt.includes(codNorm) || (nomeNorm.length > 3 && pt.includes(nomeNorm)));
     });
-    const totPago = pagsTalhao.reduce((s, p) => {
-      const cat = p.catCode || classificarVerbaPagamento(p.tipo, p.atividade);
-      return s + (cat === "4" ? -Math.abs(p.valor || 0) : (p.valor || 0));
-    }, 0);
 
+    let totPago = 0;
+    let haExecutado = 0;
+    pagsTalhao.forEach(p => {
+      const cat = p.catCode || classificarVerbaPagamento(p.tipo, p.atividade);
+      totPago += (cat === "4" ? -Math.abs(p.valor || 0) : (p.valor || 0));
+      const tipoNorm = normStr(p.tipo || "");
+      if (cat === "3" && (tipoNorm.includes("HECTARE") || /\bHA\b/.test(tipoNorm))) {
+        haExecutado += (Number(p.qtd) || 0);
+      }
+    });
+
+    const area = t.area || 0;
+    const custoPorHa = area > 0 ? totPago / area : 0;
+    const percExec = area > 0 ? (haExecutado / area) * 100 : 0;
+
+    somaAreaFiltrada += area;
+    somaTotalInvestido += totPago;
+    somaHaExecutado += haExecutado;
+
+    return { t, pagsTalhao, totPago, custoPorHa, haExecutado, percExec };
+  });
+  ultimosTalhoesFiltrados = linhasCalculadas;
+
+  const elArea = document.getElementById("talhao-kpi-area");
+  const elInv = document.getElementById("talhao-kpi-investido");
+  const elCustoHa = document.getElementById("talhao-kpi-custo-ha");
+  const elExecHa = document.getElementById("talhao-kpi-exec-ha");
+
+  if (elArea) elArea.textContent = `${somaAreaFiltrada.toFixed(2)} ha`;
+  if (elInv) elInv.textContent = fmtBRL(somaTotalInvestido);
+  if (elCustoHa) elCustoHa.textContent = `${fmtBRL(somaAreaFiltrada > 0 ? somaTotalInvestido / somaAreaFiltrada : 0)}/ha`;
+  if (elExecHa) elExecHa.textContent = `${somaHaExecutado.toFixed(2)} ha`;
+
+  if (!linhasCalculadas.length) {
+    tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-gray-400">Nenhum talhão encontrado para o filtro selecionado.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = linhasCalculadas.map(({ t, pagsTalhao, totPago, custoPorHa, haExecutado, percExec }) => {
     const escCod = t.codigo.replace(/'/g, "\\'");
     const escNome = t.nome.replace(/'/g, "\\'");
     const escFaz = t.fazenda.replace(/'/g, "\\'");
@@ -3018,19 +3335,45 @@ function renderTalhoes() {
       <tr class="hover:bg-emerald-50/40">
         <td class="py-2.5 px-3 font-semibold">${t.fazenda}</td>
         <td class="py-2.5 px-3">
-          <button type="button" onclick="abrirPagamentosTalhao('${escCod}', '${escNome}', '${escFaz}')"
+          <button type="button" onclick="abrirPagamentosTalhao('${escCod}', '${escNome}', '${escFaz}', '${anoTal}', '${mesTal}')"
             class="font-mono font-extrabold text-[#123524] hover:text-[#B8860B] underline cursor-pointer">
             ${t.codigo}
           </button>
         </td>
         <td class="py-2.5 px-3 font-bold text-gray-800">${t.nome}</td>
+        <td class="py-2.5 px-3 text-right font-semibold text-gray-700">${(t.area || 0).toFixed(2)} ha</td>
         <td class="py-2.5 px-3 text-center"><span class="px-2 py-0.5 rounded-full bg-gray-100 text-gray-700 font-semibold">${pagsTalhao.length}</span></td>
         <td class="py-2.5 px-3 text-right font-extrabold text-[#123524]">${fmtBRL(totPago)}</td>
-        <td class="py-2.5 px-3 text-right font-semibold text-gray-700">${(t.area || 0).toFixed(2)} ha</td>
+        <td class="py-2.5 px-3 text-right font-bold text-amber-900">${fmtBRL(custoPorHa)}/ha</td>
+        <td class="py-2.5 px-3 text-right">
+          ${haExecutado > 0 ? `
+            <span class="font-bold text-blue-900">${haExecutado.toFixed(2)} ha</span>
+            <span class="ml-1 px-1.5 py-0.5 rounded text-[10px] font-bold ${percExec >= 100 ? 'badge-ok' : 'badge-warn'}">${percExec.toFixed(0)}%</span>
+          ` : `<span class="text-gray-400">0,00 ha</span>`}
+        </td>
       </tr>
     `;
   }).join("");
   aplicarOrdenacaoTodasTabelas();
+}
+
+function exportarTalhoesCSV() {
+  const linhas = ultimosTalhoesFiltrados.map(({ t, pagsTalhao, totPago, custoPorHa, haExecutado, percExec }) => [
+    t.fazenda,
+    t.codigo,
+    t.nome,
+    (t.area || 0).toFixed(2).replace(".", ","),
+    pagsTalhao.length,
+    totPago.toFixed(2).replace(".", ","),
+    custoPorHa.toFixed(2).replace(".", ","),
+    haExecutado.toFixed(2).replace(".", ","),
+    percExec.toFixed(1).replace(".", ",") + "%"
+  ]);
+  exportarDadosParaCSV(
+    "fazendas-talhoes-custo-hectare-jrl.csv",
+    ["Fazenda", "Codigo Talhao", "Nome Talhao", "Area (ha)", "Lancamentos", "Total Pago (R$)", "Custo por Hectare (R$/ha)", "Executado (ha)", "% Executado"],
+    linhas
+  );
 }
 
 let talhaoModalContext = null;
@@ -3208,6 +3551,10 @@ function renderConteudoPagamentosTalhao(anoSel, mesSel, tipoFiltro) {
               <strong>${areaTalhaoHa.toFixed(2)} ha</strong>
             </div>
             <div class="flex justify-between">
+              <span class="text-emerald-200">Custo Médio por Hectare:</span>
+              <strong class="text-amber-300">${fmtBRL(tot / areaTalhaoHa)}/ha</strong>
+            </div>
+            <div class="flex justify-between">
               <span class="text-emerald-200">Executado em Hectares (Tipo 3):</span>
               <strong class="text-amber-300">${totalHectaresFeitos.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ha (${percConcluidoHa.toFixed(0)}%)</strong>
             </div>
@@ -3373,15 +3720,17 @@ function abrirRelatorioUnidadeEspecifica(nomeUnidade) {
 
 function abrirRelatorioUnidadesModal() {
   document.getElementById("unidade-modal-titulo").textContent = "Comparativo Geral das 12 Unidades";
-  document.getElementById("unidade-modal-sub").textContent = "Consolidado de Pagamentos AV e Notas Fiscais por unidade";
+  document.getElementById("unidade-modal-sub").textContent = "Consolidado geral de equipe, pagamentos AV e notas fiscais por propriedade";
+
   document.getElementById("unidade-modal-body").innerHTML = `
     <div class="overflow-x-auto border rounded-xl">
-      <table class="w-full text-left border-collapse text-xs min-w-[620px]">
+      <table class="w-full text-left border-collapse text-xs min-w-[600px]">
         <thead class="bg-gray-50 text-gray-500 uppercase">
           <tr>
             <th class="py-2.5 px-3">Unidade</th>
             <th class="py-2.5 px-3">Tipo</th>
             <th class="py-2.5 px-3 text-right">Área (ha)</th>
+            <th class="py-2.5 px-3 text-center">Equipe</th>
             <th class="py-2.5 px-3 text-right">Pagamentos AV</th>
             <th class="py-2.5 px-3 text-right">Notas Fiscais</th>
             <th class="py-2.5 px-3 text-right">Total Geral</th>
@@ -3390,20 +3739,22 @@ function abrirRelatorioUnidadesModal() {
         <tbody class="divide-y divide-gray-100">
           ${UNIDADES_12.map(u => {
             const canU = canonFazenda(u.nome);
-            const totP = DB.pagamentosIndividuais.filter(p => canonFazenda(p.fazenda) === canU).reduce((s, p) => {
+            const eq = DB.colaboradores.filter(c => canonFazenda(c.fazenda) === canU).length;
+            const pg = DB.pagamentosIndividuais.filter(p => canonFazenda(p.fazenda) === canU).reduce((s, p) => {
               const cat = p.catCode || classificarVerbaPagamento(p.tipo, p.atividade);
               return s + (cat === "4" ? -Math.abs(p.valor) : p.valor);
             }, 0);
-            const totN = DB.notasFiscais.filter(n => canonFazenda(n.fazenda) === canU).reduce((s, n) => s + (n.valor || 0), 0);
+            const nf = DB.notasFiscais.filter(n => canonFazenda(n.fazenda) === canU).reduce((s, n) => s + (n.valor || 0), 0);
             const escUnid = u.nome.replace(/'/g, "\\'");
             return `
-              <tr class="hover:bg-gray-50 cursor-pointer" onclick="abrirRelatorioUnidadeEspecifica('${escUnid}')">
+              <tr class="hover:bg-emerald-50/40 cursor-pointer" onclick="abrirRelatorioUnidadeEspecifica('${escUnid}')">
                 <td class="py-2 px-3 font-bold text-[#123524] underline">${u.nome}</td>
                 <td class="py-2 px-3">${u.tipo}</td>
-                <td class="py-2 px-3 text-right">${u.ha.toFixed(2)}</td>
-                <td class="py-2 px-3 text-right font-bold">${fmtBRL(totP)}</td>
-                <td class="py-2 px-3 text-right">${fmtBRL(totN)}</td>
-                <td class="py-2 px-3 text-right font-extrabold text-[#123524]">${fmtBRL(totP + totN)}</td>
+                <td class="py-2 px-3 text-right">${u.ha.toFixed(2)} ha</td>
+                <td class="py-2 px-3 text-center">${eq}</td>
+                <td class="py-2 px-3 text-right font-semibold">${fmtBRL(pg)}</td>
+                <td class="py-2 px-3 text-right font-semibold">${fmtBRL(nf)}</td>
+                <td class="py-2 px-3 text-right font-extrabold text-[#123524]">${fmtBRL(pg + nf)}</td>
               </tr>
             `;
           }).join("")}
@@ -3415,75 +3766,21 @@ function abrirRelatorioUnidadesModal() {
   aplicarOrdenacaoTodasTabelas();
 }
 
-function fecharUnidadeModal() {
-  document.getElementById("unidade-modal").classList.add("hidden");
-}
+function fecharUnidadeModal() { document.getElementById("unidade-modal").classList.add("hidden"); }
 
 // ============================================================================
-// 11. VISÃO GERAL, FILTROS, DIAGNÓSTICO & USUÁRIOS
+// 11. FILTRO DE PERÍODO & GRÁFICOS DA VISÃO GERAL
 // ============================================================================
-function fmtBRL(v) {
-  return (v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-}
-
-function renderControlesPaginacao(containerId, totalItens, paginaAtual, onPageChangeFnName) {
-  const el = document.getElementById(containerId);
-  if (!el) return;
-  const totalPaginas = Math.max(1, Math.ceil(totalItens / PAGE_SIZE));
-  if (totalItens <= PAGE_SIZE) {
-    el.innerHTML = `<span>Exibindo <strong>${totalItens.toLocaleString("pt-BR")}</strong> registro(s).</span>`;
-    return;
-  }
-  const ini = (paginaAtual - 1) * PAGE_SIZE + 1;
-  const fim = Math.min(totalItens, paginaAtual * PAGE_SIZE);
-  el.innerHTML = `
-    <span>Exibindo <strong>${ini.toLocaleString("pt-BR")}</strong> a <strong>${fim.toLocaleString("pt-BR")}</strong> de <strong>${totalItens.toLocaleString("pt-BR")}</strong> registros</span>
-    <div class="flex items-center gap-1.5">
-      <button type="button" ${paginaAtual <= 1 ? "disabled" : ""} onclick="${onPageChangeFnName}(1)" class="px-2.5 py-1 rounded border bg-white disabled:opacity-40">«</button>
-      <button type="button" ${paginaAtual <= 1 ? "disabled" : ""} onclick="${onPageChangeFnName}(${paginaAtual - 1})" class="px-2.5 py-1 rounded border bg-white disabled:opacity-40">‹</button>
-      <span class="px-2 font-semibold">${paginaAtual}/${totalPaginas}</span>
-      <button type="button" ${paginaAtual >= totalPaginas ? "disabled" : ""} onclick="${onPageChangeFnName}(${paginaAtual + 1})" class="px-2.5 py-1 rounded border bg-white disabled:opacity-40">›</button>
-      <button type="button" ${paginaAtual >= totalPaginas ? "disabled" : ""} onclick="${onPageChangeFnName}(${totalPaginas})" class="px-2.5 py-1 rounded border bg-white disabled:opacity-40">»</button>
-    </div>
-  `;
-}
-
-function setEquipePage(p) { equipePage = p; renderEquipe(); }
-function setNfPage(p) { nfPage = p; renderNotasFiscais(); }
-
-function sincronizarSelectAnoVG() {
-  const anosSet = new Set([ANO_ATUAL_JRL]);
-  DB.pagamentosIndividuais.forEach(p => { const dt = (p.data || "").split("/"); if (dt[2] && /^\d{4}$/.test(dt[2])) anosSet.add(dt[2]); });
-  DB.notasFiscais.forEach(n => { const dt = (n.data || "").split("/"); if (dt[2] && /^\d{4}$/.test(dt[2])) anosSet.add(dt[2]); });
-  DB.fechamentosCaixa.forEach(f => { const dt = (f.data || "").split("/"); if (dt[2] && /^\d{4}$/.test(dt[2])) anosSet.add(dt[2]); });
-  const anosOrdenados = Array.from(anosSet).sort().reverse();
-
-  ["vg-filtro-ano", "equipe-filtro-ano", "fin-filtro-ano", "nf-filtro-ano"].forEach(id => {
-    const sel = document.getElementById(id);
-    if (!sel) return;
-    const prev = sel.dataset.initialized ? sel.value : ANO_ATUAL_JRL;
-    sel.innerHTML = `<option value="ALL">Todos os Anos</option>` + anosOrdenados.map(a => `<option value="${a}">${a}</option>`).join("");
-    sel.value = (prev === "ALL" || anosOrdenados.includes(prev)) ? prev : ANO_ATUAL_JRL;
-    sel.dataset.initialized = "1";
-  });
-
-  ["vg-filtro-mes", "equipe-filtro-mes", "fin-filtro-mes", "nf-filtro-mes"].forEach(id => {
-    const sel = document.getElementById(id);
-    if (!sel) return;
-    if (!sel.dataset.initialized) {
-      sel.value = MES_ATUAL_JRL;
-      sel.dataset.initialized = "1";
-    }
-  });
-
-  const btnAtual = document.getElementById("vg-btn-periodo-atual");
-  if (btnAtual) btnAtual.textContent = `Mês Atual (${MES_ATUAL_JRL}/${ANO_ATUAL_JRL})`;
-}
+let chartsMap = {};
 
 function aplicarFiltroVisaoGeral() {
-  vgFiltroAno = document.getElementById("vg-filtro-ano")?.value || vgFiltroAno;
-  vgFiltroMes = document.getElementById("vg-filtro-mes")?.value || vgFiltroMes;
-  renderVisaoGeralFiltrada();
+  const selAno = document.getElementById("vg-filtro-ano");
+  const selMes = document.getElementById("vg-filtro-mes");
+  vgFiltroAno = selAno ? selAno.value : ANO_ATUAL_JRL;
+  vgFiltroMes = selMes ? selMes.value : MES_ATUAL_JRL;
+  renderVisaoGeral();
+  renderPainelUnidadesVG();
+  renderGraficosVisaoGeral();
 }
 
 function resetarFiltroVisaoGeral() {
@@ -3491,403 +3788,626 @@ function resetarFiltroVisaoGeral() {
   vgFiltroMes = MES_ATUAL_JRL;
   const selAno = document.getElementById("vg-filtro-ano");
   const selMes = document.getElementById("vg-filtro-mes");
-  if (selAno) selAno.value = ANO_ATUAL_JRL;
-  if (selMes) selMes.value = MES_ATUAL_JRL;
-  renderVisaoGeralFiltrada();
+  if (selAno) selAno.value = vgFiltroAno;
+  if (selMes) selMes.value = vgFiltroMes;
+  aplicarFiltroVisaoGeral();
 }
 
-function renderVisaoGeralFiltrada() {
-  sincronizarSelectAnoVG();
-  const nomesMes = {
+function renderVisaoGeral() {
+  const nomesMeses = {
     "01": "Janeiro", "02": "Fevereiro", "03": "Março", "04": "Abril",
     "05": "Maio", "06": "Junho", "07": "Julho", "08": "Agosto",
     "09": "Setembro", "10": "Outubro", "11": "Novembro", "12": "Dezembro"
   };
+
   const resumoEl = document.getElementById("vg-filtro-resumo");
-  if (resumoEl) resumoEl.innerHTML = `Período ativo: <strong>${vgFiltroAno === "ALL" ? "Todos os Anos" : vgFiltroAno} · ${vgFiltroMes === "ALL" ? "Todos os Meses" : nomesMes[vgFiltroMes]}</strong>`;
+  if (resumoEl) {
+    const labelAno = vgFiltroAno === "ALL" ? "Todos os Anos" : vgFiltroAno;
+    const labelMes = vgFiltroMes === "ALL" ? "Todos os Meses" : (nomesMeses[vgFiltroMes] || vgFiltroMes);
+    resumoEl.innerHTML = `Período ativo: <strong>${labelMes} / ${labelAno}</strong>`;
+  }
 
-  const pags = DB.pagamentosIndividuais.filter(p => passaFiltroPeriodo(p.data, vgFiltroAno, vgFiltroMes));
-  const nfs = DB.notasFiscais.filter(n => passaFiltroPeriodo(n.data, vgFiltroAno, vgFiltroMes));
+  const pagsFilt = DB.pagamentosIndividuais.filter(p => passaFiltroPeriodo(p.data, vgFiltroAno, vgFiltroMes));
+  const nfsFilt = DB.notasFiscais.filter(n => passaFiltroPeriodo(n.data, vgFiltroAno, vgFiltroMes));
 
-  document.getElementById("kpi-unidades-label").textContent = `${UNIDADES_12.length} Unidades`;
-  document.getElementById("kpi-talhoes-sub").textContent = `${DB.talhoes.length} talhões cadastrados`;
-  document.getElementById("badge-talhao-count").textContent = String(DB.talhoes.length);
-  document.getElementById("kpi-total-colab").textContent = DB.colaboradores.length.toLocaleString("pt-BR");
-  document.getElementById("badge-equipe-count").textContent = DB.colaboradores.length.toLocaleString("pt-BR");
-  document.getElementById("badge-pag-count").textContent = DB.pagamentosIndividuais.length.toLocaleString("pt-BR");
-  document.getElementById("badge-nf-count").textContent = DB.notasFiscais.length.toLocaleString("pt-BR");
-
-  const colabAtivosNoPeriodo = new Set(pags.map(p => normStr(p.colaborador)).filter(Boolean)).size;
-  const colabSubEl = document.getElementById("kpi-colab-filtro-sub");
-  if (colabSubEl) colabSubEl.textContent = `Com lançamento: ${colabAtivosNoPeriodo}`;
-
-  const totPagIndiv = pags.reduce((a, b) => {
-    const cat = b.catCode || classificarVerbaPagamento(b.tipo, b.atividade);
-    return a + (cat === "4" ? -Math.abs(b.valor) : b.valor);
+  const totPag = pagsFilt.reduce((s, p) => {
+    const cat = p.catCode || classificarVerbaPagamento(p.tipo, p.atividade);
+    return s + (cat === "4" ? -Math.abs(p.valor) : p.valor);
   }, 0);
-  document.getElementById("kpi-caixa-pago").textContent = fmtBRL(totPagIndiv);
-  document.getElementById("kpi-caixa-qtd").textContent = `${pags.length.toLocaleString("pt-BR")} lançamentos`;
+  const totNf = nfsFilt.reduce((s, n) => s + (n.valor || 0), 0);
+  const colabsComPgto = new Set(pagsFilt.map(p => normStr(p.colaborador))).size;
 
-  const totNF = nfs.reduce((a, b) => a + (b.valor || 0), 0);
-  document.getElementById("kpi-nf-total").textContent = fmtBRL(totNF);
-  document.getElementById("kpi-nf-qtd").textContent = `${nfs.length.toLocaleString("pt-BR")} documentos`;
+  const areaTotal = DB.talhoes.reduce((s, t) => s + (t.area || 0), 0);
+  const elTalSub = document.getElementById("kpi-talhoes-sub");
+  if (elTalSub) elTalSub.textContent = `${DB.talhoes.length} talhões · ${areaTotal.toFixed(2)} ha`;
 
-  renderPainelUnidadesVG();
-  renderGraficosVisaoGeral(pags, nfs);
+  document.getElementById("kpi-total-colab").textContent = DB.colaboradores.length.toLocaleString("pt-BR");
+  document.getElementById("kpi-colab-filtro-sub").textContent = `Com lançamento: ${colabsComPgto}`;
+  document.getElementById("kpi-caixa-pago").textContent = fmtBRL(totPag);
+  document.getElementById("kpi-caixa-qtd").textContent = `${pagsFilt.length.toLocaleString("pt-BR")} lançamento(s)`;
+  document.getElementById("kpi-nf-total").textContent = fmtBRL(totNf);
+  document.getElementById("kpi-nf-qtd").textContent = `${nfsFilt.length.toLocaleString("pt-BR")} documento(s)`;
 }
 
-let vgCharts = {};
-function renderGraficosVisaoGeral(pags, nfs) {
-  const destroyChart = (key) => { if (vgCharts[key]) { vgCharts[key].destroy(); vgCharts[key] = null; } };
+function renderGraficosVisaoGeral() {
+  if (typeof Chart === "undefined") return;
 
-  const cFaz = document.getElementById("chart-vg-fazendas");
-  if (cFaz) {
-    destroyChart("faz");
-    const mapFaz = {};
-    DB.talhoes.forEach(t => { mapFaz[t.fazenda] = (mapFaz[t.fazenda] || 0) + 1; });
-    vgCharts.faz = new Chart(cFaz, {
+  const destroyIf = (id) => { if (chartsMap[id]) { chartsMap[id].destroy(); delete chartsMap[id]; } };
+
+  const talPorFaz = {};
+  DB.talhoes.forEach(t => { talPorFaz[t.fazenda] = (talPorFaz[t.fazenda] || 0) + 1; });
+  const c1 = document.getElementById("chart-vg-fazendas");
+  if (c1) {
+    destroyIf("faz");
+    chartsMap["faz"] = new Chart(c1, {
       type: "bar",
-      data: { labels: Object.keys(mapFaz), datasets: [{ label: "Talhões", data: Object.values(mapFaz), backgroundColor: "#123524", borderRadius: 6 }] },
+      data: {
+        labels: Object.keys(talPorFaz),
+        datasets: [{ label: "Talhões", data: Object.values(talPorFaz), backgroundColor: "#123524", borderRadius: 6 }]
+      },
       options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
     });
   }
 
-  const cEq = document.getElementById("chart-vg-equipe");
-  if (cEq) {
-    destroyChart("eq");
-    const mapEq = {};
-    DB.colaboradores.forEach(c => { mapEq[c.fazenda] = (mapEq[c.fazenda] || 0) + 1; });
-    vgCharts.eq = new Chart(cEq, {
+  const eqPorFaz = {};
+  DB.colaboradores.forEach(c => { eqPorFaz[c.fazenda] = (eqPorFaz[c.fazenda] || 0) + 1; });
+  const c2 = document.getElementById("chart-vg-equipe");
+  if (c2) {
+    destroyIf("eq");
+    chartsMap["eq"] = new Chart(c2, {
       type: "bar",
-      data: { labels: Object.keys(mapEq), datasets: [{ label: "Colaboradores", data: Object.values(mapEq), backgroundColor: "#B8860B", borderRadius: 6 }] },
+      data: {
+        labels: Object.keys(eqPorFaz),
+        datasets: [{ label: "Colaboradores", data: Object.values(eqPorFaz), backgroundColor: "#B8860B", borderRadius: 6 }]
+      },
       options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
     });
   }
 
-  const cFin = document.getElementById("chart-vg-financeiro");
-  if (cFin) {
-    destroyChart("fin");
-    const mapFin = {};
-    pags.forEach(p => {
+  const finPorFaz = {};
+  DB.pagamentosIndividuais
+    .filter(p => passaFiltroPeriodo(p.data, vgFiltroAno, vgFiltroMes))
+    .forEach(p => {
       const cat = p.catCode || classificarVerbaPagamento(p.tipo, p.atividade);
-      mapFin[p.fazenda] = (mapFin[p.fazenda] || 0) + (cat === "4" ? -Math.abs(p.valor) : p.valor);
+      const val = cat === "4" ? -Math.abs(p.valor) : p.valor;
+      finPorFaz[p.fazenda] = (finPorFaz[p.fazenda] || 0) + val;
     });
-    vgCharts.fin = new Chart(cFin, {
+  const c3 = document.getElementById("chart-vg-financeiro");
+  if (c3) {
+    destroyIf("fin");
+    chartsMap["fin"] = new Chart(c3, {
       type: "bar",
-      data: { labels: Object.keys(mapFin), datasets: [{ label: "Total Pago (R$)", data: Object.values(mapFin), backgroundColor: "#1B4D36", borderRadius: 6 }] },
+      data: {
+        labels: Object.keys(finPorFaz),
+        datasets: [{ label: "Pago (R$)", data: Object.values(finPorFaz), backgroundColor: "#1B4D36", borderRadius: 6 }]
+      },
       options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
     });
   }
 
-  const cNf = document.getElementById("chart-vg-notas");
-  if (cNf) {
-    destroyChart("nf");
-    const meses = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
-    const vals = Array(12).fill(0);
-    nfs.forEach(n => {
-      const idx = parseInt((n.data || "").split("/")[1], 10) - 1;
-      if (idx >= 0 && idx < 12) vals[idx] += (n.valor || 0);
-    });
-    vgCharts.nf = new Chart(cNf, {
+  const nomesMeses = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
+  const nfMes = Array(12).fill(0);
+  DB.notasFiscais.forEach(n => {
+    const parts = n.data.split("/");
+    if (parts.length < 3) return;
+    if (vgFiltroAno !== "ALL" && parts[2] !== vgFiltroAno) return;
+    const idx = parseInt(parts[1], 10) - 1;
+    if (idx >= 0 && idx < 12) nfMes[idx] += n.valor;
+  });
+  const c4 = document.getElementById("chart-vg-notas");
+  if (c4) {
+    destroyIf("nf");
+    chartsMap["nf"] = new Chart(c4, {
       type: "line",
-      data: { labels: meses, datasets: [{ label: "Notas Fiscais (R$)", data: vals, borderColor: "#B8860B", backgroundColor: "rgba(184,134,11,0.15)", fill: true, tension: 0.3 }] },
+      data: {
+        labels: nomesMeses,
+        datasets: [{ label: "Notas Fiscais (R$)", data: nfMes, borderColor: "#B8860B", backgroundColor: "rgba(184,134,11,0.15)", fill: true, tension: 0.3 }]
+      },
       options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
     });
   }
 }
 
-function popularFiltrosSelect() {
-  const fazendas = Array.from(new Set([
-    ...ORDEM_FAZENDAS,
+// ============================================================================
+// 12. NAVEGAÇÃO, PAGINAÇÃO & ORDENAÇÃO
+// ============================================================================
+let abaAtivaAtual = "visao-geral";
+
+function navegarParaAba(tabId) {
+  abaAtivaAtual = tabId;
+  toggleMobileSidebar(false);
+  document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
+  const target = document.getElementById("tab-" + tabId);
+  if (target) target.classList.remove("hidden");
+
+  document.querySelectorAll("#sidebar-nav button[data-tab]").forEach(btn => {
+    if (btn.getAttribute("data-tab") === tabId) btn.classList.add("active");
+    else btn.classList.remove("active");
+  });
+
+  const titles = {
+    "visao-geral": ["Visão Geral", "Painel interativo das propriedades, equipe, pagamentos e notas fiscais"],
+    "fazendas": ["Fazendas & Talhões", "Unidades, áreas produtivas, custo/ha e execução"],
+    "equipe": ["Equipe & RH", "Colaboradores, Pagamentos AV e Notas Fiscais consolidadas"],
+    "financeiro": ["Financeiro & Pagamentos", "Calendário interativo, auditoria e lançamentos por fazenda"],
+    "notas-fiscais": ["Notas Fiscais", "Documentos fiscais, vencimentos e histórico por fornecedor"],
+    "admin": ["Administração & Diagnóstico", "Snapshot JSON, monitoramento de fontes e controle de usuários"]
+  };
+  const info = titles[tabId] || ["Fazendas JRL", ""];
+  document.getElementById("page-title").textContent = info[0];
+  document.getElementById("page-subtitle").textContent = info[1];
+
+  renderAbaEspecifica(tabId);
+}
+
+function renderAbaEspecifica(tabId) {
+  if (tabId === "visao-geral") {
+    renderVisaoGeral();
+    renderPainelUnidadesVG();
+    renderGraficosVisaoGeral();
+  } else if (tabId === "fazendas") {
+    renderTalhoes();
+  } else if (tabId === "equipe") {
+    renderEquipe();
+  } else if (tabId === "financeiro") {
+    renderCalendario();
+    renderDetalhesDia();
+  } else if (tabId === "notas-fiscais") {
+    renderNotasFiscais();
+  } else if (tabId === "admin") {
+    renderDiagnosticoFontes();
+    renderTabelaUsuarios();
+    renderSolicitacoes();
+  }
+}
+
+function preencherSelectsDinamicos() {
+  const anosSet = new Set([ANO_ATUAL_JRL]);
+  DB.pagamentosIndividuais.forEach(p => { const y = (p.data || "").split("/")[2]; if (y && /^\d{4}$/.test(y)) anosSet.add(y); });
+  DB.notasFiscais.forEach(n => { const y = (n.data || "").split("/")[2]; if (y && /^\d{4}$/.test(y)) anosSet.add(y); });
+  DB.fechamentosCaixa.forEach(f => { const y = (f.data || "").split("/")[2]; if (y && /^\d{4}$/.test(y)) anosSet.add(y); });
+  const anosSorted = Array.from(anosSet).sort().reverse();
+
+  ["vg-filtro-ano", "talhao-filtro-ano", "equipe-filtro-ano", "fin-filtro-ano", "nf-filtro-ano"].forEach(id => {
+    const sel = document.getElementById(id);
+    if (!sel) return;
+    const prev = sel.value;
+    sel.innerHTML = `<option value="ALL">Todos os Anos</option>` + anosSorted.map(a => `<option value="${a}">${a}</option>`).join("");
+    if (id === "vg-filtro-ano") sel.value = anosSet.has(vgFiltroAno) ? vgFiltroAno : "ALL";
+    else if (prev && (prev === "ALL" || anosSet.has(prev))) sel.value = prev;
+  });
+
+  const vgMesEl = document.getElementById("vg-filtro-mes");
+  if (vgMesEl) vgMesEl.value = vgFiltroMes;
+
+  const fazendasLista = Array.from(new Set([
     ...UNIDADES_12.map(u => u.nome),
-    ...DB.talhoes.map(t => t.fazenda),
-    ...DB.colaboradores.map(c => c.fazenda)
-  ])).filter(Boolean);
+    ...DB.colaboradores.map(c => c.fazenda),
+    ...DB.pagamentosIndividuais.map(p => p.fazenda)
+  ])).filter(Boolean).sort();
 
   ["filtro-fazenda-talhao", "filtro-equipe-fazenda", "filtro-dia-fazenda", "nf-filtro-fazenda"].forEach(id => {
-    const el = document.getElementById(id);
-    if (!el) return;
-    const cur = el.value;
-    el.innerHTML = `<option value="">Todas as Fazendas</option>` + fazendas.map(f => `<option value="${f}">${f}</option>`).join("");
-    el.value = cur;
+    const sel = document.getElementById(id);
+    if (!sel) return;
+    const prev = sel.value;
+    sel.innerHTML = `<option value="">Todas as Fazendas</option>` + fazendasLista.map(f => `<option value="${f}">${f}</option>`).join("");
+    if (prev) sel.value = prev;
   });
 }
 
 function atualizarTodaInterface() {
-  popularFiltrosSelect();
-  renderVisaoGeralFiltrada();
-  renderTalhoes();
-  if (!document.getElementById("tab-equipe")?.classList.contains("hidden")) {
-    renderEquipe();
-  }
-  if (!document.getElementById("tab-financeiro")?.classList.contains("hidden")) {
-    renderCalendario();
-    renderDetalhesDia();
-  }
-  if (!document.getElementById("tab-notas-fiscais")?.classList.contains("hidden")) {
-    renderNotasFiscais();
-  }
+  document.getElementById("badge-talhao-count").textContent = DB.talhoes.length;
+  document.getElementById("badge-equipe-count").textContent = DB.colaboradores.length;
+  document.getElementById("badge-pag-count").textContent = DB.pagamentosIndividuais.length.toLocaleString("pt-BR");
+  document.getElementById("badge-nf-count").textContent = DB.notasFiscais.length.toLocaleString("pt-BR");
+
+  preencherSelectsDinamicos();
+  renderAbaEspecifica(abaAtivaAtual);
 }
 
+function renderControlesPaginacao(containerId, totalItens, paginaAtual, fnName) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  const totalPaginas = Math.max(1, Math.ceil(totalItens / PAGE_SIZE));
+  if (totalItens === 0) { el.innerHTML = ""; return; }
+  el.innerHTML = `
+    <div>Exibindo <strong>${((paginaAtual - 1) * PAGE_SIZE) + 1}</strong> a <strong>${Math.min(paginaAtual * PAGE_SIZE, totalItens)}</strong> de <strong>${totalItens.toLocaleString("pt-BR")}</strong> registros</div>
+    <div class="flex items-center gap-1.5">
+      <button type="button" onclick="${fnName}(${Math.max(1, paginaAtual - 1)})" ${paginaAtual <= 1 ? "disabled" : ""} class="px-2.5 py-1 rounded-lg border border-gray-300 disabled:opacity-40">Anterior</button>
+      <span class="px-2 font-bold">Pág. ${paginaAtual} / ${totalPaginas}</span>
+      <button type="button" onclick="${fnName}(${Math.min(totalPaginas, paginaAtual + 1)})" ${paginaAtual >= totalPaginas ? "disabled" : ""} class="px-2.5 py-1 rounded-lg border border-gray-300 disabled:opacity-40">Próxima</button>
+    </div>
+  `;
+}
+
+function setEquipePage(p) { equipePage = p; renderEquipe(); }
+function setNfPage(p) { nfPage = p; renderNotasFiscais(); }
+
+function aplicarOrdenacaoTodasTabelas() {
+  document.querySelectorAll("table th").forEach(th => {
+    th.setAttribute("data-sortable", "1");
+    if (!th.dataset.baseLabel) {
+      th.dataset.baseLabel = th.textContent.trim();
+    }
+  });
+}
+
+let delegacaoOrdenacaoInstalada = false;
+function instalarDelegacaoOrdenacaoTabelas() {
+  if (delegacaoOrdenacaoInstalada) return;
+  delegacaoOrdenacaoInstalada = true;
+  document.addEventListener("click", (e) => {
+    const th = e.target.closest("th[data-sortable='1']");
+    if (!th) return;
+    const table = th.closest("table");
+    const tbody = table?.querySelector("tbody");
+    const tr = th.parentElement;
+    if (!tbody || !tr) return;
+
+    const colIndex = Array.from(tr.children).indexOf(th);
+    if (colIndex === -1) return;
+
+    const asc = th.dataset.sortDir !== "asc";
+    th.dataset.sortDir = asc ? "asc" : "desc";
+
+    Array.from(tr.children).forEach(otherTh => {
+      if (otherTh !== th && otherTh.dataset.baseLabel) {
+        delete otherTh.dataset.sortDir;
+        otherTh.textContent = otherTh.dataset.baseLabel;
+      }
+    });
+    const base = th.dataset.baseLabel || th.textContent.replace(/\s*[▲▼]$/, "").trim();
+    th.dataset.baseLabel = base;
+    th.textContent = `${base} ${asc ? "▲" : "▼"}`;
+
+    const rows = Array.from(tbody.querySelectorAll("tr"));
+    rows.sort((a, b) => {
+      const va = (a.children[colIndex]?.textContent || "").trim();
+      const vb = (b.children[colIndex]?.textContent || "").trim();
+      const da = dateToSortNum(va);
+      const db = dateToSortNum(vb);
+      if (da && db) return asc ? da - db : db - da;
+      const na = parseBRL(va);
+      const nb = parseBRL(vb);
+      if ((va.includes("R$") || /^\d/.test(va)) && !isNaN(na) && !isNaN(nb) && va !== vb) {
+        return asc ? na - nb : nb - na;
+      }
+      return asc ? va.localeCompare(vb, "pt-BR") : vb.localeCompare(va, "pt-BR");
+    });
+    rows.forEach(r => tbody.appendChild(r));
+  });
+}
+
+// ============================================================================
+// 13. ADMINISTRAÇÃO, SOLICITAÇÕES DE ACESSO & DIAGNÓSTICO
+// ============================================================================
 function renderDiagnosticoFontes() {
   const el = document.getElementById("monitor-report-list");
   if (!el) return;
-  const totalOk = telemetriaAgente.filter(l => l.ok).length;
-  document.getElementById("sidebar-health-text").textContent = `${totalOk}/${telemetriaAgente.length} fontes ativas`;
-  document.getElementById("sidebar-health-dot").className = `w-2.5 h-2.5 rounded-full ${totalOk === telemetriaAgente.length ? 'bg-emerald-400' : 'bg-amber-400'}`;
-
-  el.innerHTML = telemetriaAgente.map(l => `
-    <div class="p-2.5 rounded-lg border flex items-center justify-between ${l.ok ? 'bg-emerald-50/60 border-emerald-200' : 'bg-amber-50 border-amber-200'}">
+  if (!telemetriaAgente.length) {
+    el.innerHTML = `<div class="col-span-full text-gray-500 py-2">Aguardando primeira leitura de rede das fontes...</div>`;
+    return;
+  }
+  el.innerHTML = telemetriaAgente.map(item => `
+    <div class="p-3 rounded-xl border ${item.ok ? 'border-emerald-200 bg-emerald-50/50' : 'border-red-200 bg-red-50/50'} flex items-center justify-between gap-2">
       <div>
-        <div class="font-bold text-gray-800">${l.fonte} (${(l.aproveitados || 0).toLocaleString("pt-BR")} reg.)</div>
-        <div class="text-[11px] text-gray-600">${l.msg}</div>
+        <div class="font-bold text-[#123524]">${item.fonte}</div>
+        <div class="text-[11px] text-gray-600 mt-0.5">${item.msg}</div>
       </div>
-      <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${l.ok ? 'badge-ok' : 'badge-warn'}">${l.ok ? 'OK' : 'AVISO'}</span>
+      <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${item.ok ? 'badge-ok' : 'badge-err'}">${item.ok ? 'ONLINE' : 'FALHA'}</span>
     </div>
   `).join("");
 }
 
-// ============================================================================
-// SOLICITAÇÃO DE ACESSO (a pessoa pede, o administrador só autoriza)
-// ============================================================================
-const REQ_STORAGE_KEY = "jrl_sec_requests_v1";
-let solicitacoesNuvem = null;
-let solicitacoesLocais = [];
-try { solicitacoesLocais = JSON.parse(localStorage.getItem(REQ_STORAGE_KEY) || "[]"); } catch (e) {}
-if (!Array.isArray(solicitacoesLocais)) solicitacoesLocais = [];
-
-function salvarSolicitacoesLocais() {
-  try { localStorage.setItem(REQ_STORAGE_KEY, JSON.stringify(solicitacoesLocais)); } catch (e) {}
-}
-function escSolic(t) {
-  return String(t == null ? "" : t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-}
-function boxFeedback(el, msg, ok) {
+function mostrarFeedbackUsuario(msg, ok) {
+  const el = document.getElementById("user-save-feedback");
   if (!el) return;
   el.textContent = msg;
-  el.className = "font-semibold rounded-lg p-2.5 " + (ok ? "text-emerald-800 bg-emerald-50 border border-emerald-200" : "text-red-700 bg-red-50 border border-red-200");
+  el.className = ok
+    ? "text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg p-2.5"
+    : "text-xs font-semibold text-red-700 bg-red-50 border border-red-200 rounded-lg p-2.5";
   el.classList.remove("hidden");
+  setTimeout(() => el.classList.add("hidden"), 4500);
 }
-function listaSolicitacoesPendentes() {
-  const mapa = new Map();
-  (solicitacoesLocais || []).forEach(r => mapa.set(r.id, r));
-  (solicitacoesNuvem || []).forEach(r => mapa.set(r.id, r));
-  return Array.from(mapa.values()).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+
+// ---------- Solicitações de acesso (usuário pede no login, Master autoriza) ----------
+const REQUESTS_KEY = "jrl_access_requests_v1";
+let cloudRequestsList = null;
+
+function readLocalRequests() {
+  try {
+    const raw = localStorage.getItem(REQUESTS_KEY);
+    const arr = raw ? JSON.parse(raw) : [];
+    return Array.isArray(arr) ? arr : [];
+  } catch (e) { return []; }
 }
+
+function saveLocalRequests(arr) {
+  try { localStorage.setItem(REQUESTS_KEY, JSON.stringify(arr)); } catch (e) {}
+}
+
 window.setSolicitacoesNuvem = function(lista) {
-  solicitacoesNuvem = Array.isArray(lista) ? lista : (lista === null ? null : []);
+  cloudRequestsList = Array.isArray(lista) ? lista : null;
+  const st = document.getElementById("solic-cloud-status");
+  if (st) {
+    st.textContent = cloudRequestsList
+      ? "Sincronizado automaticamente entre dispositivos"
+      : "Nuvem indisponível — usando lista local e códigos WhatsApp";
+  }
   renderSolicitacoes();
 };
+
+function getAllRequests() {
+  const map = new Map();
+  readLocalRequests().forEach(r => map.set(r.id, r));
+  if (Array.isArray(cloudRequestsList)) {
+    cloudRequestsList.forEach(r => map.set(r.id, r));
+  }
+  return Array.from(map.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+}
 
 function abrirModalSolicitarAcesso() {
   const f = document.getElementById("form-solicitar-acesso");
   if (f) f.reset();
-  ["rq-feedback", "rq-code-box"].forEach(id => document.getElementById(id)?.classList.add("hidden"));
-  const btn = document.getElementById("rq-submit");
-  if (btn) { btn.disabled = false; btn.classList.remove("hidden"); }
-  document.getElementById("request-access-modal").classList.remove("hidden");
-}
-function fecharModalSolicitarAcesso() {
-  document.getElementById("request-access-modal").classList.add("hidden");
-}
-async function copiarCodigoSolicitacao() {
-  const ta = document.getElementById("rq-code");
-  if (!ta) return;
-  try { await navigator.clipboard.writeText(ta.value); }
-  catch (e) { ta.select(); document.execCommand("copy"); }
-  boxFeedback(document.getElementById("rq-feedback"), "Código copiado! Envie para o administrador.", true);
+  const fb = document.getElementById("rq-feedback");
+  const box = document.getElementById("rq-code-box");
+  if (fb) fb.classList.add("hidden");
+  if (box) box.classList.add("hidden");
+  const modal = document.getElementById("request-access-modal");
+  if (modal) modal.classList.remove("hidden");
 }
 
-async function processarSolicitacaoAcesso(e) {
+function fecharModalSolicitarAcesso() {
+  const modal = document.getElementById("request-access-modal");
+  if (modal) modal.classList.add("hidden");
+}
+
+async function enviarSolicitacaoAcesso(e) {
   e.preventDefault();
   const fb = document.getElementById("rq-feedback");
-  const name = document.getElementById("rq-name").value.trim();
-  const login = document.getElementById("rq-login").value.trim().toLowerCase();
-  const pass = document.getElementById("rq-pass").value;
-  const pass2 = document.getElementById("rq-pass2").value;
-
-  if (!/^[a-z0-9_.-]{3,30}$/.test(login)) {
-    boxFeedback(fb, "Usuário inválido: use de 3 a 30 letras minúsculas, números, ponto, hífen ou _ (sem espaço ou acento).", false);
-    return;
-  }
-  if (pass.length < 4) { boxFeedback(fb, "A senha deve ter pelo menos 4 caracteres.", false); return; }
-  if (pass !== pass2) { boxFeedback(fb, "As senhas não conferem.", false); return; }
-
-  const users = await initAuthStore();
-  if (users.some(u => u.login.toLowerCase() === login)) {
-    boxFeedback(fb, "Este usuário já existe. Escolha outro nome de usuário.", false);
-    return;
-  }
-
+  const box = document.getElementById("rq-code-box");
   const btn = document.getElementById("rq-submit");
-  if (btn) btn.disabled = true;
-  const salt = "JRL_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8);
-  const hash = await sha256Hex(salt + pass);
-  const req = {
-    id: "req_" + login.replace(/[^a-z0-9_-]/g, "_") + "_" + Date.now().toString(36),
-    name, login, salt, hash,
-    status: "pendente", createdAt: Date.now()
+  const name = document.getElementById("rq-name").value.trim();
+  const login = document.getElementById("rq-login").value.trim().toLowerCase().replace(/[^a-z0-9_.-]/g, "");
+  const p1 = document.getElementById("rq-pass").value;
+  const p2 = document.getElementById("rq-pass2").value;
+
+  const showFb = (msg, ok) => {
+    fb.textContent = msg;
+    fb.className = "font-semibold rounded-lg p-2.5 " + (ok
+      ? "text-emerald-800 bg-emerald-50 border border-emerald-200"
+      : "text-red-700 bg-red-50 border border-red-200");
+    fb.classList.remove("hidden");
   };
 
-  const enviado = typeof window.enviarSolicitacaoNuvem === "function" ? await window.enviarSolicitacaoNuvem(req) : false;
-  if (enviado) {
-    boxFeedback(fb, "Solicitação enviada! Aguarde o administrador autorizar seu acesso. Depois é só entrar com o usuário e a senha que você escolheu.", true);
-    if (btn) btn.classList.add("hidden");
-  } else {
-    const codigo = btoa(unescape(encodeURIComponent(JSON.stringify(req))));
-    document.getElementById("rq-code").value = codigo;
-    document.getElementById("rq-code-box").classList.remove("hidden");
-    boxFeedback(fb, "Não foi possível enviar automaticamente. Copie o código abaixo e envie ao administrador (por exemplo, pelo WhatsApp).", false);
-    if (btn) btn.classList.add("hidden");
+  if (name.length < 3 || login.length < 3) {
+    return showFb("Informe seu nome completo e um usuário com pelo menos 3 letras/números.", false);
+  }
+  if (p1.length < 4 || p1 !== p2) {
+    return showFb("A senha precisa ter pelo menos 4 caracteres e ser igual nos dois campos.", false);
+  }
+  const users = await initAuthStore();
+  if (users.some(u => u.login.toLowerCase() === login)) {
+    return showFb("Esse usuário já está cadastrado. Escolha outro nome de usuário.", false);
+  }
+
+  btn.disabled = true;
+  btn.textContent = "Enviando...";
+  try {
+    const salt = "JRL_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8);
+    const hash = await sha256Hex(salt + p1);
+    const req = { id: "req_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6), name, login, salt, hash, createdAt: Date.now() };
+
+    const locais = readLocalRequests().filter(r => r.login !== login);
+    locais.unshift(req);
+    saveLocalRequests(locais);
+
+    let sentCloud = false;
+    if (typeof window.enviarSolicitacaoNuvem === "function") {
+      sentCloud = await window.enviarSolicitacaoNuvem(req);
+    }
+
+    const code = "JRLREQ1:" + btoa(unescape(encodeURIComponent(JSON.stringify(req))));
+    document.getElementById("rq-code").value = code;
+
+    if (sentCloud) {
+      box.classList.add("hidden");
+      showFb("Solicitação enviada com sucesso! O administrador já recebeu seu pedido e vai analisar para liberar seu acesso.", true);
+    } else {
+      box.classList.remove("hidden");
+      showFb("Solicitação salva localmente. Como a nuvem não respondeu agora, copie o código abaixo e envie ao administrador pelo WhatsApp para agilizar:", true);
+    }
+    renderSolicitacoes();
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Enviar solicitação";
   }
 }
 
-async function importarCodigoSolicitacao() {
-  const ta = document.getElementById("solic-import-code");
-  const fb = document.getElementById("user-save-feedback");
-  try {
-    const req = JSON.parse(decodeURIComponent(escape(atob((ta.value || "").trim()))));
-    if (!req || !req.id || !req.login || !req.hash || !req.salt || !req.name) throw new Error("inválido");
-    req.status = "pendente";
-    solicitacoesLocais = solicitacoesLocais.filter(r => r.id !== req.id);
-    solicitacoesLocais.push(req);
-    salvarSolicitacoesLocais();
-    ta.value = "";
-    renderSolicitacoes();
-    boxFeedback(fb, `Solicitação de ${req.name} adicionada à lista.`, true);
-  } catch (e) {
-    boxFeedback(fb, "Código de solicitação inválido.", false);
+function copiarCodigoSolicitacao() {
+  const ta = document.getElementById("rq-code");
+  if (!ta) return;
+  ta.select();
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(ta.value).catch(() => document.execCommand("copy"));
+  } else {
+    document.execCommand("copy");
   }
 }
 
 function renderSolicitacoes() {
-  const box = document.getElementById("lista-solicitacoes");
-  const lista = listaSolicitacoesPendentes();
-  const cnt = document.getElementById("solic-count");
-  if (cnt) cnt.textContent = String(lista.length);
-  const badge = document.getElementById("badge-solicitacoes");
-  if (badge) {
-    badge.textContent = String(lista.length);
-    badge.classList.toggle("hidden", lista.length === 0);
+  const listEl = document.getElementById("lista-solicitacoes");
+  const badgeTop = document.getElementById("badge-solicitacoes");
+  const badgeBox = document.getElementById("solic-count");
+  const reqs = getAllRequests();
+  if (badgeBox) badgeBox.textContent = String(reqs.length);
+  if (badgeTop) {
+    badgeTop.textContent = String(reqs.length);
+    if (reqs.length > 0) badgeTop.classList.remove("hidden");
+    else badgeTop.classList.add("hidden");
   }
-  const st = document.getElementById("solic-cloud-status");
-  if (st) {
-    const ativa = typeof window.nuvemAtiva === "function" && window.nuvemAtiva();
-    st.textContent = ativa ? "● Recebendo solicitações em tempo real" : "○ Nuvem não configurada: só chegam solicitações coladas por código";
-    st.className = "text-[11px] font-semibold " + (ativa ? "text-emerald-700" : "text-amber-700");
-  }
-  if (!box) return;
-  if (!lista.length) {
-    box.innerHTML = '<div class="text-xs text-gray-500 bg-white rounded-lg border border-gray-200 p-3">Nenhuma solicitação pendente.</div>';
+  if (!listEl) return;
+  if (!reqs.length) {
+    listEl.innerHTML = `<div class="text-xs text-gray-500 py-2">Nenhuma solicitação de acesso pendente no momento.</div>`;
     return;
   }
-  box.innerHTML = lista.map(r => `
-    <div class="bg-white rounded-xl border border-gray-200 p-3 flex flex-wrap items-center justify-between gap-3 text-xs">
-      <div class="space-y-0.5">
-        <div class="font-bold text-[#123524] text-sm">${escSolic(r.name)}</div>
-        <div class="text-gray-600">Usuário: <span class="font-mono">${escSolic(r.login)}</span></div>
-        <div class="text-gray-500">Pedido em ${r.createdAt ? new Date(r.createdAt).toLocaleString("pt-BR") : "-"}</div>
+  listEl.innerHTML = reqs.map(r => {
+    const dt = r.createdAt ? new Date(r.createdAt).toLocaleString("pt-BR") : "";
+    const escId = r.id.replace(/'/g, "\\'");
+    const escNome = r.name.replace(/'/g, "\\'");
+    return `
+      <div class="p-3 rounded-xl bg-white border border-amber-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div>
+          <div class="font-bold text-[#123524]">${r.name} <span class="font-mono text-[11px] text-gray-500">(${r.login})</span></div>
+          <div class="text-[11px] text-gray-400">Solicitado em ${dt}</div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="abrirModalAutorizar('${escId}')" class="px-3 py-1.5 rounded-lg bg-[#123524] hover:bg-[#1B4D36] text-white font-bold">Autorizar</button>
+          <button type="button" onclick="abrirModalConfirmarRecusa('${escId}', '${escNome}')" class="px-3 py-1.5 rounded-lg border border-red-200 text-red-700 hover:bg-red-50 font-semibold">Recusar</button>
+        </div>
       </div>
-      <div class="flex gap-2">
-        <button type="button" onclick="abrirModalAutorizar('${escSolic(r.id)}')" class="px-3 py-2 rounded-lg bg-[#123524] hover:bg-[#1B4D36] text-white font-semibold">Autorizar</button>
-        <button type="button" onclick="recusarSolicitacao('${escSolic(r.id)}')" class="px-3 py-2 rounded-lg border border-red-300 text-red-700 hover:bg-red-50 font-semibold">Recusar</button>
-      </div>
-    </div>
-  `).join("");
+    `;
+  }).join("");
 }
 
-function abrirModalAutorizar(id) {
-  const r = listaSolicitacoesPendentes().find(x => x.id === id);
-  if (!r) return;
-  document.getElementById("auth-req-id").value = id;
-  document.getElementById("auth-title").textContent = `${r.name} (${r.login})`;
+function importarCodigoSolicitacao() {
+  const ta = document.getElementById("solic-import-code");
+  if (!ta) return;
+  const raw = ta.value.trim();
+  if (!raw.startsWith("JRLREQ1:")) {
+    return mostrarFeedbackUsuario("Código inválido. Peça para a pessoa clicar em 'Copiar código' na tela de solicitação.", false);
+  }
+  try {
+    const req = JSON.parse(decodeURIComponent(escape(atob(raw.slice("JRLREQ1:".length)))));
+    if (!req || !req.id || !req.login || !req.hash || !req.salt) throw new Error();
+    const locais = readLocalRequests().filter(r => r.id !== req.id && r.login !== req.login);
+    locais.unshift(req);
+    saveLocalRequests(locais);
+    ta.value = "";
+    renderSolicitacoes();
+    mostrarFeedbackUsuario(`Solicitação de "${req.name}" adicionada! Clique em Autorizar para liberar o acesso.`, true);
+  } catch (e) {
+    mostrarFeedbackUsuario("Não foi possível ler o código colado. Confira se copiou ele inteiro.", false);
+  }
+}
+
+function abrirModalAutorizar(reqId) {
+  const req = getAllRequests().find(r => r.id === reqId);
+  if (!req) return;
+  document.getElementById("auth-req-id").value = req.id;
+  document.getElementById("auth-title").textContent = `${req.name} (${req.login})`;
   document.getElementById("auth-feedback").classList.add("hidden");
   document.getElementById("authorize-modal").classList.remove("hidden");
 }
+
 function fecharModalAutorizar() {
   document.getElementById("authorize-modal").classList.add("hidden");
 }
 
-async function removerSolicitacaoPorId(id) {
-  solicitacoesLocais = solicitacoesLocais.filter(r => r.id !== id);
-  salvarSolicitacoesLocais();
-  if (Array.isArray(solicitacoesNuvem)) solicitacoesNuvem = solicitacoesNuvem.filter(r => r.id !== id);
-  if (typeof window.removerSolicitacaoNuvem === "function") await window.removerSolicitacaoNuvem(id);
-  renderSolicitacoes();
-}
-
-async function recusarSolicitacao(id) {
-  if (!currentUser || currentUser.role !== "master") return;
-  const r = listaSolicitacoesPendentes().find(x => x.id === id);
-  if (!r || !confirm(`Recusar a solicitação de ${r.name}?`)) return;
-  await removerSolicitacaoPorId(id);
-}
-
 async function confirmarAutorizacao() {
-  if (!currentUser || currentUser.role !== "master") return;
-  const fb = document.getElementById("auth-feedback");
-  const id = document.getElementById("auth-req-id").value;
-  const r = listaSolicitacoesPendentes().find(x => x.id === id);
-  if (!r) { boxFeedback(fb, "Solicitação não encontrada.", false); return; }
+  const reqId = document.getElementById("auth-req-id").value;
+  const req = getAllRequests().find(r => r.id === reqId);
+  if (!req) return;
   const role = document.getElementById("auth-role").value;
-  const tabs = Array.from(document.querySelectorAll('input[name="auth-tab"]:checked')).map(c => c.value);
-  if (!tabs.length) { boxFeedback(fb, "Marque pelo menos um módulo.", false); return; }
+  const tabs = Array.from(document.querySelectorAll('input[name="auth-tab"]:checked')).map(i => i.value);
+  if (!tabs.length) tabs.push("visao-geral");
 
   const users = await initAuthStore();
-  if (users.some(u => u.login.toLowerCase() === String(r.login).toLowerCase())) {
-    boxFeedback(fb, "Já existe um usuário com este login. Recuse esta solicitação.", false);
-    return;
+  if (users.some(u => u.login.toLowerCase() === req.login.toLowerCase())) {
+    fecharModalAutorizar();
+    return mostrarFeedbackUsuario("Esse usuário já estava autorizado.", false);
   }
-  const novo = {
-    id: "usr_" + Date.now(), name: r.name, login: String(r.login).toLowerCase(), role,
-    salt: r.salt, hash: r.hash, tabs
-  };
+
+  const novo = { id: "usr_" + Date.now(), name: req.name, login: req.login, role, salt: req.salt, hash: req.hash, tabs };
   users.push(novo);
   salvarUsuariosPersistente(users);
-  if (typeof window.gravarUsuarioNuvem === "function") await window.gravarUsuarioNuvem(novo);
-  await removerSolicitacaoPorId(id);
+  if (typeof window.gravarUsuarioNuvem === "function") {
+    await window.gravarUsuarioNuvem(novo);
+  }
+
+  saveLocalRequests(readLocalRequests().filter(r => r.id !== req.id));
+  if (typeof window.removerSolicitacaoNuvem === "function") {
+    await window.removerSolicitacaoNuvem(req.id);
+  }
+
   fecharModalAutorizar();
-  await renderTabelaUsuarios();
-  boxFeedback(document.getElementById("user-save-feedback"), `Acesso de ${novo.name} (${novo.login}) autorizado! Já pode entrar com a senha que escolheu.`, true);
+  renderSolicitacoes();
+  renderTabelaUsuarios();
+  mostrarFeedbackUsuario(`Acesso de "${req.name}" (${req.login}) autorizado com sucesso!`, true);
+}
+
+function abrirModalConfirmarRecusa(reqId, reqNome) {
+  document.getElementById("recusa-req-id").value = reqId;
+  document.getElementById("recusa-req-texto").textContent = `Recusar a solicitação de acesso de "${reqNome}"?`;
+  document.getElementById("confirm-recusa-modal").classList.remove("hidden");
+}
+
+function fecharModalConfirmarRecusa() {
+  document.getElementById("confirm-recusa-modal").classList.add("hidden");
+}
+
+async function confirmarRecusaSolicitacao() {
+  const reqId = document.getElementById("recusa-req-id").value;
+  fecharModalConfirmarRecusa();
+  if (!reqId) return;
+  saveLocalRequests(readLocalRequests().filter(r => r.id !== reqId));
+  if (typeof window.removerSolicitacaoNuvem === "function") {
+    await window.removerSolicitacaoNuvem(reqId);
+  }
+  renderSolicitacoes();
+  mostrarFeedbackUsuario("Solicitação recusada.", true);
 }
 
 async function removerUsuario(id) {
-  let users = await initAuthStore();
+  const users = await initAuthStore();
   const alvo = users.find(u => u.id === id);
-  users = users.filter(u => u.id !== id || u.role === "master");
-  salvarUsuariosPersistente(users);
-  if (alvo && typeof window.removerUsuarioNuvem === "function") {
+  const filtrados = users.filter(u => u.id !== id || u.role === "master");
+  salvarUsuariosPersistente(filtrados);
+  if (alvo && alvo.role !== "master" && typeof window.removerUsuarioNuvem === "function") {
     await window.removerUsuarioNuvem(alvo.login);
   }
   renderTabelaUsuarios();
+  mostrarFeedbackUsuario("Usuário removido com sucesso.", true);
+}
+
+async function renderTabelaUsuarios() {
+  const tbody = document.getElementById("tbody-usuarios");
+  if (!tbody) return;
+  const users = await initAuthStore();
+  tbody.innerHTML = users.map(u => `
+    <tr>
+      <td class="py-2.5 px-3 font-bold">${u.name}</td>
+      <td class="py-2.5 px-3 font-mono">${u.login}</td>
+      <td class="py-2.5 px-3 uppercase font-semibold text-xs">${u.role}</td>
+      <td class="py-2.5 px-3 text-[11px] text-gray-600">${u.role === "master" ? "Acesso Total" : (u.tabs || []).join(", ")}</td>
+      <td class="py-2.5 px-3 text-right">
+        ${u.role === "master" ? '<span class="text-gray-400 text-[11px]">Protegido</span>' : `<button type="button" onclick="removerUsuario('${u.id}')" class="text-red-600 font-semibold hover:underline">Excluir</button>`}
+      </td>
+    </tr>
+  `).join("");
+  aplicarOrdenacaoTodasTabelas();
 }
 
 async function exportarBackupUsuarios() {
   const users = await initAuthStore();
   const payload = btoa(unescape(encodeURIComponent(JSON.stringify(users))));
-  const fb = document.getElementById("user-save-feedback");
   try {
     if (navigator.clipboard && navigator.clipboard.writeText) {
       await navigator.clipboard.writeText(payload);
     } else {
-      const ta = document.createElement("textarea");
-      ta.value = payload;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand("copy");
-      document.body.removeChild(ta);
+      throw new Error();
     }
-    if (fb) {
-      fb.textContent = "Código de backup dos usuários copiado para a área de transferência!";
-      fb.className = "sm:col-span-2 md:col-span-4 text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg p-2.5";
-      fb.classList.remove("hidden");
-    }
+    mostrarFeedbackUsuario(`Backup de ${users.length} usuário(s) copiado para a área de transferência!`, true);
   } catch (e) {
-    if (fb) {
-      fb.textContent = "Não foi possível copiar automaticamente o código de backup.";
-      fb.className = "sm:col-span-2 md:col-span-4 text-xs font-semibold text-red-700 bg-red-50 border border-red-200 rounded-lg p-2.5";
-      fb.classList.remove("hidden");
-    }
+    const ta = document.createElement("textarea");
+    ta.value = payload;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    document.body.removeChild(ta);
+    mostrarFeedbackUsuario(`Backup de ${users.length} usuário(s) copiado!`, true);
   }
 }
 
@@ -3902,495 +4422,221 @@ function fecharModalImportarBackupUsuarios() {
 }
 
 async function confirmarImportarBackupUsuarios() {
-  const code = (document.getElementById("import-users-code")?.value || "").trim();
+  const code = (document.getElementById("import-users-code").value || "").trim();
   const fb = document.getElementById("import-users-feedback");
-  if (!code) {
-    fb.textContent = "Cole o código de backup antes de restaurar.";
-    fb.className = "font-semibold rounded-lg p-2.5 text-red-700 bg-red-50 border border-red-200";
-    fb.classList.remove("hidden");
-    return;
-  }
+  if (!code) return;
   try {
-    const parsed = JSON.parse(decodeURIComponent(escape(atob(code))));
-    if (Array.isArray(parsed) && parsed.length) {
-      salvarUsuariosPersistente(parsed);
-      await renderTabelaUsuarios();
-      fb.textContent = "Backup restaurado com sucesso!";
-      fb.className = "font-semibold rounded-lg p-2.5 text-emerald-800 bg-emerald-50 border border-emerald-200";
-      fb.classList.remove("hidden");
-      setTimeout(() => fecharModalImportarBackupUsuarios(), 900);
-    } else {
-      throw new Error("Formato inválido");
+    const imported = JSON.parse(decodeURIComponent(escape(atob(code))));
+    if (Array.isArray(imported) && imported.length) {
+      salvarUsuariosPersistente(imported);
+      renderTabelaUsuarios();
+      fecharModalImportarBackupUsuarios();
+      mostrarFeedbackUsuario(`${imported.length} usuário(s) restaurado(s) com sucesso!`, true);
     }
-  } catch (e) {
+  } catch (err) {
     fb.textContent = "Código de backup inválido.";
     fb.className = "font-semibold rounded-lg p-2.5 text-red-700 bg-red-50 border border-red-200";
     fb.classList.remove("hidden");
   }
 }
 
-async function renderTabelaUsuarios() {
-  const users = await initAuthStore();
-  const tbody = document.getElementById("tbody-usuarios");
-  if (!tbody) return;
-  tbody.innerHTML = users.map(u => `
-    <tr>
-      <td class="py-2.5 px-3 font-bold text-[#123524]">${u.name}${u.funcao ? `<div class="text-[10px] font-normal text-gray-500">${u.funcao}${u.setor ? " · " + u.setor : ""}</div>` : ""}</td>
-      <td class="py-2.5 px-3 font-mono">${u.login}</td>
-      <td class="py-2.5 px-3 uppercase font-semibold">${u.role}</td>
-      <td class="py-2.5 px-3 text-gray-600">${(u.tabs || []).join(", ")}</td>
-      <td class="py-2.5 px-3 text-right">
-        ${u.role === "master" ? '<span class="text-gray-400">Protegido</span>' : `<button type="button" onclick="removerUsuario('${u.id}')" class="text-red-600 hover:underline font-semibold">Remover</button>`}
-      </td>
-    </tr>
-  `).join("");
-  aplicarOrdenacaoTodasTabelas();
-}
-window.renderTabelaUsuarios = renderTabelaUsuarios;
-
 // ============================================================================
-// 12. ORDENAÇÃO POR DELEGAÇÃO NO CABEÇALHO DAS TABELAS
+// 14. INSTALAÇÃO NO CELULAR (PWA / ATALHO DO SITE HOSPEDADO)
 // ============================================================================
-function extrairValorOrdenacaoCelula(td) {
-  const txt = (td ? td.textContent : "").trim();
-  if (!txt || txt === "-") return { tipo: "empty", val: "" };
+const SITE_OFICIAL_URL = "https://lucasbirall.github.io/fazendas-jrl/";
+let deferredPwaPrompt = null;
 
-  const mDate = txt.match(/^(\d{2})\/(\d{2})\/(\d{4})/);
-  if (mDate) {
-    return { tipo: "num", val: parseInt(`${mDate[3]}${mDate[2]}${mDate[1]}`, 10) };
+(function configurarPwaDinamico() {
+  try {
+    const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#123524"/><rect x="28" y="28" width="456" height="456" rx="92" fill="none" stroke="#B8860B" stroke-width="14"/><text x="256" y="288" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="168" fill="#E5B94C">JRL</text><text x="256" y="366" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="38" fill="#FFFFFF" letter-spacing="6">FAZENDAS</text></svg>`;
+    const iconUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgIcon);
+
+    const appleIcon = document.createElement("link");
+    appleIcon.rel = "apple-touch-icon";
+    appleIcon.href = iconUrl;
+    document.head.appendChild(appleIcon);
+
+    const manifestObj = {
+      name: "Fazendas JRL · Gestão Agropecuária",
+      short_name: "Fazendas JRL",
+      start_url: SITE_OFICIAL_URL,
+      scope: SITE_OFICIAL_URL,
+      display: "standalone",
+      background_color: "#123524",
+      theme_color: "#123524",
+      icons: [{ src: iconUrl, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }]
+    };
+    const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
+    const manifestLink = document.createElement("link");
+    manifestLink.rel = "manifest";
+    manifestLink.href = URL.createObjectURL(manifestBlob);
+    document.head.appendChild(manifestLink);
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPwaPrompt = e;
+      atualizarEstadoVisualModalPwa();
+    });
+
+    window.addEventListener("appinstalled", () => {
+      deferredPwaPrompt = null;
+      atualizarEstadoVisualModalPwa();
+    });
+  } catch (e) {}
+})();
+
+function obterUrlSiteHospedado() {
+  if (window.location && window.location.protocol.startsWith("http") && !window.location.hostname.includes("googleusercontent")) {
+    return window.location.href.split("#")[0];
   }
-
-  const mBRL = txt.match(/^-?\s*R\$\s*[\d.,]+/);
-  if (mBRL) {
-    return { tipo: "num", val: parseBRL(mBRL[0]) };
-  }
-
-  const mHa = txt.match(/^(-?[\d.,]+)\s*ha$/i);
-  if (mHa) {
-    return { tipo: "num", val: parseBRL(mHa[1]) };
-  }
-
-  if (/^-?\d{1,3}(\.\d{3})*(,\d+)?$/.test(txt) || /^-?\d+(\.\d+)?$/.test(txt)) {
-    return { tipo: "num", val: parseBRL(txt) };
-  }
-
-  return { tipo: "str", val: normStr(txt) };
+  return SITE_OFICIAL_URL;
 }
 
-function ordenarTabelaPorColuna(th) {
-  const table = th.closest("table");
-  if (!table) return;
-  const tbody = table.querySelector("tbody");
-  if (!tbody) return;
-
-  const headers = Array.from(th.parentElement.children);
-  const colIdx = headers.indexOf(th);
-  if (colIdx === -1) return;
-
-  const novaDir = th.dataset.sortDir === "desc" ? "asc" : "desc";
-  headers.forEach(h => {
-    delete h.dataset.sortDir;
-    const ind = h.querySelector(".sort-indicator");
-    if (ind) ind.textContent = "⇅";
-  });
-  th.dataset.sortDir = novaDir;
-  const activeInd = th.querySelector(".sort-indicator");
-  if (activeInd) activeInd.textContent = novaDir === "desc" ? "↓" : "↑";
-
-  const rows = Array.from(tbody.querySelectorAll("tr"));
-  if (rows.length <= 1) return;
-
-  rows.sort((rowA, rowB) => {
-    const a = extrairValorOrdenacaoCelula(rowA.children[colIdx]);
-    const b = extrairValorOrdenacaoCelula(rowB.children[colIdx]);
-
-    if (a.tipo === "empty" && b.tipo === "empty") return 0;
-    if (a.tipo === "empty") return 1;
-    if (b.tipo === "empty") return -1;
-
-    let cmp = 0;
-    if (a.tipo === "num" && b.tipo === "num") {
-      cmp = a.val - b.val;
-    } else {
-      cmp = String(a.val).localeCompare(String(b.val), "pt-BR");
-    }
-    return novaDir === "desc" ? -cmp : cmp;
-  });
-
-  rows.forEach(r => tbody.appendChild(r));
-}
-
-function aplicarOrdenacaoTodasTabelas() {
-  document.querySelectorAll("table thead th").forEach(th => {
-    if (th.dataset.sortable === "1") return;
-    th.dataset.sortable = "1";
-    th.title = "Clique para ordenar do maior para o menor ou vice-versa";
-    const span = document.createElement("span");
-    span.className = "sort-indicator ml-1 text-[10px] opacity-60";
-    span.textContent = "⇅";
-    th.appendChild(span);
-  });
-}
-
-function inicializarDelegacaoOrdenacao() {
-  document.addEventListener("click", (e) => {
-    const th = e.target.closest("table thead th[data-sortable='1']");
-    if (th) ordenarTabelaPorColuna(th);
-  });
-}
-
-// ============================================================================
-// 13. NAVEGAÇÃO & APP MOBILE / PWA
-// ============================================================================
-const TAB_TITLES = {
-  "visao-geral": ["Visão Geral", "Painel interativo das propriedades, equipe, pagamentos e notas fiscais"],
-  "fazendas": ["Fazendas & Talhões", "Cadastro completo das propriedades, talhões e pagamentos por talhão"],
-  "equipe": ["Equipe & RH", "Quadro de colaboradores, Pagamentos AV, Notas Fiscais e soma geral"],
-  "financeiro": ["Financeiro & Pagamentos", "Calendário interativo de pagamentos e detalhamento por fazenda"],
-  "notas-fiscais": ["Notas Fiscais", "Relatório consolidado anual, mensal e por fornecedor"],
-  "admin": ["Administração & Diagnóstico", "Snapshot JSON, diagnóstico de carregamento das bases e controle de usuários"]
-};
-
-function navegarParaAba(tabName) {
-  const btn = document.querySelector(`#sidebar-nav button[data-tab="${tabName}"]`);
-  if (!btn || btn.classList.contains("hidden")) return;
-  document.querySelectorAll("#sidebar-nav button[data-tab]").forEach(b => b.classList.remove("active"));
-  btn.classList.add("active");
-  document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
-  const panel = document.getElementById("tab-" + tabName);
-  if (panel) panel.classList.remove("hidden");
-  const [t, s] = TAB_TITLES[tabName] || ["Fazendas JRL", ""];
-  document.getElementById("page-title").textContent = t;
-  document.getElementById("page-subtitle").textContent = s;
-  toggleMobileSidebar(false);
-
-  if (tabName === "visao-geral") renderVisaoGeralFiltrada();
-  else if (tabName === "fazendas") renderTalhoes();
-  else if (tabName === "equipe") renderEquipe();
-  else if (tabName === "financeiro") { renderCalendario(); renderDetalhesDia(); }
-  else if (tabName === "notas-fiscais") renderNotasFiscais();
-  else if (tabName === "admin") { renderDiagnosticoFontes(); renderTabelaUsuarios(); }
-
-  window.scrollTo({ top: 0, behavior: "smooth" });
-}
-
-let deferredInstallPrompt = null;
-
-function detectarPlataformaCelular() {
+function atualizarEstadoVisualModalPwa() {
   const ua = navigator.userAgent || "";
   const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   const isAndroid = /Android/i.test(ua);
   const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
-  return { isIOS, isAndroid, isStandalone };
-}
 
-window.addEventListener("beforeinstallprompt", (e) => {
-  e.preventDefault();
-  deferredInstallPrompt = e;
-  const btn = document.getElementById("btn-instalar-pwa-acao");
-  if (btn) btn.textContent = "📲 Instalar Aplicativo na Tela Inicial";
-});
-
-function abrirModalBaixarApp() {
-  toggleMobileSidebar(false);
-  const modal = document.getElementById("app-download-modal");
-  const input = document.getElementById("app-share-url");
-  const openBtn = document.getElementById("btn-abrir-site-hospedado");
   const badge = document.getElementById("pwa-device-badge");
   const desc = document.getElementById("pwa-install-desc");
-  const fb = document.getElementById("pwa-install-feedback");
+  const btn = document.getElementById("btn-instalar-pwa-acao");
   const cardAndroid = document.getElementById("pwa-card-android");
-  const cardIOS = document.getElementById("pwa-card-ios");
-
-  const hostedUrl = (window.location && window.location.href && window.location.href.startsWith("http"))
-    ? window.location.href
-    : "https://lucasbirall.github.io/fazendas-jrl/";
-
-  if (input) input.value = hostedUrl;
-  if (openBtn) openBtn.href = hostedUrl;
-  if (fb) fb.classList.add("hidden");
-
-  const { isIOS, isAndroid, isStandalone } = detectarPlataformaCelular();
-
-  if (cardAndroid) cardAndroid.classList.toggle("ring-2", isAndroid);
-  if (cardAndroid) cardAndroid.classList.toggle("ring-[#123524]", isAndroid);
-  if (cardAndroid) cardAndroid.classList.toggle("bg-emerald-50/40", isAndroid);
-
-  if (cardIOS) cardIOS.classList.toggle("ring-2", isIOS);
-  if (cardIOS) cardIOS.classList.toggle("ring-[#123524]", isIOS);
-  if (cardIOS) cardIOS.classList.toggle("bg-emerald-50/40", isIOS);
+  const cardIos = document.getElementById("pwa-card-ios");
 
   if (badge) {
-    if (isStandalone) badge.textContent = "Já instalado na tela inicial";
-    else if (isIOS) badge.textContent = "iPhone / iPad detectado · Use Compartilhar → Tela de Início";
-    else if (isAndroid) badge.textContent = "Android detectado · Pronto para adicionar à tela inicial";
-    else badge.textContent = "Adicione o atalho do site no celular ou computador";
+    badge.textContent = isIOS ? "iPhone / iPad detectado" : isAndroid ? "Android detectado" : "Instale no seu celular ou PC";
+  }
+  if (cardAndroid && cardIos) {
+    cardAndroid.classList.toggle("border-[#B8860B]", isAndroid);
+    cardAndroid.classList.toggle("bg-amber-50/40", isAndroid);
+    cardIos.classList.toggle("border-[#B8860B]", isIOS);
+    cardIos.classList.toggle("bg-amber-50/40", isIOS);
   }
 
-  if (desc) {
-    if (isStandalone) {
-      desc.textContent = "Você já está abrindo o portal Fazendas JRL diretamente da tela inicial.";
-    } else if (isIOS) {
-      desc.textContent = "No iPhone/iPad (Safari), o sistema exige o menu Compartilhar (□↑) → \"Adicionar à Tela de Início\".";
-    } else if (deferredInstallPrompt) {
-      desc.textContent = "Toque no botão abaixo para disparar a janela nativa de instalação na tela inicial.";
-    } else {
-      desc.textContent = "Se a janela automática não abrir, use o menu do navegador (⋮) e escolha \"Adicionar à tela inicial\".";
-    }
+  if (isStandalone && btn && desc) {
+    btn.textContent = "✓ Aplicativo Já Instalado neste Aparelho";
+    desc.textContent = "Você já está usando o Fazendas JRL instalado na tela inicial.";
+  } else if (deferredPwaPrompt && btn && desc) {
+    btn.textContent = "📲 Instalar Aplicativo Agora (1 Clique)";
+    desc.textContent = "Seu navegador liberou a instalação direta! Toque no botão abaixo para adicionar o ícone Fazendas JRL à tela inicial.";
+  } else if (isIOS && btn && desc) {
+    btn.textContent = "🍎 Ver Passo a Passo no Safari (iPhone)";
+    desc.textContent = "No iPhone/iPad, o Safari adiciona o site à tela inicial pelo botão Compartilhar (□↑).";
+  } else if (btn && desc) {
+    btn.textContent = "📲 Adicionar à Tela Inicial pelo Navegador";
+    desc.textContent = "Abra o endereço oficial no Chrome ou Safari do celular e toque em 'Adicionar à tela inicial'.";
   }
-
-  if (modal) modal.classList.remove("hidden");
-}
-
-function fecharModalBaixarApp() {
-  const modal = document.getElementById("app-download-modal");
-  if (modal) modal.classList.add("hidden");
 }
 
 async function instalarPwaNativo() {
   const fb = document.getElementById("pwa-install-feedback");
-  const mostrarAviso = (msg, ok = false) => {
+  const mostrar = (msg, ok) => {
     if (!fb) return;
     fb.textContent = msg;
     fb.className = ok
-      ? "text-[11px] font-semibold rounded-lg p-2 text-emerald-800 bg-emerald-100 border border-emerald-300"
-      : "text-[11px] font-semibold rounded-lg p-2 text-amber-900 bg-amber-100 border border-amber-300";
+      ? "text-[11px] font-semibold rounded-lg p-2 bg-emerald-100 text-emerald-900 border border-emerald-300"
+      : "text-[11px] font-semibold rounded-lg p-2 bg-amber-100 text-amber-950 border border-amber-300";
     fb.classList.remove("hidden");
   };
 
-  const { isIOS, isStandalone } = detectarPlataformaCelular();
-
-  if (isStandalone) {
-    mostrarAviso("Este site já está adicionado à tela inicial!", true);
+  if (deferredPwaPrompt) {
+    deferredPwaPrompt.prompt();
+    const choice = await deferredPwaPrompt.userChoice;
+    deferredPwaPrompt = null;
+    atualizarEstadoVisualModalPwa();
+    if (choice && choice.outcome === "accepted") {
+      mostrar("✓ Fazendas JRL instalado na sua tela inicial!", true);
+    } else {
+      mostrar("Instalação cancelada. Você pode instalar a qualquer momento pelo menu (⋮) do navegador.", false);
+    }
     return;
   }
 
-  if (deferredInstallPrompt) {
-    try {
-      deferredInstallPrompt.prompt();
-      const choice = await deferredInstallPrompt.userChoice;
-      deferredInstallPrompt = null;
-      if (choice && choice.outcome === "accepted") {
-        mostrarAviso("Atalho adicionado à tela inicial com sucesso!", true);
-      } else {
-        mostrarAviso("Instalação cancelada. Você pode tentar novamente ou usar o menu do navegador.", false);
-      }
-      return;
-    } catch (err) {
-      deferredInstallPrompt = null;
-    }
-  }
-
+  const ua = navigator.userAgent || "";
+  const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   if (isIOS) {
-    mostrarAviso("No Safari do iPhone/iPad, toque em Compartilhar (□↑) e depois em \"Adicionar à Tela de Início\".", false);
+    mostrar("No Safari do iPhone: toque no ícone Compartilhar (□↑) na barra e escolha 'Adicionar à Tela de Início'.", false);
   } else {
-    mostrarAviso("Toque nos 3 pontinhos (⋮) do navegador e escolha \"Adicionar à tela inicial\" (ou \"Instalar aplicativo\").", false);
+    mostrar("No Chrome do Android: toque nos 3 pontinhos (⋮) no canto superior direito e escolha 'Adicionar à tela inicial' ou 'Instalar aplicativo'.", false);
   }
+}
+
+function abrirModalBaixarApp() {
+  const url = obterUrlSiteHospedado();
+  const inp = document.getElementById("app-share-url");
+  const linkAbrir = document.getElementById("btn-abrir-site-hospedado");
+  if (inp) inp.value = url;
+  if (linkAbrir) linkAbrir.href = url;
+  const copyFb = document.getElementById("app-copy-feedback");
+  if (copyFb) copyFb.classList.add("hidden");
+  const instFb = document.getElementById("pwa-install-feedback");
+  if (instFb) instFb.classList.add("hidden");
+  atualizarEstadoVisualModalPwa();
+  document.getElementById("app-download-modal").classList.remove("hidden");
+}
+
+function fecharModalBaixarApp() {
+  document.getElementById("app-download-modal").classList.add("hidden");
 }
 
 async function copiarLinkApp() {
-  const input = document.getElementById("app-share-url");
+  const inp = document.getElementById("app-share-url");
   const fb = document.getElementById("app-copy-feedback");
-  if (!input) return;
-  const txt = input.value;
+  if (!inp) return;
   try {
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      await navigator.clipboard.writeText(txt);
+      await navigator.clipboard.writeText(inp.value);
     } else {
-      input.select();
-      input.setSelectionRange(0, 99999);
-      document.execCommand("copy");
+      throw new Error();
     }
     if (fb) {
-      fb.textContent = "Link do site hospedado copiado!";
-      fb.className = "text-[11px] font-semibold text-emerald-700";
+      fb.textContent = "✓ Link do site copiado! Cole no Chrome/Safari do celular ou envie pelo WhatsApp.";
       fb.classList.remove("hidden");
-      setTimeout(() => fb.classList.add("hidden"), 3000);
     }
-  } catch (err) {
+  } catch (e) {
+    inp.select();
+    inp.setSelectionRange(0, 99999);
+    document.execCommand("copy");
     if (fb) {
-      fb.textContent = "Selecione e copie o link manualmente.";
-      fb.className = "text-[11px] font-semibold text-amber-700";
+      fb.textContent = "✓ Link selecionado e copiado!";
       fb.classList.remove("hidden");
     }
   }
 }
 
-function inicializarEventos() {
-  const loginForm = document.getElementById("login-form");
-  if (loginForm) loginForm.addEventListener("submit", processarLogin);
+function fmtBRL(v) {
+  return (Number(v) || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+}
 
-  const solicForm = document.getElementById("form-solicitar-acesso");
-  if (solicForm) solicForm.addEventListener("submit", processarSolicitacaoAcesso);
+// ============================================================================
+// 15. INICIALIZAÇÃO
+// ============================================================================
+document.addEventListener("DOMContentLoaded", () => {
+  instalarDelegacaoOrdenacaoTabelas();
 
-  const changePassForm = document.getElementById("form-alterar-senha");
-  if (changePassForm) changePassForm.addEventListener("submit", processarAlteracaoPropriaSenha);
+  const chkAuto = document.getElementById("chk-auto-download-json");
+  if (chkAuto) chkAuto.checked = isAutoDownloadJsonAtivo();
+
+  document.getElementById("login-form")?.addEventListener("submit", processarLogin);
+  document.getElementById("form-alterar-senha")?.addEventListener("submit", processarAlteracaoPropriaSenha);
+  document.getElementById("form-solicitar-acesso")?.addEventListener("submit", enviarSolicitacaoAcesso);
 
   document.querySelectorAll("#sidebar-nav button[data-tab]").forEach(btn => {
     btn.addEventListener("click", () => navegarParaAba(btn.getAttribute("data-tab")));
   });
 
-  const chkAutoJson = document.getElementById("chk-auto-download-json");
-  if (chkAutoJson) chkAutoJson.checked = isAutoDownloadJsonAtivo();
-
-  inicializarDelegacaoOrdenacao();
-  inicializarPWA();
-}
-
-function gerarIconePwaDataUrl(tamanho = 512) {
-  try {
-    const canvas = document.createElement("canvas");
-    canvas.width = tamanho;
-    canvas.height = tamanho;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return "";
-
-    // Fundo verde floresta com canto arredondado
-    const r = Math.round(tamanho * 0.2);
-    ctx.fillStyle = "#123524";
-    ctx.beginPath();
-    ctx.moveTo(r, 0);
-    ctx.lineTo(tamanho - r, 0);
-    ctx.quadraticCurveTo(tamanho, 0, tamanho, r);
-    ctx.lineTo(tamanho, tamanho - r);
-    ctx.quadraticCurveTo(tamanho, tamanho, tamanho - r, tamanho);
-    ctx.lineTo(r, tamanho);
-    ctx.quadraticCurveTo(0, tamanho, 0, tamanho - r);
-    ctx.lineTo(0, r);
-    ctx.quadraticCurveTo(0, 0, r, 0);
-    ctx.closePath();
-    ctx.fill();
-
-    // Borda dourada interna
-    const pad = Math.round(tamanho * 0.06);
-    ctx.strokeStyle = "#B8860B";
-    ctx.lineWidth = Math.max(4, Math.round(tamanho * 0.025));
-    ctx.strokeRect(pad, pad, tamanho - pad * 2, tamanho - pad * 2);
-
-    // Texto JRL centralizado
-    ctx.fillStyle = "#FFFFFF";
-    ctx.font = `800 ${Math.round(tamanho * 0.3)}px Inter, Arial, sans-serif`;
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText("JRL", tamanho / 2, tamanho * 0.47);
-
-    // Subtítulo agro
-    ctx.fillStyle = "#E5B94C";
-    ctx.font = `700 ${Math.round(tamanho * 0.085)}px Inter, Arial, sans-serif`;
-    ctx.fillText("FAZENDAS", tamanho / 2, tamanho * 0.72);
-
-    return canvas.toDataURL("image/png");
-  } catch (e) {
-    return "";
-  }
-}
-
-function registrarManifestDinamicoPWA() {
-  try {
-    const icon192 = gerarIconePwaDataUrl(192);
-    const icon512 = gerarIconePwaDataUrl(512);
-    const icons = [];
-    if (icon192) icons.push({ src: icon192, sizes: "192x192", type: "image/png", purpose: "any maskable" });
-    if (icon512) icons.push({ src: icon512, sizes: "512x512", type: "image/png", purpose: "any maskable" });
-
-    const startUrl = (window.location && window.location.href && window.location.href.startsWith("http"))
-      ? window.location.href
-      : "./";
-
-    const manifest = {
-      name: "Fazendas JRL · Gestão Agropecuária",
-      short_name: "Fazendas JRL",
-      description: "Portal de gestão das fazendas, equipe, pagamentos, notas fiscais e relatórios.",
-      start_url: startUrl,
-      scope: "./",
-      display: "standalone",
-      background_color: "#123524",
-      theme_color: "#123524",
-      orientation: "portrait-primary",
-      icons
-    };
-
-    const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
-    const manifestUrl = URL.createObjectURL(blob);
-
-    let linkManifest = document.querySelector('link[rel="manifest"]');
-    if (!linkManifest) {
-      linkManifest = document.createElement("link");
-      linkManifest.rel = "manifest";
-      document.head.appendChild(linkManifest);
-    }
-    linkManifest.href = manifestUrl;
-
-    if (icon192) {
-      let appleIcon = document.querySelector('link[rel="apple-touch-icon"]');
-      if (!appleIcon) {
-        appleIcon = document.createElement("link");
-        appleIcon.rel = "apple-touch-icon";
-        document.head.appendChild(appleIcon);
+  initAuthStore().then(() => {
+    return inicializarDadosInstantaneos();
+  }).then(() => {
+    try {
+      const savedSession = sessionStorage.getItem(SESSION_STORAGE_KEY);
+      if (savedSession) {
+        currentUser = JSON.parse(savedSession);
+        entrarNoApp();
       }
-      appleIcon.href = icon192;
-    }
-  } catch (e) {
-    console.warn("Manifesto PWA não aplicado:", e);
-  }
-}
-
-function registrarServiceWorkerPWA() {
-  try {
-    if (!("serviceWorker" in navigator) || !window.location.protocol.startsWith("http")) return;
-    const swCode = `
-      const CACHE_NAME = "fazendas-jrl-pwa-v1";
-      self.addEventListener("install", (event) => {
-        self.skipWaiting();
-        event.waitUntil(
-          caches.open(CACHE_NAME).then((cache) => cache.addAll(["./"]).catch(() => {}))
-        );
-      });
-      self.addEventListener("activate", (event) => {
-        event.waitUntil(
-          caches.keys().then((keys) => Promise.all(
-            keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))
-          )).then(() => self.clients.claim())
-        );
-      });
-      self.addEventListener("fetch", (event) => {
-        if (event.request.method !== "GET") return;
-        const url = event.request.url || "";
-        if (url.includes("output=csv") || url.includes("firestore.googleapis.com")) return;
-        event.respondWith(
-          fetch(event.request).then((resp) => {
-            if (resp && resp.status === 200 && resp.type === "basic") {
-              const copy = resp.clone();
-              caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)).catch(() => {});
-            }
-            return resp;
-          }).catch(() => caches.match(event.request).then((cached) => cached || caches.match("./")))
-        );
-      });
-    `;
-    const swBlob = new Blob([swCode], { type: "application/javascript" });
-    const swUrl = URL.createObjectURL(swBlob);
-    navigator.serviceWorker.register(swUrl).catch(() => {});
-  } catch (e) {}
-}
-
-function inicializarPWA() {
-  registrarManifestDinamicoPWA();
-  registrarServiceWorkerPWA();
-}
-
-document.addEventListener("DOMContentLoaded", async () => {
-  await inicializarDadosInstantaneos();
-  await initAuthStore();
-  inicializarEventos();
-  aplicarOrdenacaoTodasTabelas();
-  try {
-    const saved = sessionStorage.getItem(SESSION_STORAGE_KEY);
-    if (saved) {
-      currentUser = JSON.parse(saved);
-      entrarNoApp();
-    }
-  } catch (e) {}
+    } catch (e) {}
+  });
 });
 </script>
 </body>
