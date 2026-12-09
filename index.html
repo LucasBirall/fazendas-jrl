@@ -156,51 +156,91 @@
 
       <!-- ==================== TAB 1: VISÃO GERAL INTERATIVA ==================== -->
       <section id="tab-visao-geral" class="tab-panel space-y-6">
-        <!-- 5 Cards KPI Clicáveis -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-          <div onclick="abrirRelatorioUnidadesModal()" class="card-jrl kpi-clickable p-4 group">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-semibold text-gray-500 uppercase">Propriedades / Áreas</span>
-              <span class="text-[11px] text-[#B8860B] font-bold group-hover:underline">Ver 12 Unidades →</span>
+        <!-- Barra Única de Filtro Global (Inicia no Ano Atual + Todos os Anos / Mês / Todos os Meses) -->
+        <div class="card-jrl p-4 flex flex-wrap items-center justify-between gap-4 bg-gradient-to-r from-white to-[#FBF6E9]/50">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-9 h-9 rounded-xl bg-[#123524] text-[#E5B94C] flex items-center justify-center font-bold text-sm shrink-0">📅</div>
+            <div class="min-w-0">
+              <div class="text-xs font-extrabold text-[#123524] uppercase tracking-wide">Filtro Único da Visão Geral</div>
+              <div id="vg-filtro-resumo" class="text-[11px] text-gray-600 truncate">Período ativo: <strong>2026 · Todos os Meses</strong></div>
             </div>
-            <div class="text-2xl font-extrabold text-[#123524] mt-1">12 Unidades</div>
-            <div class="text-xs text-emerald-700 mt-1">397,45 ha · Clique para relatório</div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <div class="flex items-center gap-1.5">
+              <label for="vg-filtro-ano" class="text-[11px] font-bold text-gray-600 uppercase">Ano:</label>
+              <select id="vg-filtro-ano" onchange="aplicarFiltroVisaoGeral()" class="px-3 py-2 rounded-xl border border-gray-300 text-xs font-bold text-[#123524] bg-white focus:outline-none focus:border-[#123524]">
+                <option value="ALL">Todos os Anos</option>
+              </select>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <label for="vg-filtro-mes" class="text-[11px] font-bold text-gray-600 uppercase">Mês:</label>
+              <select id="vg-filtro-mes" onchange="aplicarFiltroVisaoGeral()" class="px-3 py-2 rounded-xl border border-gray-300 text-xs font-bold text-[#123524] bg-white focus:outline-none focus:border-[#123524]">
+                <option value="ALL">Todos os Meses</option>
+                <option value="01">Janeiro</option>
+                <option value="02">Fevereiro</option>
+                <option value="03">Março</option>
+                <option value="04">Abril</option>
+                <option value="05">Maio</option>
+                <option value="06">Junho</option>
+                <option value="07">Julho</option>
+                <option value="08">Agosto</option>
+                <option value="09">Setembro</option>
+                <option value="10">Outubro</option>
+                <option value="11">Novembro</option>
+                <option value="12">Dezembro</option>
+              </select>
+            </div>
+            <button type="button" onclick="resetarFiltroVisaoGeral()" class="px-3 py-2 rounded-xl border border-[#B8860B]/40 bg-[#FBF6E9] hover:bg-[#F5EBC8] text-[#9A7009] text-xs font-bold transition">
+              Ano Atual (2026)
+            </button>
+          </div>
+        </div>
+
+        <!-- 5 Cards KPI Clicáveis (Tipografia Ajustada para Não Ultrapassar as Caixinhas) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+          <div onclick="abrirRelatorioUnidadesModal()" class="card-jrl kpi-clickable p-3.5 group min-w-0">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[11px] font-bold text-gray-500 uppercase truncate">Propriedades</span>
+              <span class="text-[10px] text-[#B8860B] font-bold group-hover:underline shrink-0">12 Unid. →</span>
+            </div>
+            <div class="text-lg xl:text-xl font-extrabold text-[#123524] mt-1 leading-snug break-words">12 Unidades</div>
+            <div class="text-[11px] text-emerald-700 mt-1 truncate">397,45 ha · 35 talhões</div>
           </div>
 
-          <div onclick="navegarParaAba('equipe')" class="card-jrl kpi-clickable p-4 group">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-semibold text-gray-500 uppercase">Colaboradores Ativos</span>
-              <span class="text-[11px] text-[#B8860B] font-bold group-hover:underline">Abrir RH →</span>
+          <div onclick="navegarParaAba('equipe')" class="card-jrl kpi-clickable p-3.5 group min-w-0">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[11px] font-bold text-gray-500 uppercase truncate">Equipe Ativa</span>
+              <span class="text-[10px] text-[#B8860B] font-bold group-hover:underline shrink-0">RH →</span>
             </div>
-            <div id="kpi-total-colab" class="text-2xl font-extrabold text-[#123524] mt-1">105</div>
-            <div class="text-xs text-gray-500 mt-1">Quadro geral · Clique para abrir</div>
+            <div id="kpi-total-colab" class="text-lg xl:text-xl font-extrabold text-[#123524] mt-1 leading-snug tabular-nums">105</div>
+            <div id="kpi-colab-filtro-sub" class="text-[11px] text-gray-500 mt-1 truncate">Com lançamento: 0</div>
           </div>
 
-          <div onclick="navegarParaAba('financeiro')" class="card-jrl kpi-clickable p-4 group">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-semibold text-gray-500 uppercase">Lançamentos Pagos</span>
-              <span class="text-[11px] text-[#B8860B] font-bold group-hover:underline">Financeiro →</span>
+          <div onclick="navegarParaAba('financeiro')" class="card-jrl kpi-clickable p-3.5 group min-w-0">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[11px] font-bold text-gray-500 uppercase truncate">Lançamentos Pagos</span>
+              <span class="text-[10px] text-[#B8860B] font-bold group-hover:underline shrink-0">Financ. →</span>
             </div>
-            <div id="kpi-caixa-pago" class="text-2xl font-extrabold text-[#123524] mt-1">R$ 0,00</div>
-            <div id="kpi-caixa-qtd" class="text-xs text-emerald-700 mt-1">0 lançamentos · Clique para abrir</div>
+            <div id="kpi-caixa-pago" class="text-base xl:text-lg font-extrabold text-[#123524] mt-1 leading-snug tabular-nums break-words">R$ 0,00</div>
+            <div id="kpi-caixa-qtd" class="text-[11px] text-emerald-700 mt-1 truncate">0 lançamentos</div>
           </div>
 
-          <div onclick="navegarParaAba('notas-fiscais')" class="card-jrl kpi-clickable p-4 group">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-semibold text-gray-500 uppercase">Notas Fiscais</span>
-              <span class="text-[11px] text-[#B8860B] font-bold group-hover:underline">Notas →</span>
+          <div onclick="navegarParaAba('notas-fiscais')" class="card-jrl kpi-clickable p-3.5 group min-w-0">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[11px] font-bold text-gray-500 uppercase truncate">Notas Fiscais</span>
+              <span class="text-[10px] text-[#B8860B] font-bold group-hover:underline shrink-0">Notas →</span>
             </div>
-            <div id="kpi-nf-total" class="text-2xl font-extrabold text-[#123524] mt-1">R$ 0,00</div>
-            <div id="kpi-nf-qtd" class="text-xs text-gray-500 mt-1">0 documentos · Clique para abrir</div>
+            <div id="kpi-nf-total" class="text-base xl:text-lg font-extrabold text-[#123524] mt-1 leading-snug tabular-nums break-words">R$ 0,00</div>
+            <div id="kpi-nf-qtd" class="text-[11px] text-gray-500 mt-1 truncate">0 documentos</div>
           </div>
 
-          <div onclick="navegarParaAba('suprimentos')" class="card-jrl kpi-clickable p-4 group">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-semibold text-gray-500 uppercase">Suprimentos & Cantina</span>
-              <span class="text-[11px] text-[#B8860B] font-bold group-hover:underline">Compras →</span>
+          <div onclick="navegarParaAba('suprimentos')" class="card-jrl kpi-clickable p-3.5 group min-w-0">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[11px] font-bold text-gray-500 uppercase truncate">Suprimentos</span>
+              <span class="text-[10px] text-[#B8860B] font-bold group-hover:underline shrink-0">Compras →</span>
             </div>
-            <div id="kpi-suprimentos" class="text-2xl font-extrabold text-[#123524] mt-1">0 itens</div>
-            <div class="text-xs text-amber-700 mt-1">Solicitações · Clique para abrir</div>
+            <div id="kpi-suprimentos" class="text-base xl:text-lg font-extrabold text-[#123524] mt-1 leading-snug tabular-nums break-words">0 itens</div>
+            <div id="kpi-suprimentos-sub" class="text-[11px] text-amber-700 mt-1 truncate">Solicitações consolidadas</div>
           </div>
         </div>
 
@@ -1631,22 +1671,95 @@ function setEquipePage(p) { equipePage = p; renderEquipe(); }
 function setNfPage(p) { nfPage = p; renderNotasFiscais(); }
 function setSupPage(p) { supPage = p; renderSuprimentos(); }
 
-function atualizarTodaInterface() {
+const ANO_ATUAL_JRL = String(new Date().getFullYear());
+let vgFiltroAno = ANO_ATUAL_JRL;
+let vgFiltroMes = "ALL";
+
+function passaFiltroPeriodo(dataStr, anoSel, mesSel) {
+  const parts = String(dataStr || "").split("/");
+  if (parts.length < 3) return (anoSel === "ALL" && mesSel === "ALL");
+  const m = parts[1].padStart(2, "0");
+  const a = parts[2];
+  if (anoSel && anoSel !== "ALL" && a !== anoSel) return false;
+  if (mesSel && mesSel !== "ALL" && m !== mesSel) return false;
+  return true;
+}
+
+function sincronizarSelectAnoVG() {
+  const selAno = document.getElementById("vg-filtro-ano");
+  if (!selAno) return;
+  const anosSet = new Set([ANO_ATUAL_JRL]);
+  basePag.forEach(p => { const dt = (p.data || "").split("/"); if (dt[2]) anosSet.add(dt[2]); });
+  baseNf.forEach(n => { const dt = (n.data || "").split("/"); if (dt[2]) anosSet.add(dt[2]); });
+  DB.fechamentosCaixa.forEach(f => { const dt = (f.data || "").split("/"); if (dt[2]) anosSet.add(dt[2]); });
+  const anosOrdenados = Array.from(anosSet).sort().reverse();
+  if (vgFiltroAno !== "ALL" && !anosOrdenados.includes(vgFiltroAno)) {
+    vgFiltroAno = anosOrdenados[0] || ANO_ATUAL_JRL;
+  }
+  selAno.innerHTML = `<option value="ALL">Todos os Anos</option>` + anosOrdenados.map(a => `<option value="${a}">${a}</option>`).join("");
+  selAno.value = vgFiltroAno;
+
+  const selMes = document.getElementById("vg-filtro-mes");
+  if (selMes) selMes.value = vgFiltroMes;
+}
+
+function aplicarFiltroVisaoGeral() {
+  const selAno = document.getElementById("vg-filtro-ano");
+  const selMes = document.getElementById("vg-filtro-mes");
+  vgFiltroAno = selAno ? selAno.value : vgFiltroAno;
+  vgFiltroMes = selMes ? selMes.value : vgFiltroMes;
+  renderVisaoGeralFiltrada();
+}
+
+function resetarFiltroVisaoGeral() {
+  vgFiltroAno = ANO_ATUAL_JRL;
+  vgFiltroMes = "ALL";
+  sincronizarSelectAnoVG();
+  renderVisaoGeralFiltrada();
+}
+
+function renderVisaoGeralFiltrada() {
+  sincronizarSelectAnoVG();
+  const nomesMes = {
+    "01": "Janeiro", "02": "Fevereiro", "03": "Março", "04": "Abril",
+    "05": "Maio", "06": "Junho", "07": "Julho", "08": "Agosto",
+    "09": "Setembro", "10": "Outubro", "11": "Novembro", "12": "Dezembro"
+  };
+  const labelAno = vgFiltroAno === "ALL" ? "Todos os Anos" : vgFiltroAno;
+  const labelMes = vgFiltroMes === "ALL" ? "Todos os Meses" : nomesMes[vgFiltroMes];
+  const resumoEl = document.getElementById("vg-filtro-resumo");
+  if (resumoEl) resumoEl.innerHTML = `Período ativo: <strong>${labelAno} · ${labelMes}</strong>`;
+
+  const pags = DB.pagamentosIndividuais.filter(p => passaFiltroPeriodo(p.data, vgFiltroAno, vgFiltroMes));
+  const nfs = DB.notasFiscais.filter(n => passaFiltroPeriodo(n.data, vgFiltroAno, vgFiltroMes));
+  const sups = DB.suprimentos.filter(s => !s.data || passaFiltroPeriodo(s.data, vgFiltroAno, vgFiltroMes));
+
   document.getElementById("kpi-total-colab").textContent = DB.colaboradores.length.toLocaleString("pt-BR");
+  const colabAtivosNoPeriodo = new Set(pags.map(p => normStr(p.colaborador)).filter(Boolean)).size;
+  const colabSubEl = document.getElementById("kpi-colab-filtro-sub");
+  if (colabSubEl) colabSubEl.textContent = `Com lançamento: ${colabAtivosNoPeriodo}`;
+
+  const totPagIndiv = pags.reduce((a, b) => a + (b.tipo.startsWith("4") ? -b.valor : b.valor), 0);
+  document.getElementById("kpi-caixa-pago").textContent = fmtBRL(totPagIndiv);
+  document.getElementById("kpi-caixa-qtd").textContent = `${pags.length.toLocaleString("pt-BR")} lançamentos`;
+
+  const totNF = nfs.reduce((a, b) => a + (b.valor || 0), 0);
+  document.getElementById("kpi-nf-total").textContent = fmtBRL(totNF);
+  document.getElementById("kpi-nf-qtd").textContent = `${nfs.length.toLocaleString("pt-BR")} documentos`;
+
+  const totSup = sups.reduce((a, b) => a + (b.qtd || 0), 0);
+  document.getElementById("kpi-suprimentos").textContent = `${Math.round(totSup).toLocaleString("pt-BR")} itens`;
+  const supSubEl = document.getElementById("kpi-suprimentos-sub");
+  if (supSubEl) supSubEl.textContent = `${sups.length} registro(s) no filtro`;
+
+  renderVisaoGeralUnidades(pags, nfs);
+  renderGraficosVisaoGeral(pags, nfs, sups);
+}
+
+function atualizarTodaInterface() {
   document.getElementById("badge-equipe-count").textContent = DB.colaboradores.length.toLocaleString("pt-BR");
   document.getElementById("badge-pag-count").textContent = DB.pagamentosIndividuais.length.toLocaleString("pt-BR");
-
-  const totPagIndiv = DB.pagamentosIndividuais.reduce((a, b) => a + (b.tipo.startsWith("4") ? -b.valor : b.valor), 0);
-  document.getElementById("kpi-caixa-pago").textContent = fmtBRL(totPagIndiv);
-  document.getElementById("kpi-caixa-qtd").textContent = `${DB.pagamentosIndividuais.length.toLocaleString("pt-BR")} lançamentos · Clique para abrir`;
-
-  const totNF = DB.notasFiscais.reduce((a, b) => a + (b.valor || 0), 0);
-  document.getElementById("kpi-nf-total").textContent = fmtBRL(totNF);
-  document.getElementById("kpi-nf-qtd").textContent = `${DB.notasFiscais.length.toLocaleString("pt-BR")} documentos · Clique para abrir`;
   document.getElementById("badge-nf-count").textContent = DB.notasFiscais.length.toLocaleString("pt-BR");
-
-  const totSup = DB.suprimentos.reduce((a, b) => a + (b.qtd || 0), 0);
-  document.getElementById("kpi-suprimentos").textContent = `${Math.round(totSup).toLocaleString("pt-BR")} itens`;
 
   // Corrige o total de cada data do calendário: usa o MAIOR entre a soma real dos lançamentos individuais daquela data e o consolidado do RELATORIO
   const mapDatas = new Map();
@@ -1671,14 +1784,13 @@ function atualizarTodaInterface() {
   });
 
   popularFiltrosSelect();
-  renderVisaoGeralUnidades();
+  renderVisaoGeralFiltrada();
   renderTalhoes();
   renderEquipe();
   renderCalendario();
   renderDetalhesDia();
   renderNotasFiscais();
   renderSuprimentos();
-  renderGraficosVisaoGeral();
   renderGraficosSuprimentos();
 }
 
@@ -1710,25 +1822,27 @@ function popularFiltrosSelect() {
 // ============================================================================
 // 7. VISÃO GERAL INTERATIVA (12 UNIDADES + GRÁFICOS POR ABA)
 // ============================================================================
-function renderVisaoGeralUnidades() {
+function renderVisaoGeralUnidades(pagsBase, nfsBase) {
   const grid = document.getElementById("vg-unidades-grid");
   if (!grid) return;
+  const basePag = Array.isArray(pagsBase) ? pagsBase : DB.pagamentosIndividuais;
+  const baseNf = Array.isArray(nfsBase) ? nfsBase : DB.notasFiscais;
   grid.innerHTML = UNIDADES_12.map(u => {
     const canon = canonFazenda(u.nome);
-    const pags = DB.pagamentosIndividuais.filter(p => p.fazenda === canon);
+    const pags = basePag.filter(p => p.fazenda === canon);
     const totPg = pags.reduce((s, p) => s + (p.tipo.startsWith("4") ? -p.valor : p.valor), 0);
-    const nfs = DB.notasFiscais.filter(n => n.fazenda === canon);
+    const nfs = baseNf.filter(n => n.fazenda === canon);
     const totNf = nfs.reduce((s, n) => s + n.valor, 0);
     return `
       <button onclick="abrirRelatorioUnidade('${u.nome}')"
-        class="text-left p-3.5 rounded-xl border border-gray-200 bg-white hover:border-[#B8860B] hover:bg-emerald-50/40 transition flex flex-col justify-between">
-        <div>
-          <span class="text-[10px] font-bold uppercase text-[#B8860B]">${u.tipo}${u.ha > 0 ? " · " + u.ha.toFixed(1) + " ha" : ""}</span>
-          <div class="text-xs font-extrabold text-[#123524] mt-0.5 leading-tight">${u.nome}</div>
+        class="text-left p-3 rounded-xl border border-gray-200 bg-white hover:border-[#B8860B] hover:bg-emerald-50/40 transition flex flex-col justify-between min-w-0">
+        <div class="min-w-0">
+          <span class="text-[10px] font-bold uppercase text-[#B8860B] block truncate">${u.tipo}${u.ha > 0 ? " · " + u.ha.toFixed(1) + " ha" : ""}</span>
+          <div class="text-xs font-extrabold text-[#123524] mt-0.5 leading-tight break-words">${u.nome}</div>
         </div>
-        <div class="mt-2 pt-2 border-t border-gray-100 text-[11px] space-y-0.5">
-          <div class="flex justify-between"><span class="text-gray-500">Pagos:</span><strong class="text-emerald-800">${fmtBRL(totPg)}</strong></div>
-          <div class="flex justify-between"><span class="text-gray-500">Notas:</span><strong class="text-gray-800">${fmtBRL(totNf)}</strong></div>
+        <div class="mt-2 pt-2 border-t border-gray-100 text-[10px] space-y-0.5 tabular-nums">
+          <div class="flex justify-between gap-1"><span class="text-gray-500 shrink-0">Pagos:</span><strong class="text-emerald-800 truncate">${fmtBRL(totPg)}</strong></div>
+          <div class="flex justify-between gap-1"><span class="text-gray-500 shrink-0">Notas:</span><strong class="text-gray-800 truncate">${fmtBRL(totNf)}</strong></div>
         </div>
       </button>
     `;
@@ -1844,7 +1958,10 @@ function fecharUnidadeModal() {
 }
 
 let chartsVG = {};
-function renderGraficosVisaoGeral() {
+function renderGraficosVisaoGeral(pagsFiltrados, nfsFiltradas, supsFiltrados) {
+  const basePag = Array.isArray(pagsFiltrados) ? pagsFiltrados : DB.pagamentosIndividuais;
+  const baseNf = Array.isArray(nfsFiltradas) ? nfsFiltradas : DB.notasFiscais;
+  const baseSup = Array.isArray(supsFiltrados) ? supsFiltrados : DB.suprimentos;
   const destroyChart = (k) => { if (chartsVG[k]) { chartsVG[k].destroy(); delete chartsVG[k]; } };
 
   // 1. Fazendas & Talhões (Qtd talhões por fazenda)
@@ -1910,7 +2027,7 @@ function renderGraficosVisaoGeral() {
   if (c5) {
     destroyChart("sup");
     const map = {};
-    DB.suprimentos.forEach(s => { map[s.fazenda] = (map[s.fazenda] || 0) + s.qtd; });
+    baseSup.forEach(s => { map[s.fazenda] = (map[s.fazenda] || 0) + s.qtd; });
     chartsVG.sup = new Chart(c5, {
       type: "bar",
       data: { labels: Object.keys(map), datasets: [{ label: "Qtd Itens", data: Object.values(map), backgroundColor: "#2E7D32", borderRadius: 5 }] },
