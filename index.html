@@ -3323,6 +3323,7 @@
     }
 
     function parseCsvLines(text) {
+      text = String(text || '').replace(/^﻿/, '');
       const rows = [];
       let row = [];
       let field = '';
@@ -3342,13 +3343,15 @@
           if (c === '"' && next === '"') {
             field += '"';
             i++;
-          } else if (c === '"') {
+          } else if (c === '"' && (next === undefined || next === sep || next === '\n' || next === '\r')) {
+            // aspas só fecham o campo se vierem logo antes de separador / fim de linha
             inQuotes = false;
           } else {
             field += c;
           }
         } else {
-          if (c === '"') {
+          if (c === '"' && field === '') {
+            // aspas só abrem campo no início dele; aspas soltas (ex.: 5") viram texto comum
             inQuotes = true;
           } else if (c === sep) {
             row.push(field.trim());
@@ -3402,7 +3405,7 @@
       for (const candidateUrl of candidates) {
         try {
           const controller = new AbortController();
-          const timer = setTimeout(() => controller.abort(), 9000);
+          const timer = setTimeout(() => controller.abort(), 30000);
           const resp = await fetch(candidateUrl, { cache: 'no-store', signal: controller.signal });
           clearTimeout(timer);
           if (!resp.ok) continue;
@@ -3458,10 +3461,12 @@
           colab = r.find((c, idx) => idx <= 4 && c.length > 5 && !/\d/.test(c) && !/fazenda|sitio|aeroporto|alvorada|conilon/i.test(c)) || '';
         }
 
-        let dataRaw = idxData >= 0 ? (r[idxData] || '') : '';
-        if (!/\d{2}\/\d{2}\/\d{4}/.test(dataRaw)) {
-          const dtCell = r.find(c => /\d{2}\/\d{2}\/\d{4}/.test(c));
-          dataRaw = dtCell || '';
+        let dataRaw = idxData >= 0 ? extrairDataBR(r[idxData]) : '';
+        if (!dataRaw) {
+          for (const c of r) {
+            const d = extrairDataBR(c);
+            if (d) { dataRaw = d; break; }
+          }
         }
 
         let valNum = idxVal >= 0 ? parseNumeroBrasileiro(r[idxVal]) : 0;
@@ -3469,7 +3474,7 @@
           for (let j = r.length - 1; j >= 0; j--) {
             if (j === idxQtd || j === idxUnit) continue;
             const cand = parseNumeroBrasileiro(r[j]);
-            if (cand !== 0 && !/^\d{2}\/\d{2}\/\d{4}$/.test(r[j])) {
+            if (cand !== 0 && !extrairDataBR(r[j])) {
               valNum = cand;
               break;
             }
@@ -3566,17 +3571,29 @@
 
     function extrairNotasFiscaisDeCsv(rows) {
       if (!rows || rows.length < 2) return null;
-      let headerIdx = rows.findIndex(r =>
-        r.some(c => {
-          const n = normalizarTexto(c);
-          return n.includes('fornecedor') || n.includes('nota') || n.includes('valor') || n.includes('emitente') || n.includes('numero');
-        })
-      );
+      // Cabeçalho = linha (entre as 20 primeiras) que mais parece cabeçalho, e não a primeira
+      // que contenha "nota"/"valor" (isso pegava linhas de título e embaralhava as colunas).
+      const palavrasCab = ['data', 'emissao', 'numero', 'fornecedor', 'emitente', 'valor', 'fazenda', 'categoria', 'status', 'obs'];
+      let headerIdx = -1;
+      let melhorScore = 0;
+      rows.slice(0, 20).forEach((r, idx) => {
+        const cels = r.map(c => normalizarTexto(c));
+        const score = palavrasCab.filter(p => cels.some(c => c.includes(p))).length;
+        if (score > melhorScore) { melhorScore = score; headerIdx = idx; }
+      });
+      if (melhorScore < 2) {
+        headerIdx = rows.findIndex(r =>
+          r.some(c => {
+            const n = normalizarTexto(c);
+            return n.includes('fornecedor') || n.includes('nota') || n.includes('valor') || n.includes('emitente') || n.includes('numero');
+          })
+        );
+      }
       if (headerIdx === -1) headerIdx = 0;
 
       const headers = rows[headerIdx].map(h => normalizarTexto(h));
       const idxData = headers.findIndex(h => h.includes('data') || h.includes('emissao') || h.includes('vencimento'));
-      const idxNum = headers.findIndex(h => h.includes('numero') || h.includes('nf') || h.includes('nota') || h.includes('doc'));
+      const idxNum = headers.findIndex(h => h.includes('numero') || /\bnf\b|\bnf-?e\b/.test(h) || h.includes('nota') || /\bdoc/.test(h));
       const idxForn = headers.findIndex(h => h.includes('fornecedor') || h.includes('emitente') || h.includes('empresa') || h.includes('razao') || h.includes('credor'));
       const idxFaz = headers.findIndex(h => h.includes('fazenda') || h.includes('unidade') || h.includes('destino') || h.includes('propriedade'));
       const idxCat = headers.findIndex(h => h.includes('categoria') || h.includes('centro') || h.includes('tipo') || h.includes('classificacao') || h.includes('conta'));
@@ -3589,12 +3606,12 @@
         const r = rows[i];
         if (!r || r.every(c => !c)) continue;
 
-        let dataVal = idxData >= 0 ? r[idxData] : '';
-        if (!/\d{2}\/\d{2}\/\d{4}/.test(dataVal)) {
-          const achouDt = r.find(c => /\d{2}\/\d{2}\/\d{4}/.test(c));
-          dataVal = achouDt ? achouDt.match(/\d{2}\/\d{2}\/\d{4}/)[0] : '';
-        } else {
-          dataVal = dataVal.match(/\d{2}\/\d{2}\/\d{4}/)[0];
+        let dataVal = idxData >= 0 ? extrairDataBR(r[idxData]) : '';
+        if (!dataVal) {
+          for (const c of r) {
+            const d = extrairDataBR(c);
+            if (d) { dataVal = d; break; }
+          }
         }
 
         let valorNum = idxVal >= 0 ? parseNumeroBrasileiro(r[idxVal]) : 0;
@@ -3602,7 +3619,7 @@
           for (let j = r.length - 1; j >= 0; j--) {
             if (j === idxNum) continue;
             const cand = parseNumeroBrasileiro(r[j]);
-            if (cand > 0 && !/^\d{2}\/\d{2}\/\d{4}$/.test(r[j])) {
+            if (cand > 0 && !extrairDataBR(r[j])) {
               valorNum = cand;
               break;
             }
@@ -3683,13 +3700,42 @@
       return lista.length >= 3 ? lista : null;
     }
 
+    // Grava cache sem derrubar a sincronização quando o localStorage (~5 MB) estoura
+    function salvarCacheSeguro(chave, valorJson) {
+      try {
+        localStorage.setItem(chave, valorJson);
+      } catch (e) {
+        try { localStorage.removeItem(chave); } catch (e2) {}
+      }
+    }
+
+    // Aceita 1/12/2026, 01/12/26 e 2026-12-01 e devolve sempre dd/mm/aaaa
+    function extrairDataBR(txt) {
+      const s = String(txt || '');
+      let m = s.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+      if (m) return `${m[1].padStart(2, '0')}/${m[2].padStart(2, '0')}/${m[3]}`;
+      m = s.match(/(\d{4})-(\d{2})-(\d{2})/);
+      if (m) return `${m[3]}/${m[2]}/${m[1]}`;
+      m = s.match(/\b(\d{1,2})\/(\d{1,2})\/(\d{2})\b/);
+      if (m) return `${m[1].padStart(2, '0')}/${m[2].padStart(2, '0')}/20${m[3]}`;
+      return '';
+    }
+
+    // Une duas listas sem apagar lançamentos legítimos repetidos DENTRO da mesma lista
+    // (ex.: duas diárias iguais no mesmo dia); só descarta o que já veio da lista A.
     function mesclarPagamentosUnicos(listaA, listaB) {
-      const vistos = new Set();
-      const resultado = [];
-      [...listaA, ...listaB].forEach(item => {
-        const chave = `${item.data}|${normalizarTexto(item.funcionario)}|${normalizarTexto(item.fazenda)}|${item.total}|${normalizarTexto(item.atividade)}`;
-        if (!vistos.has(chave)) {
-          vistos.add(chave);
+      const chaveDe = item => `${item.data}|${normalizarTexto(item.funcionario)}|${normalizarTexto(item.fazenda)}|${item.total}|${normalizarTexto(item.atividade)}`;
+      const restanteA = new Map();
+      listaA.forEach(item => {
+        const k = chaveDe(item);
+        restanteA.set(k, (restanteA.get(k) || 0) + 1);
+      });
+      const resultado = [...listaA];
+      listaB.forEach(item => {
+        const k = chaveDe(item);
+        if (restanteA.get(k) > 0) {
+          restanteA.set(k, restanteA.get(k) - 1);
+        } else {
           resultado.push(item);
         }
       });
@@ -3728,7 +3774,7 @@
           pgsBase = extrairPagamentosDeCsv(resBasePg.value, 'PG-HIST');
           syncDiagnostics.pg_basedados = {
             label: 'Financeiro: Base Histórica 2026',
-            status: pgsBase.length > 0 ? 'Sincronizado com sucesso' : 'Sem registros válidos na aba',
+            status: pgsBase.length > 0 ? `Sincronizado com sucesso (${resBasePg.value.length} linhas lidas → ${pgsBase.length} lançamentos)` : `Sem registros válidos na aba (${resBasePg.value.length} linhas lidas)`,
             count: pgsBase.length
           };
         } else {
@@ -3739,7 +3785,7 @@
           pgsItems = extrairPagamentosDeCsv(resPg.value, 'PG-ENC');
           syncDiagnostics.pg_items = {
             label: 'Financeiro: Lançamentos Encarregados',
-            status: pgsItems.length > 0 ? 'Sincronizado com sucesso' : 'Sem registros válidos na aba',
+            status: pgsItems.length > 0 ? `Sincronizado com sucesso (${resPg.value.length} linhas lidas → ${pgsItems.length} lançamentos)` : `Sem registros válidos na aba (${resPg.value.length} linhas lidas)`,
             count: pgsItems.length
           };
         } else {
@@ -3749,14 +3795,14 @@
         const pgsUnificados = mesclarPagamentosUnicos(pgsBase, pgsItems);
         if (pgsUnificados.length > 0) {
           state.pagamentos = pgsUnificados;
-          localStorage.setItem('jrl_cache_pg_v4', JSON.stringify(pgsUnificados));
+          salvarCacheSeguro('jrl_cache_pg_v4', JSON.stringify(pgsUnificados));
         }
 
         if (resRel.status === 'fulfilled') {
           const rel = extrairRelatorioCaixaDeCsv(resRel.value);
           if (rel) {
             state.relatorioCaixa = rel;
-            localStorage.setItem('jrl_cache_rel_v4', JSON.stringify(rel));
+            salvarCacheSeguro('jrl_cache_rel_v4', JSON.stringify(rel));
             syncDiagnostics.pg_relatorio = {
               label: 'Financeiro: Controle Caixa Geral',
               status: 'Sincronizado com sucesso',
@@ -3771,7 +3817,7 @@
           const funcs = extrairFuncionariosDeCsv(resFunc.value);
           if (funcs) {
             state.funcionarios = funcs;
-            localStorage.setItem('jrl_cache_func_v4', JSON.stringify(funcs));
+            salvarCacheSeguro('jrl_cache_func_v4', JSON.stringify(funcs));
             syncDiagnostics.rh_func = {
               label: 'RH: Quadro de Colaboradores',
               status: 'Sincronizado com sucesso',
@@ -3786,7 +3832,7 @@
           const prev = extrairPrevisaoDeCsv(resPrev.value);
           if (prev) {
             state.previsaoFazendas = prev;
-            localStorage.setItem('jrl_cache_prev_v4', JSON.stringify(prev));
+            salvarCacheSeguro('jrl_cache_prev_v4', JSON.stringify(prev));
           }
         }
 
@@ -3794,7 +3840,7 @@
           const peds = extrairPedidosDeCsv(resComp.value);
           if (peds) {
             state.pedidos = peds;
-            localStorage.setItem('jrl_cache_ped_v4', JSON.stringify(peds));
+            salvarCacheSeguro('jrl_cache_ped_v4', JSON.stringify(peds));
             syncDiagnostics.comp_resumo = {
               label: 'Suprimentos: Pedidos & Cantina',
               status: 'Sincronizado com sucesso',
@@ -3809,23 +3855,23 @@
           const nfs = extrairNotasFiscaisDeCsv(resNF.value);
           if (nfs && nfs.length > 0) {
             state.notasFiscais = nfs;
-            localStorage.setItem('jrl_cache_nf_v4', JSON.stringify(nfs));
+            salvarCacheSeguro('jrl_cache_nf_v4', JSON.stringify(nfs));
             syncDiagnostics.notas_fiscais = {
               label: 'Fiscal: Notas Fiscais',
-              status: 'Sincronizado com sucesso',
+              status: `Sincronizado com sucesso (${resNF.value.length} linhas lidas → ${nfs.length} notas)`,
               count: nfs.length
             };
           } else {
             syncDiagnostics.notas_fiscais = {
               label: 'Fiscal: Notas Fiscais',
-              status: 'Sem linhas válidas detectadas na origem',
+              status: `Sem linhas válidas detectadas na origem (${resNF.value.length} linhas lidas)`,
               count: state.notasFiscais.length
             };
           }
         } else {
           syncDiagnostics.notas_fiscais = {
             label: 'Fiscal: Notas Fiscais',
-            status: 'Cache local ativo (verifique publicação)',
+            status: 'Falha ao baixar a planilha de notas (verifique a publicação) — mostrando dados de exemplo/cache',
             count: state.notasFiscais.length
           };
         }
