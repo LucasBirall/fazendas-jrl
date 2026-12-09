@@ -39,32 +39,32 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-<!-- ==================== TELA DE LOGIN (SHA-256 + SALT) ==================== -->
+<!-- ==================== TELA DE LOGIN (MODO TESTE: admin / admin) ==================== -->
 <div id="login-screen" class="fixed inset-0 z-50 flex items-center justify-center bg-gradient-to-br from-[#0D281B] via-[#123524] to-[#1D4F37] p-4">
   <div class="w-full max-w-md bg-white rounded-2xl shadow-2xl overflow-hidden border border-[#2C6B4D]">
     <div class="bg-[#123524] p-6 text-white text-center border-b border-[#B8860B]/40">
       <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-[#B8860B] flex items-center justify-center text-2xl font-extrabold shadow-lg">JRL</div>
       <h1 class="text-xl font-bold tracking-tight">FAZENDAS JRL</h1>
-      <p class="text-xs text-emerald-200/80 uppercase tracking-widest mt-1">Portal Corporativo · Gestão Agropecuária</p>
+      <p class="text-xs text-emerald-200/80 uppercase tracking-widest mt-1">Portal Corporativo · Modo de Teste</p>
     </div>
     <form id="login-form" class="p-6 space-y-4">
       <div>
         <label class="block text-xs font-semibold text-gray-600 uppercase mb-1">Usuário</label>
-        <input id="login-user" type="text" required autocomplete="username" placeholder="Digite seu usuário"
+        <input id="login-user" type="text" required autocomplete="username" value="admin" placeholder="admin"
           class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-[#123524] focus:ring-2 focus:ring-[#123524]/15" />
       </div>
       <div>
         <label class="block text-xs font-semibold text-gray-600 uppercase mb-1">Senha</label>
-        <input id="login-pass" type="password" required autocomplete="current-password" placeholder="••••••••"
+        <input id="login-pass" type="password" required autocomplete="current-password" value="admin" placeholder="admin"
           class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-[#123524] focus:ring-2 focus:ring-[#123524]/15" />
       </div>
       <div id="login-error" class="hidden text-xs font-medium text-red-700 bg-red-50 border border-red-200 rounded-lg p-2.5"></div>
       <button type="submit" class="w-full py-2.5 rounded-xl bg-[#123524] hover:bg-[#1B4D36] text-white font-semibold text-sm shadow transition">
         Entrar no Sistema
       </button>
-      <div class="pt-2 border-t border-gray-100 flex items-center justify-between text-[11px] text-gray-400">
-        <span>Autenticação Criptografada SHA-256</span>
-        <span>Acesso Restrito</span>
+      <div class="pt-2 border-t border-gray-100 flex items-center justify-between text-[11px] text-gray-500">
+        <span>Teste padrão: <strong>admin</strong> / <strong>admin</strong></span>
+        <button type="button" onclick="resetarCredenciaisTeste()" class="text-[#B8860B] font-semibold hover:underline">Resetar padrão</button>
       </div>
     </form>
   </div>
@@ -89,11 +89,11 @@
         </button>
         <button data-tab="fazendas" class="sidebar-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-left text-emerald-100 hover:bg-white/10">
           <span>🌱 Fazendas & Talhões</span>
-          <span class="text-[11px] bg-white/10 px-2 py-0.5 rounded-full">35</span>
+          <span class="text-[11px] bg-white/10 px-2 py-0.5 rounded-full">34</span>
         </button>
         <button data-tab="equipe" class="sidebar-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-left text-emerald-100 hover:bg-white/10">
           <span>👷 Equipe & RH</span>
-          <span id="badge-equipe-count" class="text-[11px] bg-white/10 px-2 py-0.5 rounded-full">105</span>
+          <span id="badge-equipe-count" class="text-[11px] bg-white/10 px-2 py-0.5 rounded-full">0</span>
         </button>
         <button data-tab="financeiro" class="sidebar-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-left text-emerald-100 hover:bg-white/10">
           <span>💰 Financeiro & Pagamentos</span>
@@ -122,7 +122,7 @@
           <span class="text-emerald-200/80 font-medium">Status das Bases</span>
           <span id="sidebar-health-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
         </div>
-        <div id="sidebar-health-text" class="text-[11px] text-emerald-100/90">Sincronizado</div>
+        <div id="sidebar-health-text" class="text-[11px] text-emerald-100/90">Aguardando sincronização</div>
       </div>
       <div class="flex items-center justify-between text-xs">
         <div>
@@ -197,7 +197,7 @@
               <span class="text-[10px] text-[#B8860B] font-bold group-hover:underline shrink-0">12 Unid. →</span>
             </div>
             <div class="text-lg xl:text-xl font-extrabold text-[#123524] mt-1 leading-snug break-words">12 Unidades</div>
-            <div class="text-[11px] text-emerald-700 mt-1 truncate">397,45 ha · 35 talhões</div>
+            <div class="text-[11px] text-emerald-700 mt-1 truncate">34 talhões cadastrados</div>
           </div>
 
           <div onclick="navegarParaAba('equipe')" class="card-jrl kpi-clickable p-3.5 group min-w-0">
@@ -205,7 +205,7 @@
               <span class="text-[11px] font-bold text-gray-500 uppercase truncate">Equipe Ativa</span>
               <span class="text-[10px] text-[#B8860B] font-bold group-hover:underline shrink-0">RH →</span>
             </div>
-            <div id="kpi-total-colab" class="text-lg xl:text-xl font-extrabold text-[#123524] mt-1 leading-snug tabular-nums">105</div>
+            <div id="kpi-total-colab" class="text-lg xl:text-xl font-extrabold text-[#123524] mt-1 leading-snug tabular-nums">0</div>
             <div id="kpi-colab-filtro-sub" class="text-[11px] text-gray-500 mt-1 truncate">Com lançamento: 0</div>
           </div>
 
@@ -417,7 +417,7 @@
               <div class="rounded-xl border border-gray-200 p-3.5">
                 <div class="text-[11px] uppercase text-blue-700 font-semibold">3 - Produção / Emp.</div>
                 <div id="dia-kpi-prod" class="text-lg font-extrabold text-gray-900 mt-1">R$ 0,00</div>
-                <div class="text-[11px] text-gray-500">Carreiras/Pés/Ha</div>
+                <div id="dia-kpi-prod-qtd" class="text-[11px] text-gray-500">Carreiras/Pés/Ha</div>
               </div>
               <div class="rounded-xl border border-gray-200 p-3.5">
                 <div class="text-[11px] uppercase text-red-700 font-semibold">4 - Descontos</div>
@@ -572,13 +572,13 @@
                 <label class="block font-semibold text-gray-600 uppercase mb-1">Fazenda / Unidade Solicitante</label>
                 <select id="sc-fazenda" class="w-full px-3 py-2 rounded-xl border border-gray-300 bg-white">
                   <option value="AEROPORTO">AEROPORTO</option>
-                  <option value="SITIO ELIANE">SITIO ELIANE</option>
+                  <option value="SÍTIO ELIANE">SÍTIO ELIANE</option>
                   <option value="SANTA RITA">SANTA RITA</option>
                   <option value="ALVORADA 1">ALVORADA 1</option>
                   <option value="ALVORADA 2">ALVORADA 2</option>
                   <option value="ALVORADA 3">ALVORADA 3</option>
-                  <option value="PRATO QUEBRADO">PRATO QUEBRADO</option>
-                  <option value="CONILON">CONILON</option>
+                  <option value="SÍTIO PRATO QUEBRADO">SÍTIO PRATO QUEBRADO</option>
+                  <option value="FAZENDA CONILON">FAZENDA CONILON</option>
                   <option value="LARANJEIRAS">LARANJEIRAS</option>
                 </select>
               </div>
@@ -667,7 +667,7 @@
             </div>
             <div>
               <label class="block text-[11px] font-semibold text-gray-600 uppercase mb-1">Senha</label>
-              <input id="new-user-pass" type="password" required placeholder="Mínimo 6 caracteres" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-xs bg-white" />
+              <input id="new-user-pass" type="password" required placeholder="Mínimo 4 caracteres" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-xs bg-white" />
             </div>
             <div>
               <label class="block text-[11px] font-semibold text-gray-600 uppercase mb-1">Perfil</label>
@@ -732,7 +732,6 @@
       </div>
     </div>
 
-    <!-- Seletor das 2 Opções ao Clicar na Pessoa -->
     <div class="p-4 bg-gray-50 border-b border-gray-200 grid grid-cols-1 sm:grid-cols-2 gap-3 no-print">
       <button id="btn-ficha-recibos" type="button" onclick="setModoFichaColaborador('recibos')"
         class="p-3 rounded-xl border-2 text-left transition flex items-center justify-between bg-[#123524] text-white border-[#B8860B]">
@@ -754,7 +753,6 @@
     </div>
 
     <div class="p-5 overflow-y-auto space-y-4">
-      <!-- Conteúdo Opção 1: Recibos Pagos -->
       <div id="ficha-painel-recibos" class="space-y-4">
         <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs">
           <div class="p-3 rounded-xl bg-[#123524] text-white">
@@ -794,7 +792,6 @@
         </table>
       </div>
 
-      <!-- Conteúdo Opção 2: Notas Fiscais Geradas (Recibos AV) -->
       <div id="ficha-painel-notas" class="hidden space-y-4">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
           <div class="p-3 rounded-xl bg-[#123524] text-white">
@@ -862,7 +859,7 @@
 </div>
 
 <script>
-/* 2. AUTENTICAÇÃO */
+/* 2. AUTENTICAÇÃO (PADRÃO DE TESTE: admin / admin) */
 function sha256PureJS(ascii) {
   function rightRotate(value, amount) { return (value >>> amount) | (value << (32 - amount)); }
   const mathPow = Math.pow, maxWord = mathPow(2, 32), lengthProperty = "length";
@@ -919,27 +916,51 @@ async function sha256Hex(text) {
   return sha256PureJS(unescape(encodeURIComponent(text)));
 }
 
-const USERS_STORAGE_KEY = "jrl_sec_users_v5";
-const SESSION_STORAGE_KEY = "jrl_sec_session_v5";
+const USERS_STORAGE_KEY = "jrl_sec_users_test_v1";
+const SESSION_STORAGE_KEY = "jrl_sec_session_test_v1";
+const ALL_TABS = ["visao-geral", "fazendas", "equipe", "financeiro", "notas-fiscais", "suprimentos", "solicitar-compra", "admin"];
+
+async function criarUsuarioPadraoTeste() {
+  const salt = "JRL_TEST_SALT_ADMIN";
+  const hash = await sha256Hex(salt + "admin");
+  return {
+    id: "usr_admin_test",
+    name: "Administrador (Teste)",
+    login: "admin",
+    role: "master",
+    salt,
+    hash,
+    tabs: [...ALL_TABS]
+  };
+}
 
 async function initAuthStore() {
+  const masterTest = await criarUsuarioPadraoTeste();
   let users = null;
-  try { users = JSON.parse(localStorage.getItem(USERS_STORAGE_KEY) || "null"); } catch (e) {}
-  if (!users || !users.length) {
-    const salt = "JRL_MASTER_SALT_991";
-    const hash = await sha256Hex(salt + "JRL@2026");
-    users = [{
-      id: "usr_master",
-      name: "Administrador Master",
-      login: "admin",
-      role: "master",
-      salt,
-      hash,
-      tabs: ["visao-geral", "fazendas", "equipe", "financeiro", "notas-fiscais", "suprimentos", "solicitar-compra", "admin"]
-    }];
+  try {
+    users = JSON.parse(localStorage.getItem(USERS_STORAGE_KEY) || "null");
+  } catch (e) {}
+  if (!Array.isArray(users) || !users.length) {
+    users = [masterTest];
+    try { localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(users)); } catch (e) {}
+  } else if (!users.some(u => u.login === "admin")) {
+    users.unshift(masterTest);
     try { localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(users)); } catch (e) {}
   }
   return users;
+}
+
+async function resetarCredenciaisTeste() {
+  const masterTest = await criarUsuarioPadraoTeste();
+  try {
+    localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify([masterTest]));
+    sessionStorage.removeItem(SESSION_STORAGE_KEY);
+  } catch (e) {}
+  document.getElementById("login-user").value = "admin";
+  document.getElementById("login-pass").value = "admin";
+  const errEl = document.getElementById("login-error");
+  errEl.classList.add("hidden");
+  renderTabelaUsuarios();
 }
 
 let currentUser = null;
@@ -952,32 +973,28 @@ document.getElementById("login-form").addEventListener("submit", async (e) => {
   errEl.classList.add("hidden");
 
   try {
-    let users = await initAuthStore();
+    const users = await initAuthStore();
     let found = users.find(u => u.login.toLowerCase() === login);
-    if (!found && login === "admin" && pass === "JRL@2026") {
-      const salt = "JRL_MASTER_SALT_991";
-      const hash = await sha256Hex(salt + "JRL@2026");
-      found = {
-        id: "usr_master",
-        name: "Administrador Master",
-        login: "admin",
-        role: "master",
-        salt,
-        hash,
-        tabs: ["visao-geral", "fazendas", "equipe", "financeiro", "notas-fiscais", "suprimentos", "solicitar-compra", "admin"]
-      };
+
+    if (!found && login === "admin" && pass === "admin") {
+      found = await criarUsuarioPadraoTeste();
     }
+
     if (!found) {
-      errEl.textContent = "Usuário ou senha inválidos.";
+      errEl.textContent = "Usuário ou senha inválidos (teste: admin / admin).";
       errEl.classList.remove("hidden");
       return;
     }
+
     const checkHash = await sha256Hex(found.salt + pass);
-    if (checkHash !== found.hash && !(found.login === "admin" && pass === "JRL@2026")) {
-      errEl.textContent = "Usuário ou senha inválidos.";
+    const credencialValida = (checkHash === found.hash) || (found.login === "admin" && pass === "admin");
+
+    if (!credencialValida) {
+      errEl.textContent = "Usuário ou senha inválidos (teste: admin / admin).";
       errEl.classList.remove("hidden");
       return;
     }
+
     currentUser = found;
     try { sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(found)); } catch (e2) {}
     entrarNoApp();
@@ -995,6 +1012,7 @@ function logoutSystem() {
 }
 
 function entrarNoApp() {
+  if (!currentUser) return;
   document.getElementById("login-screen").classList.add("hidden");
   document.getElementById("app-shell").classList.remove("hidden");
   document.getElementById("current-user-name").textContent = currentUser.name;
@@ -1002,22 +1020,30 @@ function entrarNoApp() {
 
   document.querySelectorAll("#sidebar-nav button[data-tab]").forEach(btn => {
     const t = btn.getAttribute("data-tab");
-    if (currentUser.role === "master" || currentUser.tabs.includes(t)) {
+    if (currentUser.role === "master" || (currentUser.tabs && currentUser.tabs.includes(t))) {
       btn.classList.remove("hidden");
     } else {
       btn.classList.add("hidden");
     }
   });
+
+  navegarParaAba("visao-geral");
   renderTabelaUsuarios();
   executarAtualizacaoCompleta(false);
 }
 
 function navegarParaAba(tabName) {
   const btn = document.querySelector(`#sidebar-nav button[data-tab="${tabName}"]`);
-  if (btn && !btn.classList.contains("hidden")) {
-    btn.click();
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }
+  if (!btn || btn.classList.contains("hidden")) return;
+  document.querySelectorAll("#sidebar-nav button[data-tab]").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
+  const panel = document.getElementById("tab-" + tabName);
+  if (panel) panel.classList.remove("hidden");
+  const [t, s] = TAB_TITLES[tabName] || ["Fazendas JRL", ""];
+  document.getElementById("page-title").textContent = t;
+  document.getElementById("page-subtitle").textContent = s;
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 /* 3. DADOS & SINCRONIZAÇÃO */
@@ -1025,13 +1051,9 @@ const CSV_ENDPOINTS = {
   pagamentos: "https://docs.google.com/spreadsheets/d/e/2PACX-1vR4rXRTA5UKp6neA7zcyZwTM_FuhxY5DIywqVaDnUvYYRLadb4DdA-7NUpJWMk5DegTOws3lnzvPlXp/pub?gid=353191515&single=true&output=csv",
   relatorio: "https://docs.google.com/spreadsheets/d/e/2PACX-1vR4rXRTA5UKp6neA7zcyZwTM_FuhxY5DIywqVaDnUvYYRLadb4DdA-7NUpJWMk5DegTOws3lnzvPlXp/pub?gid=980808116&single=true&output=csv",
   baseDadosPagamentos: "https://docs.google.com/spreadsheets/d/e/2PACX-1vR4rXRTA5UKp6neA7zcyZwTM_FuhxY5DIywqVaDnUvYYRLadb4DdA-7NUpJWMk5DegTOws3lnzvPlXp/pub?gid=1062264854&single=true&output=csv",
-  conferenciaCaixa: "https://docs.google.com/spreadsheets/d/e/2PACX-1vR4rXRTA5UKp6neA7zcyZwTM_FuhxY5DIywqVaDnUvYYRLadb4DdA-7NUpJWMk5DegTOws3lnzvPlXp/pub?gid=424242&single=true&output=csv",
   funcionarios: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQhJUd8sd-EL0H89VM5oHA8Pm0oGt3XhFiAcw1LjFAuOpZ6_aVImKeuYiZMBU74RmQKQhkAMZnQDlQb/pub?gid=0&single=true&output=csv",
-  centroCusto: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQhJUd8sd-EL0H89VM5oHA8Pm0oGt3XhFiAcw1LjFAuOpZ6_aVImKeuYiZMBU74RmQKQhkAMZnQDlQb/pub?gid=1001&single=true&output=csv",
-  previsao: "https://docs.google.com/spreadsheets/d/e/2PACX-1vS37uxhpVlifSHaempAbD89aY6UFxsNuVdEy7D-6NGo5VEq1vJOl7KeIJz443BhRNH4Vy69KXSI-4K2/pub?gid=433990614&single=true&output=csv",
   formularioCompras: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQdS6rdexf06dFWoaprXytlgnJ-c3m6tj3HSayMskL8MnFY1WitUaFIqUvPbZZhty-SbhpqTSTKolxe/pub?gid=1574266755&single=true&output=csv",
   resumoFormulario: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQdS6rdexf06dFWoaprXytlgnJ-c3m6tj3HSayMskL8MnFY1WitUaFIqUvPbZZhty-SbhpqTSTKolxe/pub?gid=0&single=true&output=csv",
-  dashboardConsumo: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQdS6rdexf06dFWoaprXytlgnJ-c3m6tj3HSayMskL8MnFY1WitUaFIqUvPbZZhty-SbhpqTSTKolxe/pub?gid=101&single=true&output=csv",
   notasFiscais: "https://docs.google.com/spreadsheets/d/e/2PACX-1vSGuRQOCNeDjJw4tzSw68xuM7ro0e66wOJmwPoaeY-t1z-TtMgAkeBN6c-ehHLMQQ/pub?gid=1785971113&single=true&output=csv"
 };
 
@@ -1058,7 +1080,7 @@ const ORDEM_FAZENDAS = [
   "LARANJEIRAS", "ROCHA BRANCA", "ESCRITÓRIO ADM", "OUTROS PAGAMENTOS"
 ];
 
-const TALHOES_35 = [
+const TALHOES_34 = [
   { fazenda: "AEROPORTO", codigo: "AERO-01", nome: "MATA-BURRO", area: 36.0 },
   { fazenda: "AEROPORTO", codigo: "AERO-02", nome: "CAIXA D'ÁGUA", area: 18.0 },
   { fazenda: "AEROPORTO", codigo: "AERO-03", nome: "RONDÔNIA VELHO", area: 2.5 },
@@ -1096,7 +1118,7 @@ const TALHOES_35 = [
 ];
 
 let DB = {
-  talhoes: [...TALHOES_35],
+  talhoes: [...TALHOES_34],
   colaboradores: [],
   fechamentosCaixa: [],
   pagamentosIndividuais: [],
@@ -1248,7 +1270,6 @@ function extrairPagamentosDeLinhas(rows) {
       const idxTipo = rNorm.findIndex(c => c.includes("TIPO") || c.includes("VERBA"));
       if (idxTipo !== -1) colMap.tipo = idxTipo;
 
-      // Mapeia valor unitário e valor total exatos da tabela principal
       const idxUnit = rNorm.findIndex(c => c.includes("UNIT"));
       if (idxUnit !== -1) colMap.unitario = idxUnit;
 
@@ -1298,7 +1319,6 @@ function extrairPagamentosDeLinhas(rows) {
     let unitario = parseBRL(r[colMap.unitario]);
     let valor = parseBRL(r[colMap.valor]);
 
-    // Garante coerência entre Qtd, Valor Unitário e Valor Pago
     if (valor === 0 && unitario !== 0) {
       valor = qtd * unitario;
     } else if (unitario === 0 && valor !== 0 && qtd !== 0) {
@@ -1399,7 +1419,7 @@ function extrairComprasFormulario(rows, origemLabel) {
 
 async function executarAtualizacaoCompleta(manual) {
   const pill = document.getElementById("live-status-label");
-  pill.textContent = "Carregando bases...";
+  if (pill) pill.textContent = "Carregando bases...";
   const logs = [];
 
   let todosPagamentos = [];
@@ -1447,7 +1467,6 @@ async function executarAtualizacaoCompleta(manual) {
       if (nums.length >= 1) {
         const previsto = nums[0] || 0;
         let pago = nums.length >= 3 ? nums[2] : (nums.length === 2 ? nums[1] : nums[0]);
-        // Correção: se houver um valor maior >= 100 na linha e o escolhido for muito baixo (ex.: 2.00 no 02/10), prioriza o valor liquidado maior
         const maiorValorLinha = Math.max(...nums.filter(v => v > 0), 0);
         if (maiorValorLinha >= 100 && pago < maiorValorLinha * 0.1) {
           pago = maiorValorLinha;
@@ -1509,7 +1528,7 @@ async function executarAtualizacaoCompleta(manual) {
   if (todosSuprimentos.length > 0) DB.suprimentos = todosSuprimentos;
 
   telemetriaAgente = logs;
-  pill.textContent = `${DB.pagamentosIndividuais.length.toLocaleString("pt-BR")} lanç. · ${DB.notasFiscais.length.toLocaleString("pt-BR")} NFs`;
+  if (pill) pill.textContent = `${DB.pagamentosIndividuais.length.toLocaleString("pt-BR")} lanç. · ${DB.notasFiscais.length.toLocaleString("pt-BR")} NFs`;
   atualizarTodaInterface();
   renderDiagnosticoFontes();
 }
@@ -1517,6 +1536,7 @@ async function executarAtualizacaoCompleta(manual) {
 /* 4. FINANCEIRO */
 function renderCalendario() {
   const grid = document.getElementById("calendario-grid");
+  if (!grid) return;
   const countMap = {};
   DB.pagamentosIndividuais.forEach(p => { countMap[p.data] = (countMap[p.data] || 0) + 1; });
 
@@ -1562,7 +1582,8 @@ function expandirTodasFazendasDia(expandir) {
 
 function renderDetalhesDia() {
   const isTodas = dataSelecionada === "TODAS";
-  document.getElementById("dia-selecionado-titulo").textContent = isTodas ? "Todas as Datas (Consolidado)" : dataSelecionada;
+  const titEl = document.getElementById("dia-selecionado-titulo");
+  if (titEl) titEl.textContent = isTodas ? "Todas as Datas (Consolidado)" : dataSelecionada;
 
   let fechamento = { previsto: 0, pago: 0, status: isTodas ? "GERAL" : "FECHAMENTO" };
   if (isTodas) {
@@ -1572,8 +1593,8 @@ function renderDetalhesDia() {
     fechamento = DB.fechamentosCaixa.find(f => f.data === dataSelecionada) || fechamento;
   }
 
-  const fazFiltro = document.getElementById("filtro-dia-fazenda").value;
-  const q = normStr(document.getElementById("filtro-dia-busca").value);
+  const fazFiltro = document.getElementById("filtro-dia-fazenda")?.value || "";
+  const q = normStr(document.getElementById("filtro-dia-busca")?.value || "");
 
   const doDia = DB.pagamentosIndividuais.filter(p =>
     (isTodas || p.data === dataSelecionada) &&
@@ -1591,9 +1612,9 @@ function renderDetalhesDia() {
   });
 
   const totDiscriminado = d + he + prod - desc;
-  const valorPagoExibido = (!isTodas && !fazFiltro && !q)
+  const valorPagoExibido = (!fazFiltro && !q)
     ? Math.max(fechamento.pago || 0, totDiscriminado)
-    : (isTodas && !fazFiltro && !q ? Math.max(fechamento.pago || 0, totDiscriminado) : totDiscriminado);
+    : totDiscriminado;
 
   document.getElementById("dia-status-badge").textContent = fechamento.status;
   document.getElementById("dia-kpi-caixa").textContent = fmtBRL(valorPagoExibido);
@@ -1758,17 +1779,6 @@ function extrairNotasFiscaisDeLinhas(rows) {
     let fazenda = colMap.fazenda !== -1 ? canonFazenda(r[colMap.fazenda]) : "";
     let desc = colMap.descricao !== -1 ? (r[colMap.descricao] || "").trim() : "";
 
-    if (headerIdx === -1) {
-      for (let c = 0; c < r.length; c++) {
-        const cell = (r[c] || "").trim();
-        if (!cell || normalizeDateBR(cell) || cell.includes("R$")) continue;
-        if (!numero && /^[0-9.\-\/]{1,18}$/.test(cell)) { numero = cell; continue; }
-        if (!fazenda && ORDEM_FAZENDAS.some(f => normStr(cell).includes(f))) { fazenda = canonFazenda(cell); continue; }
-        if (!fornecedor && cell.length > 2) { fornecedor = cell; continue; }
-        if (!desc && cell.length > 2) { desc = cell; }
-      }
-    }
-
     if (!dataEmissao && valor === 0 && !fornecedor) continue;
 
     nfs.push({
@@ -1785,10 +1795,10 @@ function extrairNotasFiscaisDeLinhas(rows) {
 }
 
 function renderNotasFiscais() {
-  const ano = document.getElementById("nf-filtro-ano").value;
-  const mes = document.getElementById("nf-filtro-mes").value;
-  const faz = document.getElementById("nf-filtro-fazenda").value;
-  const q = normStr(document.getElementById("nf-busca").value);
+  const ano = document.getElementById("nf-filtro-ano")?.value || "";
+  const mes = document.getElementById("nf-filtro-mes")?.value || "";
+  const faz = document.getElementById("nf-filtro-fazenda")?.value || "";
+  const q = normStr(document.getElementById("nf-busca")?.value || "");
 
   const filtradas = DB.notasFiscais.filter(n => {
     const parts = n.data.split("/");
@@ -1878,8 +1888,8 @@ function obterNotasDoColaborador(nomeColab) {
 }
 
 function renderEquipe() {
-  const faz = document.getElementById("filtro-equipe-fazenda").value;
-  const q = normStr(document.getElementById("busca-equipe").value);
+  const faz = document.getElementById("filtro-equipe-fazenda")?.value || "";
+  const q = normStr(document.getElementById("busca-equipe")?.value || "");
   const lista = DB.colaboradores.filter(c =>
     (!faz || canonFazenda(c.fazenda) === canonFazenda(faz)) &&
     (!q || normStr(c.nome + " " + c.cargo + " " + c.cc).includes(q))
@@ -1997,10 +2007,10 @@ function fecharFichaModal() {
   document.getElementById("ficha-modal").classList.add("hidden");
 }
 
-/* 7. FAZENDAS, TALHÕES & SUPRIMENTOS */
+/* 7. FAZENDAS, TALHÕES, UNIDADES & SUPRIMENTOS */
 function renderTalhoes() {
-  const faz = document.getElementById("filtro-fazenda-talhao").value;
-  const q = normStr(document.getElementById("busca-talhao").value);
+  const faz = document.getElementById("filtro-fazenda-talhao")?.value || "";
+  const q = normStr(document.getElementById("busca-talhao")?.value || "");
   const lista = DB.talhoes.filter(t =>
     (!faz || canonFazenda(t.fazenda) === canonFazenda(faz)) &&
     (!q || normStr(t.codigo + " " + t.nome + " " + t.fazenda).includes(q))
@@ -2082,6 +2092,123 @@ function abrirPagamentosTalhao(codigo, nomeTalhao, fazenda) {
 
 function fecharTalhaoModal() { document.getElementById("talhao-modal").classList.add("hidden"); }
 
+function renderPainelUnidadesVG() {
+  const grid = document.getElementById("vg-unidades-grid");
+  if (!grid) return;
+  grid.innerHTML = UNIDADES_12.map(u => {
+    const canU = canonFazenda(u.nome);
+    const pagsU = DB.pagamentosIndividuais.filter(p => canonFazenda(p.fazenda) === canU);
+    const totPagU = pagsU.reduce((s, p) => s + (p.tipo.startsWith("4") ? -p.valor : p.valor), 0);
+    return `
+      <button type="button" onclick="abrirRelatorioUnidadeEspecifica('${u.nome.replace(/'/g, "\\'")}')"
+        class="p-3 rounded-xl border border-gray-200 hover:border-[#B8860B] hover:bg-amber-50/30 text-left transition flex flex-col justify-between bg-white">
+        <div class="text-[11px] font-extrabold text-[#123524] truncate">${u.nome}</div>
+        <div class="text-xs font-extrabold text-emerald-800 mt-1 tabular-nums">${fmtBRL(totPagU)}</div>
+        <div class="text-[10px] text-gray-500 mt-0.5">${pagsU.length} pgto(s) · ${u.tipo}</div>
+      </button>
+    `;
+  }).join("");
+}
+
+function abrirRelatorioUnidadeEspecifica(nomeUnidade) {
+  const canU = canonFazenda(nomeUnidade);
+  const pagsU = DB.pagamentosIndividuais.filter(p => canonFazenda(p.fazenda) === canU);
+  const nfsU = DB.notasFiscais.filter(n => canonFazenda(n.fazenda) === canU);
+  const supsU = DB.suprimentos.filter(s => canonFazenda(s.fazenda) === canU);
+  const colabsU = DB.colaboradores.filter(c => canonFazenda(c.fazenda) === canU);
+
+  const totPag = pagsU.reduce((s, p) => s + (p.tipo.startsWith("4") ? -p.valor : p.valor), 0);
+  const totNf = nfsU.reduce((s, n) => s + (n.valor || 0), 0);
+  const totSup = supsU.reduce((s, x) => s + (x.qtd || 0), 0);
+
+  document.getElementById("unidade-modal-titulo").textContent = `Unidade: ${nomeUnidade}`;
+  document.getElementById("unidade-modal-sub").textContent = `${colabsU.length} colaborador(es) · ${pagsU.length} pagamento(s) · ${nfsU.length} nota(s) · ${totSup} item(ns)`;
+
+  document.getElementById("unidade-modal-body").innerHTML = `
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div class="p-3.5 rounded-xl bg-[#123524] text-white">
+        <div class="text-[10px] uppercase text-emerald-200">Total Pagamentos</div>
+        <div class="text-lg font-extrabold mt-1">${fmtBRL(totPag)}</div>
+      </div>
+      <div class="p-3.5 rounded-xl border border-gray-200">
+        <div class="text-[10px] uppercase text-gray-500">Total Notas Fiscais</div>
+        <div class="text-lg font-extrabold text-[#123524] mt-1">${fmtBRL(totNf)}</div>
+      </div>
+      <div class="p-3.5 rounded-xl border border-gray-200">
+        <div class="text-[10px] uppercase text-gray-500">Suprimentos Solicitados</div>
+        <div class="text-lg font-extrabold text-[#B8860B] mt-1">${totSup.toLocaleString("pt-BR")} un.</div>
+      </div>
+    </div>
+    <div class="overflow-x-auto border rounded-xl">
+      <table class="w-full text-left border-collapse text-xs">
+        <thead class="bg-gray-50 text-gray-500 uppercase">
+          <tr>
+            <th class="py-2 px-3">Data</th>
+            <th class="py-2 px-3">Colaborador</th>
+            <th class="py-2 px-3">Atividade</th>
+            <th class="py-2 px-3 text-right">Valor</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100">
+          ${pagsU.slice(0, 50).map(p => `
+            <tr>
+              <td class="py-2 px-3">${p.data}</td>
+              <td class="py-2 px-3 font-semibold text-[#123524]">${p.colaborador}</td>
+              <td class="py-2 px-3">${p.atividade}</td>
+              <td class="py-2 px-3 text-right font-bold">${fmtBRL(p.valor)}</td>
+            </tr>
+          `).join("") || `<tr><td colspan="4" class="py-4 text-center text-gray-400">Sem lançamentos para esta unidade.</td></tr>`}
+        </tbody>
+      </table>
+    </div>
+  `;
+  document.getElementById("unidade-modal").classList.remove("hidden");
+}
+
+function abrirRelatorioUnidadesModal() {
+  document.getElementById("unidade-modal-titulo").textContent = "Comparativo Geral das 12 Unidades";
+  document.getElementById("unidade-modal-sub").textContent = "Consolidado de Pagamentos, Notas Fiscais e Suprimentos por unidade";
+  document.getElementById("unidade-modal-body").innerHTML = `
+    <div class="overflow-x-auto border rounded-xl">
+      <table class="w-full text-left border-collapse text-xs">
+        <thead class="bg-gray-50 text-gray-500 uppercase">
+          <tr>
+            <th class="py-2.5 px-3">Unidade</th>
+            <th class="py-2.5 px-3">Tipo</th>
+            <th class="py-2.5 px-3 text-right">Área (ha)</th>
+            <th class="py-2.5 px-3 text-right">Pagamentos</th>
+            <th class="py-2.5 px-3 text-right">Notas Fiscais</th>
+            <th class="py-2.5 px-3 text-right">Suprimentos</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100">
+          ${UNIDADES_12.map(u => {
+            const canU = canonFazenda(u.nome);
+            const totP = DB.pagamentosIndividuais.filter(p => canonFazenda(p.fazenda) === canU).reduce((s, p) => s + (p.tipo.startsWith("4") ? -p.valor : p.valor), 0);
+            const totN = DB.notasFiscais.filter(n => canonFazenda(n.fazenda) === canU).reduce((s, n) => s + (n.valor || 0), 0);
+            const totS = DB.suprimentos.filter(x => canonFazenda(x.fazenda) === canU).reduce((s, x) => s + (x.qtd || 0), 0);
+            return `
+              <tr class="hover:bg-gray-50 cursor-pointer" onclick="abrirRelatorioUnidadeEspecifica('${u.nome.replace(/'/g, "\\'")}')">
+                <td class="py-2 px-3 font-bold text-[#123524] underline">${u.nome}</td>
+                <td class="py-2 px-3">${u.tipo}</td>
+                <td class="py-2 px-3 text-right">${u.ha.toFixed(2)}</td>
+                <td class="py-2 px-3 text-right font-bold">${fmtBRL(totP)}</td>
+                <td class="py-2 px-3 text-right">${fmtBRL(totN)}</td>
+                <td class="py-2 px-3 text-right">${totS.toLocaleString("pt-BR")}</td>
+              </tr>
+            `;
+          }).join("")}
+        </tbody>
+      </table>
+    </div>
+  `;
+  document.getElementById("unidade-modal").classList.remove("hidden");
+}
+
+function fecharUnidadeModal() {
+  document.getElementById("unidade-modal").classList.add("hidden");
+}
+
 let chartSupFz = null, chartSupTop = null;
 function renderGraficosSuprimentos() {
   const c1 = document.getElementById("chart-sup-fazenda");
@@ -2117,8 +2244,8 @@ function selecionarPedidoSup(ped) {
 }
 
 function renderSuprimentos() {
-  const faz = document.getElementById("filtro-sup-fazenda").value;
-  const q = normStr(document.getElementById("busca-suprimentos").value);
+  const faz = document.getElementById("filtro-sup-fazenda")?.value || "";
+  const q = normStr(document.getElementById("busca-suprimentos")?.value || "");
 
   const pedidosMap = new Map();
   DB.suprimentos.forEach(s => {
@@ -2216,7 +2343,7 @@ async function enviarParaGoogleForms() {
   window.open(GOOGLE_FORM_URL, "_blank", "noopener");
 }
 
-/* 8. VISÃO GERAL, DIAGNÓSTICO & NAVEGAÇÃO */
+/* 8. VISÃO GERAL, DIAGNÓSTICO, USUÁRIOS & NAVEGAÇÃO */
 function fmtBRL(v) {
   return (v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 }
@@ -2279,9 +2406,6 @@ function sincronizarSelectAnoVG() {
   if (btnAtual) btnAtual.textContent = `Ano Atual (${ANO_ATUAL_JRL})`;
 }
 
-if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", sincronizarSelectAnoVG);
-else sincronizarSelectAnoVG();
-
 function aplicarFiltroVisaoGeral() {
   vgFiltroAno = document.getElementById("vg-filtro-ano")?.value || vgFiltroAno;
   vgFiltroMes = document.getElementById("vg-filtro-mes")?.value || vgFiltroMes;
@@ -2311,6 +2435,10 @@ function renderVisaoGeralFiltrada() {
   const sups = DB.suprimentos.filter(s => !dataValidaBR(s.data) || passaFiltroPeriodo(s.data, vgFiltroAno, vgFiltroMes));
 
   document.getElementById("kpi-total-colab").textContent = DB.colaboradores.length.toLocaleString("pt-BR");
+  document.getElementById("badge-equipe-count").textContent = DB.colaboradores.length.toLocaleString("pt-BR");
+  document.getElementById("badge-pag-count").textContent = DB.pagamentosIndividuais.length.toLocaleString("pt-BR");
+  document.getElementById("badge-nf-count").textContent = DB.notasFiscais.length.toLocaleString("pt-BR");
+
   const colabAtivosNoPeriodo = new Set(pags.map(p => normStr(p.colaborador)).filter(Boolean)).size;
   const colabSubEl = document.getElementById("kpi-colab-filtro-sub");
   if (colabSubEl) colabSubEl.textContent = `Com lançamento: ${colabAtivosNoPeriodo}`;
@@ -2323,4 +2451,212 @@ function renderVisaoGeralFiltrada() {
   document.getElementById("kpi-nf-total").textContent = fmtBRL(totNF);
   document.getElementById("kpi-nf-qtd").textContent = `${nfs.length.toLocaleString("pt-BR")} documentos`;
 
-  const totSup = sups.reduce((a, b
+  const totSup = sups.reduce((a, b) => a + (b.qtd || 0), 0);
+  document.getElementById("kpi-suprimentos").textContent = `${Math.round(totSup).toLocaleString("pt-BR")} itens`;
+
+  renderPainelUnidadesVG();
+  renderGraficosVisaoGeral(pags, nfs, sups);
+}
+
+let vgCharts = {};
+function renderGraficosVisaoGeral(pags, nfs, sups) {
+  const destroyChart = (key) => { if (vgCharts[key]) { vgCharts[key].destroy(); vgCharts[key] = null; } };
+
+  const cFaz = document.getElementById("chart-vg-fazendas");
+  if (cFaz) {
+    destroyChart("faz");
+    const mapFaz = {};
+    DB.talhoes.forEach(t => { mapFaz[t.fazenda] = (mapFaz[t.fazenda] || 0) + 1; });
+    vgCharts.faz = new Chart(cFaz, {
+      type: "bar",
+      data: { labels: Object.keys(mapFaz), datasets: [{ label: "Talhões", data: Object.values(mapFaz), backgroundColor: "#123524", borderRadius: 6 }] },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+    });
+  }
+
+  const cEq = document.getElementById("chart-vg-equipe");
+  if (cEq) {
+    destroyChart("eq");
+    const mapEq = {};
+    DB.colaboradores.forEach(c => { mapEq[c.fazenda] = (mapEq[c.fazenda] || 0) + 1; });
+    vgCharts.eq = new Chart(cEq, {
+      type: "bar",
+      data: { labels: Object.keys(mapEq), datasets: [{ label: "Colaboradores", data: Object.values(mapEq), backgroundColor: "#B8860B", borderRadius: 6 }] },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+    });
+  }
+
+  const cFin = document.getElementById("chart-vg-financeiro");
+  if (cFin) {
+    destroyChart("fin");
+    const mapFin = {};
+    pags.forEach(p => { mapFin[p.fazenda] = (mapFin[p.fazenda] || 0) + (p.tipo.startsWith("4") ? -p.valor : p.valor); });
+    vgCharts.fin = new Chart(cFin, {
+      type: "bar",
+      data: { labels: Object.keys(mapFin), datasets: [{ label: "Total Pago (R$)", data: Object.values(mapFin), backgroundColor: "#1B4D36", borderRadius: 6 }] },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+    });
+  }
+
+  const cNf = document.getElementById("chart-vg-notas");
+  if (cNf) {
+    destroyChart("nf");
+    const meses = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
+    const vals = Array(12).fill(0);
+    nfs.forEach(n => {
+      const idx = parseInt((n.data || "").split("/")[1], 10) - 1;
+      if (idx >= 0 && idx < 12) vals[idx] += (n.valor || 0);
+    });
+    vgCharts.nf = new Chart(cNf, {
+      type: "line",
+      data: { labels: meses, datasets: [{ label: "Notas Fiscais (R$)", data: vals, borderColor: "#B8860B", backgroundColor: "rgba(184,134,11,0.15)", fill: true, tension: 0.3 }] },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+    });
+  }
+
+  const cSup = document.getElementById("chart-vg-suprimentos");
+  if (cSup) {
+    destroyChart("sup");
+    const mapSup = {};
+    sups.forEach(s => { mapSup[s.fazenda] = (mapSup[s.fazenda] || 0) + (s.qtd || 0); });
+    vgCharts.sup = new Chart(cSup, {
+      type: "bar",
+      data: { labels: Object.keys(mapSup), datasets: [{ label: "Itens", data: Object.values(mapSup), backgroundColor: "#2E7D32", borderRadius: 6 }] },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+    });
+  }
+}
+
+function popularFiltrosSelect() {
+  const fazendas = Array.from(new Set([
+    ...ORDEM_FAZENDAS,
+    ...UNIDADES_12.map(u => u.nome),
+    ...DB.talhoes.map(t => t.fazenda),
+    ...DB.colaboradores.map(c => c.fazenda)
+  ])).filter(Boolean);
+
+  ["filtro-fazenda-talhao", "filtro-equipe-fazenda", "filtro-dia-fazenda", "nf-filtro-fazenda", "filtro-sup-fazenda"].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const cur = el.value;
+    el.innerHTML = `<option value="">Todas as Fazendas</option>` + fazendas.map(f => `<option value="${f}">${f}</option>`).join("");
+    el.value = cur;
+  });
+
+  const anos = Array.from(new Set(DB.notasFiscais.map(n => n.data.split("/")[2]).filter(Boolean))).sort().reverse();
+  const selAno = document.getElementById("nf-filtro-ano");
+  if (selAno) {
+    const curA = selAno.value;
+    selAno.innerHTML = `<option value="">Todos os Anos</option>` + anos.map(a => `<option value="${a}">${a}</option>`).join("");
+    selAno.value = curA;
+  }
+}
+
+function atualizarTodaInterface() {
+  popularFiltrosSelect();
+  renderVisaoGeralFiltrada();
+  renderTalhoes();
+  renderEquipe();
+  renderCalendario();
+  renderDetalhesDia();
+  renderNotasFiscais();
+  renderSuprimentos();
+  renderGraficosSuprimentos();
+}
+
+function renderDiagnosticoFontes() {
+  const el = document.getElementById("monitor-report-list");
+  if (!el) return;
+  const totalOk = telemetriaAgente.filter(l => l.ok).length;
+  document.getElementById("sidebar-health-text").textContent = `${totalOk}/${telemetriaAgente.length} fontes ativas`;
+  document.getElementById("sidebar-health-dot").className = `w-2.5 h-2.5 rounded-full ${totalOk === telemetriaAgente.length ? 'bg-emerald-400' : 'bg-amber-400'}`;
+
+  el.innerHTML = telemetriaAgente.map(l => `
+    <div class="p-2.5 rounded-lg border flex items-center justify-between ${l.ok ? 'bg-emerald-50/60 border-emerald-200' : 'bg-amber-50 border-amber-200'}">
+      <div>
+        <div class="font-bold text-gray-800">${l.fonte} (${(l.aproveitados || 0).toLocaleString("pt-BR")} reg.)</div>
+        <div class="text-[11px] text-gray-600">${l.msg}</div>
+      </div>
+      <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${l.ok ? 'badge-ok' : 'badge-warn'}">${l.ok ? 'OK' : 'AVISO'}</span>
+    </div>
+  `).join("");
+}
+
+document.getElementById("form-novo-usuario").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!currentUser || currentUser.role !== "master") return;
+  const name = document.getElementById("new-user-name").value.trim();
+  const login = document.getElementById("new-user-login").value.trim().toLowerCase();
+  const pass = document.getElementById("new-user-pass").value;
+  const role = document.getElementById("new-user-role").value;
+  const tabs = Array.from(document.querySelectorAll('input[name="perm-tab"]:checked')).map(c => c.value);
+
+  const users = await initAuthStore();
+  if (users.some(u => u.login === login)) {
+    alert("Este nome de usuário já existe.");
+    return;
+  }
+  const salt = "JRL_" + Math.random().toString(36).slice(2, 10);
+  const hash = await sha256Hex(salt + pass);
+  users.push({ id: "usr_" + Date.now(), name, login, role, salt, hash, tabs });
+  try { localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(users)); } catch (err) {}
+  e.target.reset();
+  renderTabelaUsuarios();
+});
+
+async function removerUsuario(id) {
+  let users = await initAuthStore();
+  users = users.filter(u => u.id !== id || u.role === "master");
+  try { localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(users)); } catch (err) {}
+  renderTabelaUsuarios();
+}
+
+async function renderTabelaUsuarios() {
+  const users = await initAuthStore();
+  const tbody = document.getElementById("tbody-usuarios");
+  if (!tbody) return;
+  tbody.innerHTML = users.map(u => `
+    <tr>
+      <td class="py-2.5 px-3 font-bold text-[#123524]">${u.name}</td>
+      <td class="py-2.5 px-3 font-mono">${u.login}</td>
+      <td class="py-2.5 px-3 uppercase font-semibold">${u.role}</td>
+      <td class="py-2.5 px-3 text-gray-600">${(u.tabs || []).join(", ")}</td>
+      <td class="py-2.5 px-3 text-right">
+        ${u.role === "master" ? '<span class="text-gray-400">Protegido</span>' : `<button onclick="removerUsuario('${u.id}')" class="text-red-600 hover:underline font-semibold">Remover</button>`}
+      </td>
+    </tr>
+  `).join("");
+}
+
+const TAB_TITLES = {
+  "visao-geral": ["Visão Geral", "Painel interativo das propriedades, equipe, pagamentos, notas fiscais e suprimentos"],
+  "fazendas": ["Fazendas & Talhões", "Cadastro completo das propriedades, talhões e pagamentos por talhão"],
+  "equipe": ["Equipe & RH", "Quadro de colaboradores, recibos pagos e notas fiscais (Recibos AV)"],
+  "financeiro": ["Financeiro & Pagamentos", "Calendário interativo de pagamentos e detalhamento por fazenda"],
+  "notas-fiscais": ["Notas Fiscais", "Relatório consolidado anual, mensal e relação detalhada de documentos"],
+  "suprimentos": ["Suprimentos & Compras", "Pedidos realizados e relação completa de itens solicitados"],
+  "solicitar-compra": ["Solicitar Compra", "Monte sua lista de itens e envie pelo formulário oficial"],
+  "admin": ["Administração & Diagnóstico", "Diagnóstico de carregamento das bases e controle de usuários"]
+};
+
+document.querySelectorAll("#sidebar-nav button[data-tab]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const tab = btn.getAttribute("data-tab");
+    navegarParaAba(tab);
+  });
+});
+
+window.addEventListener("DOMContentLoaded", async () => {
+  await initAuthStore();
+  renderCarrinhoCompra();
+  try {
+    const saved = sessionStorage.getItem(SESSION_STORAGE_KEY);
+    if (saved) {
+      currentUser = JSON.parse(saved);
+      entrarNoApp();
+    }
+  } catch (e) {}
+});
+</script>
+</body>
+</html>
