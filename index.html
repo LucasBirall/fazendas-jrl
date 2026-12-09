@@ -840,20 +840,6 @@
         <label for="rq-name" class="block font-semibold text-gray-600 uppercase mb-1">Nome completo</label>
         <input id="rq-name" type="text" required maxlength="80" placeholder="Ex: João da Silva" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-[#123524]" />
       </div>
-      <div class="grid grid-cols-2 gap-3">
-        <div>
-          <label for="rq-funcao" class="block font-semibold text-gray-600 uppercase mb-1">Função / Cargo</label>
-          <input id="rq-funcao" type="text" required maxlength="60" placeholder="Ex: Gerente" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-[#123524]" />
-        </div>
-        <div>
-          <label for="rq-setor" class="block font-semibold text-gray-600 uppercase mb-1">Fazenda / Setor</label>
-          <input id="rq-setor" type="text" required maxlength="60" placeholder="Ex: Alvorada" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-[#123524]" />
-        </div>
-      </div>
-      <div>
-        <label for="rq-phone" class="block font-semibold text-gray-600 uppercase mb-1">WhatsApp / Telefone</label>
-        <input id="rq-phone" type="tel" required maxlength="25" placeholder="(27) 99999-9999" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-[#123524]" />
-      </div>
       <div>
         <label for="rq-login" class="block font-semibold text-gray-600 uppercase mb-1">Usuário desejado</label>
         <input id="rq-login" type="text" required maxlength="30" autocomplete="off" placeholder="Ex: joao.silva (letras, números, ponto)" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-[#123524]" />
@@ -3716,9 +3702,6 @@ async function processarSolicitacaoAcesso(e) {
   e.preventDefault();
   const fb = document.getElementById("rq-feedback");
   const name = document.getElementById("rq-name").value.trim();
-  const funcao = document.getElementById("rq-funcao").value.trim();
-  const setor = document.getElementById("rq-setor").value.trim();
-  const phone = document.getElementById("rq-phone").value.trim();
   const login = document.getElementById("rq-login").value.trim().toLowerCase();
   const pass = document.getElementById("rq-pass").value;
   const pass2 = document.getElementById("rq-pass2").value;
@@ -3742,7 +3725,7 @@ async function processarSolicitacaoAcesso(e) {
   const hash = await sha256Hex(salt + pass);
   const req = {
     id: "req_" + login.replace(/[^a-z0-9_-]/g, "_") + "_" + Date.now().toString(36),
-    name, funcao, setor, phone, login, salt, hash,
+    name, login, salt, hash,
     status: "pendente", createdAt: Date.now()
   };
 
@@ -3802,8 +3785,8 @@ function renderSolicitacoes() {
     <div class="bg-white rounded-xl border border-gray-200 p-3 flex flex-wrap items-center justify-between gap-3 text-xs">
       <div class="space-y-0.5">
         <div class="font-bold text-[#123524] text-sm">${escSolic(r.name)}</div>
-        <div class="text-gray-600"><span class="font-mono">${escSolic(r.login)}</span> · ${escSolic(r.funcao)} · ${escSolic(r.setor)}</div>
-        <div class="text-gray-500">${escSolic(r.phone)} · pedido em ${r.createdAt ? new Date(r.createdAt).toLocaleString("pt-BR") : "-"}</div>
+        <div class="text-gray-600">Usuário: <span class="font-mono">${escSolic(r.login)}</span></div>
+        <div class="text-gray-500">Pedido em ${r.createdAt ? new Date(r.createdAt).toLocaleString("pt-BR") : "-"}</div>
       </div>
       <div class="flex gap-2">
         <button type="button" onclick="abrirModalAutorizar('${escSolic(r.id)}')" class="px-3 py-2 rounded-lg bg-[#123524] hover:bg-[#1B4D36] text-white font-semibold">Autorizar</button>
@@ -3857,7 +3840,7 @@ async function confirmarAutorizacao() {
   }
   const novo = {
     id: "usr_" + Date.now(), name: r.name, login: String(r.login).toLowerCase(), role,
-    salt: r.salt, hash: r.hash, tabs, funcao: r.funcao || "", setor: r.setor || "", phone: r.phone || ""
+    salt: r.salt, hash: r.hash, tabs
   };
   users.push(novo);
   salvarUsuariosPersistente(users);
