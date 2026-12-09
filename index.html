@@ -3,6 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#123524" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Fazendas JRL" />
   <title>Fazendas JRL · Gestão Agropecuária</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -69,7 +74,7 @@
       </button>
       <div class="pt-2 border-t border-gray-100 flex items-center justify-between text-[11px] text-gray-400">
         <span>Criptografia SHA-256 · Fazendas JRL</span>
-        <button type="button" onclick="abrirModalBaixarApp()" class="text-[#B8860B] font-semibold hover:underline">📲 Instalar no Celular</button>
+        <button type="button" onclick="abrirModalBaixarApp()" class="text-[#B8860B] font-semibold hover:underline">📲 Adicionar à Tela Inicial</button>
       </div>
     </form>
   </div>
@@ -116,7 +121,7 @@
           <span>🛡️ Administração & Diagnóstico</span>
         </button>
         <button type="button" onclick="abrirModalBaixarApp()" class="sidebar-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-left text-emerald-100 hover:bg-white/10 border-t border-white/10 mt-2 pt-3">
-          <span>📲 Baixar App (Celular)</span>
+          <span>📲 Instalar / Tela Inicial</span>
           <span class="text-[10px] bg-[#B8860B] text-white px-2 py-0.5 rounded-full font-bold">APP</span>
         </button>
       </nav>
@@ -901,23 +906,28 @@
       <div class="flex items-center gap-3">
         <div class="w-10 h-10 rounded-xl bg-[#B8860B] flex items-center justify-center font-extrabold text-white shadow">JRL</div>
         <div>
-          <h3 class="text-base font-extrabold">Instalar App Fazendas JRL</h3>
-          <p class="text-[11px] text-emerald-200">Acesso direto na tela inicial do celular</p>
+          <h3 class="text-base font-extrabold">Adicionar à Tela Inicial</h3>
+          <p id="pwa-device-badge" class="text-[11px] text-emerald-200">Instale o atalho do site no celular</p>
         </div>
       </div>
       <button type="button" aria-label="Fechar modal de instalação" onclick="fecharModalBaixarApp()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold">✕</button>
     </div>
 
     <div class="p-5 space-y-4 text-xs text-gray-700">
-      <div id="pwa-install-box" class="hidden p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 space-y-2">
-        <div class="font-bold text-[#123524]">Instalação Rápida Disponível</div>
-        <button type="button" onclick="instalarPwaNativo()" class="w-full py-2.5 rounded-xl bg-[#123524] hover:bg-[#1B4D36] text-white font-bold shadow">
-          📲 Instalar Aplicativo Agora
+      <div id="pwa-install-box" class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 space-y-2">
+        <div class="font-bold text-[#123524]">📲 Instalar na Tela Inicial</div>
+        <p id="pwa-install-desc" class="text-[11px] text-emerald-900/85">
+          Adicione o portal <strong>Fazendas JRL</strong> à tela inicial para abrir em tela cheia como aplicativo.
+        </p>
+        <button id="btn-instalar-pwa-acao" type="button" onclick="instalarPwaNativo()"
+          class="w-full py-2.5 px-3 rounded-xl bg-[#123524] hover:bg-[#1B4D36] text-white font-bold shadow cursor-pointer">
+          📲 Adicionar à Tela Inicial Agora
         </button>
+        <div id="pwa-install-feedback" class="hidden text-[11px] font-semibold rounded-lg p-2"></div>
       </div>
 
       <div class="p-3.5 rounded-xl bg-gray-50 border border-gray-200 space-y-2">
-        <div class="font-bold text-[#123524]">Link Oficial do App (Celular & PC)</div>
+        <div class="font-bold text-[#123524]">Link Oficial do Site Hospedado</div>
         <div class="flex items-center gap-2">
           <input id="app-share-url" type="text" readonly value="https://lucasbirall.github.io/fazendas-jrl/"
             class="w-full px-3 py-2 rounded-lg border border-gray-300 bg-white font-mono text-[11px] text-gray-700" />
@@ -929,20 +939,21 @@
       </div>
 
       <div class="space-y-2">
-        <div class="p-3 rounded-xl border border-gray-200">
+        <div id="pwa-card-android" class="p-3 rounded-xl border border-gray-200">
           <div class="font-extrabold text-[#123524] mb-1">🤖 Android (Chrome)</div>
-          <p class="text-[11px] text-gray-600">Abra o link acima no Chrome, toque nos <strong>3 pontinhos (⋮)</strong> no canto superior direito e escolha <strong>"Adicionar à tela inicial"</strong> ou <strong>"Instalar aplicativo"</strong>.</p>
+          <p class="text-[11px] text-gray-600">Toque no botão acima ou nos <strong>3 pontinhos (⋮)</strong> no canto superior direito e selecione <strong>"Adicionar à tela inicial"</strong> / <strong>"Instalar aplicativo"</strong>.</p>
         </div>
-        <div class="p-3 rounded-xl border border-gray-200">
+        <div id="pwa-card-ios" class="p-3 rounded-xl border border-gray-200">
           <div class="font-extrabold text-[#123524] mb-1">🍎 iPhone / iPad (Safari)</div>
-          <p class="text-[11px] text-gray-600">Abra o link acima no Safari, toque no ícone de <strong>Compartilhar (□↑)</strong> na barra inferior e selecione <strong>"Adicionar à Tela de Início"</strong>.</p>
+          <p class="text-[11px] text-gray-600">No Safari, toque no botão <strong>Compartilhar (□↑)</strong> na barra inferior ou superior e depois em <strong>"Adicionar à Tela de Início"</strong>.</p>
         </div>
       </div>
 
-      <div class="pt-1 flex gap-2">
-        <button type="button" onclick="baixarArquivoAppOffline()" class="flex-1 py-2.5 rounded-xl border border-[#123524] text-[#123524] hover:bg-emerald-50 font-bold">
-          ⬇ Baixar Arquivo (.html)
-        </button>
+      <div class="pt-1 flex flex-wrap gap-2">
+        <a id="btn-abrir-site-hospedado" href="https://lucasbirall.github.io/fazendas-jrl/" target="_blank" rel="noopener noreferrer"
+          class="flex-1 py-2.5 px-3 rounded-xl bg-[#123524] hover:bg-[#1B4D36] text-white font-bold text-center">
+          🌐 Abrir no Navegador
+        </a>
         <button type="button" onclick="fecharModalBaixarApp()" class="px-4 py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold">
           Fechar
         </button>
@@ -3782,20 +3793,69 @@ function navegarParaAba(tabName) {
 
 let deferredInstallPrompt = null;
 
+function detectarPlataformaCelular() {
+  const ua = navigator.userAgent || "";
+  const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const isAndroid = /Android/i.test(ua);
+  const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+  return { isIOS, isAndroid, isStandalone };
+}
+
 window.addEventListener("beforeinstallprompt", (e) => {
   e.preventDefault();
   deferredInstallPrompt = e;
-  const box = document.getElementById("pwa-install-box");
-  if (box) box.classList.remove("hidden");
+  const btn = document.getElementById("btn-instalar-pwa-acao");
+  if (btn) btn.textContent = "📲 Instalar Aplicativo na Tela Inicial";
 });
 
 function abrirModalBaixarApp() {
   toggleMobileSidebar(false);
   const modal = document.getElementById("app-download-modal");
   const input = document.getElementById("app-share-url");
-  if (input && window.location && window.location.href.startsWith("http")) {
-    input.value = window.location.href;
+  const openBtn = document.getElementById("btn-abrir-site-hospedado");
+  const badge = document.getElementById("pwa-device-badge");
+  const desc = document.getElementById("pwa-install-desc");
+  const fb = document.getElementById("pwa-install-feedback");
+  const cardAndroid = document.getElementById("pwa-card-android");
+  const cardIOS = document.getElementById("pwa-card-ios");
+
+  const hostedUrl = (window.location && window.location.href && window.location.href.startsWith("http"))
+    ? window.location.href
+    : "https://lucasbirall.github.io/fazendas-jrl/";
+
+  if (input) input.value = hostedUrl;
+  if (openBtn) openBtn.href = hostedUrl;
+  if (fb) fb.classList.add("hidden");
+
+  const { isIOS, isAndroid, isStandalone } = detectarPlataformaCelular();
+
+  if (cardAndroid) cardAndroid.classList.toggle("ring-2", isAndroid);
+  if (cardAndroid) cardAndroid.classList.toggle("ring-[#123524]", isAndroid);
+  if (cardAndroid) cardAndroid.classList.toggle("bg-emerald-50/40", isAndroid);
+
+  if (cardIOS) cardIOS.classList.toggle("ring-2", isIOS);
+  if (cardIOS) cardIOS.classList.toggle("ring-[#123524]", isIOS);
+  if (cardIOS) cardIOS.classList.toggle("bg-emerald-50/40", isIOS);
+
+  if (badge) {
+    if (isStandalone) badge.textContent = "Já instalado na tela inicial";
+    else if (isIOS) badge.textContent = "iPhone / iPad detectado · Use Compartilhar → Tela de Início";
+    else if (isAndroid) badge.textContent = "Android detectado · Pronto para adicionar à tela inicial";
+    else badge.textContent = "Adicione o atalho do site no celular ou computador";
   }
+
+  if (desc) {
+    if (isStandalone) {
+      desc.textContent = "Você já está abrindo o portal Fazendas JRL diretamente da tela inicial.";
+    } else if (isIOS) {
+      desc.textContent = "No iPhone/iPad (Safari), o sistema exige o menu Compartilhar (□↑) → \"Adicionar à Tela de Início\".";
+    } else if (deferredInstallPrompt) {
+      desc.textContent = "Toque no botão abaixo para disparar a janela nativa de instalação na tela inicial.";
+    } else {
+      desc.textContent = "Se a janela automática não abrir, use o menu do navegador (⋮) e escolha \"Adicionar à tela inicial\".";
+    }
+  }
+
   if (modal) modal.classList.remove("hidden");
 }
 
@@ -3805,12 +3865,44 @@ function fecharModalBaixarApp() {
 }
 
 async function instalarPwaNativo() {
-  if (!deferredInstallPrompt) return;
-  deferredInstallPrompt.prompt();
-  await deferredInstallPrompt.userChoice;
-  deferredInstallPrompt = null;
-  const box = document.getElementById("pwa-install-box");
-  if (box) box.classList.add("hidden");
+  const fb = document.getElementById("pwa-install-feedback");
+  const mostrarAviso = (msg, ok = false) => {
+    if (!fb) return;
+    fb.textContent = msg;
+    fb.className = ok
+      ? "text-[11px] font-semibold rounded-lg p-2 text-emerald-800 bg-emerald-100 border border-emerald-300"
+      : "text-[11px] font-semibold rounded-lg p-2 text-amber-900 bg-amber-100 border border-amber-300";
+    fb.classList.remove("hidden");
+  };
+
+  const { isIOS, isStandalone } = detectarPlataformaCelular();
+
+  if (isStandalone) {
+    mostrarAviso("Este site já está adicionado à tela inicial!", true);
+    return;
+  }
+
+  if (deferredInstallPrompt) {
+    try {
+      deferredInstallPrompt.prompt();
+      const choice = await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      if (choice && choice.outcome === "accepted") {
+        mostrarAviso("Atalho adicionado à tela inicial com sucesso!", true);
+      } else {
+        mostrarAviso("Instalação cancelada. Você pode tentar novamente ou usar o menu do navegador.", false);
+      }
+      return;
+    } catch (err) {
+      deferredInstallPrompt = null;
+    }
+  }
+
+  if (isIOS) {
+    mostrarAviso("No Safari do iPhone/iPad, toque em Compartilhar (□↑) e depois em \"Adicionar à Tela de Início\".", false);
+  } else {
+    mostrarAviso("Toque nos 3 pontinhos (⋮) do navegador e escolha \"Adicionar à tela inicial\" (ou \"Instalar aplicativo\").", false);
+  }
 }
 
 async function copiarLinkApp() {
@@ -3827,7 +3919,7 @@ async function copiarLinkApp() {
       document.execCommand("copy");
     }
     if (fb) {
-      fb.textContent = "Link copiado para enviar no WhatsApp!";
+      fb.textContent = "Link do site hospedado copiado!";
       fb.className = "text-[11px] font-semibold text-emerald-700";
       fb.classList.remove("hidden");
       setTimeout(() => fb.classList.add("hidden"), 3000);
@@ -3838,23 +3930,6 @@ async function copiarLinkApp() {
       fb.className = "text-[11px] font-semibold text-amber-700";
       fb.classList.remove("hidden");
     }
-  }
-}
-
-function baixarArquivoAppOffline() {
-  try {
-    const htmlContent = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
-    const blob = new Blob([htmlContent], { type: "text/html;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "Fazendas-JRL-App.html";
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-  } catch (err) {
-    console.warn("Erro ao gerar arquivo offline:", err);
   }
 }
 
@@ -3876,6 +3951,149 @@ function inicializarEventos() {
   if (chkAutoJson) chkAutoJson.checked = isAutoDownloadJsonAtivo();
 
   inicializarDelegacaoOrdenacao();
+  inicializarPWA();
+}
+
+function gerarIconePwaDataUrl(tamanho = 512) {
+  try {
+    const canvas = document.createElement("canvas");
+    canvas.width = tamanho;
+    canvas.height = tamanho;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return "";
+
+    // Fundo verde floresta com canto arredondado
+    const r = Math.round(tamanho * 0.2);
+    ctx.fillStyle = "#123524";
+    ctx.beginPath();
+    ctx.moveTo(r, 0);
+    ctx.lineTo(tamanho - r, 0);
+    ctx.quadraticCurveTo(tamanho, 0, tamanho, r);
+    ctx.lineTo(tamanho, tamanho - r);
+    ctx.quadraticCurveTo(tamanho, tamanho, tamanho - r, tamanho);
+    ctx.lineTo(r, tamanho);
+    ctx.quadraticCurveTo(0, tamanho, 0, tamanho - r);
+    ctx.lineTo(0, r);
+    ctx.quadraticCurveTo(0, 0, r, 0);
+    ctx.closePath();
+    ctx.fill();
+
+    // Borda dourada interna
+    const pad = Math.round(tamanho * 0.06);
+    ctx.strokeStyle = "#B8860B";
+    ctx.lineWidth = Math.max(4, Math.round(tamanho * 0.025));
+    ctx.strokeRect(pad, pad, tamanho - pad * 2, tamanho - pad * 2);
+
+    // Texto JRL centralizado
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = `800 ${Math.round(tamanho * 0.3)}px Inter, Arial, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("JRL", tamanho / 2, tamanho * 0.47);
+
+    // Subtítulo agro
+    ctx.fillStyle = "#E5B94C";
+    ctx.font = `700 ${Math.round(tamanho * 0.085)}px Inter, Arial, sans-serif`;
+    ctx.fillText("FAZENDAS", tamanho / 2, tamanho * 0.72);
+
+    return canvas.toDataURL("image/png");
+  } catch (e) {
+    return "";
+  }
+}
+
+function registrarManifestDinamicoPWA() {
+  try {
+    const icon192 = gerarIconePwaDataUrl(192);
+    const icon512 = gerarIconePwaDataUrl(512);
+    const icons = [];
+    if (icon192) icons.push({ src: icon192, sizes: "192x192", type: "image/png", purpose: "any maskable" });
+    if (icon512) icons.push({ src: icon512, sizes: "512x512", type: "image/png", purpose: "any maskable" });
+
+    const startUrl = (window.location && window.location.href && window.location.href.startsWith("http"))
+      ? window.location.href
+      : "./";
+
+    const manifest = {
+      name: "Fazendas JRL · Gestão Agropecuária",
+      short_name: "Fazendas JRL",
+      description: "Portal de gestão das fazendas, equipe, pagamentos, notas fiscais e relatórios.",
+      start_url: startUrl,
+      scope: "./",
+      display: "standalone",
+      background_color: "#123524",
+      theme_color: "#123524",
+      orientation: "portrait-primary",
+      icons
+    };
+
+    const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+    const manifestUrl = URL.createObjectURL(blob);
+
+    let linkManifest = document.querySelector('link[rel="manifest"]');
+    if (!linkManifest) {
+      linkManifest = document.createElement("link");
+      linkManifest.rel = "manifest";
+      document.head.appendChild(linkManifest);
+    }
+    linkManifest.href = manifestUrl;
+
+    if (icon192) {
+      let appleIcon = document.querySelector('link[rel="apple-touch-icon"]');
+      if (!appleIcon) {
+        appleIcon = document.createElement("link");
+        appleIcon.rel = "apple-touch-icon";
+        document.head.appendChild(appleIcon);
+      }
+      appleIcon.href = icon192;
+    }
+  } catch (e) {
+    console.warn("Manifesto PWA não aplicado:", e);
+  }
+}
+
+function registrarServiceWorkerPWA() {
+  try {
+    if (!("serviceWorker" in navigator) || !window.location.protocol.startsWith("http")) return;
+    const swCode = `
+      const CACHE_NAME = "fazendas-jrl-pwa-v1";
+      self.addEventListener("install", (event) => {
+        self.skipWaiting();
+        event.waitUntil(
+          caches.open(CACHE_NAME).then((cache) => cache.addAll(["./"]).catch(() => {}))
+        );
+      });
+      self.addEventListener("activate", (event) => {
+        event.waitUntil(
+          caches.keys().then((keys) => Promise.all(
+            keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))
+          )).then(() => self.clients.claim())
+        );
+      });
+      self.addEventListener("fetch", (event) => {
+        if (event.request.method !== "GET") return;
+        const url = event.request.url || "";
+        if (url.includes("output=csv") || url.includes("firestore.googleapis.com")) return;
+        event.respondWith(
+          fetch(event.request).then((resp) => {
+            if (resp && resp.status === 200 && resp.type === "basic") {
+              const copy = resp.clone();
+              caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)).catch(() => {});
+            }
+            return resp;
+          }).catch(() => caches.match(event.request).then((cached) => cached || caches.match("./")))
+        );
+      });
+    `;
+    const swBlob = new Blob([swCode], { type: "application/javascript" });
+    const swUrl = URL.createObjectURL(swBlob);
+    navigator.serviceWorker.register(swUrl).catch(() => {});
+  } catch (e) {}
+}
+
+function inicializarPWA() {
+  registrarManifestDinamicoPWA();
+  registrarServiceWorkerPWA();
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
