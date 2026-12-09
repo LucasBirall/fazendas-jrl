@@ -23,6 +23,8 @@
     .sidebar-btn { transition: all 0.18s ease; }
     .sidebar-btn.active { background: rgba(184, 134, 11, 0.22); color: #FFF; border-left: 3px solid #E5B94C; }
     .card-jrl { background: #FFFFFF; border: 1px solid var(--jrl-border); border-radius: 14px; box-shadow: 0 1px 3px rgba(18,53,36,0.04); }
+    .kpi-clickable { transition: all 0.18s ease; cursor: pointer; }
+    .kpi-clickable:hover { transform: translateY(-2px); border-color: #B8860B; box-shadow: 0 8px 20px rgba(18,53,36,0.08); }
     .badge-ok { background: #E6F4EC; color: #166534; }
     .badge-warn { background: #FEF3C7; color: #92400E; }
     .badge-err { background: #FEE2E2; color: #991B1B; }
@@ -102,6 +104,10 @@
         <button data-tab="suprimentos" class="sidebar-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-left text-emerald-100 hover:bg-white/10">
           <span>📦 Suprimentos & Compras</span>
         </button>
+        <button data-tab="solicitar-compra" class="sidebar-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-left text-emerald-100 hover:bg-white/10">
+          <span>🛒 Solicitar Compra</span>
+          <span class="text-[10px] bg-[#B8860B] text-white px-2 py-0.5 rounded-full font-bold">NOVO</span>
+        </button>
         <button data-tab="admin" id="nav-admin-btn" class="sidebar-btn hidden w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-left text-amber-200 hover:bg-white/10 border-t border-white/10 mt-2 pt-3">
           <span>🛡️ Administração & Diagnóstico</span>
         </button>
@@ -132,7 +138,7 @@
     <header class="no-print bg-white border-b border-[#E2E8E4] px-6 py-4 flex flex-wrap items-center justify-between gap-4 sticky top-0 z-30">
       <div>
         <h2 id="page-title" class="text-lg font-bold text-[#123524]">Visão Geral</h2>
-        <p id="page-subtitle" class="text-xs text-gray-500">Indicadores consolidados das propriedades, equipe, pagamentos e suprimentos</p>
+        <p id="page-subtitle" class="text-xs text-gray-500">Painel interativo das propriedades, equipe, pagamentos, notas fiscais e suprimentos</p>
       </div>
       <div class="flex items-center gap-2.5">
         <span id="live-status-pill" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-800 border border-emerald-200">
@@ -148,46 +154,113 @@
     <!-- Área de Seções -->
     <div class="p-6 space-y-6 max-w-[1440px] w-full mx-auto">
 
-      <!-- ==================== TAB 1: VISÃO GERAL ==================== -->
+      <!-- ==================== TAB 1: VISÃO GERAL INTERATIVA ==================== -->
       <section id="tab-visao-geral" class="tab-panel space-y-6">
+        <!-- 5 Cards KPI Clicáveis -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-          <div class="card-jrl p-4">
-            <div class="text-xs font-semibold text-gray-500 uppercase">Propriedades / Áreas</div>
+          <div onclick="abrirRelatorioUnidadesModal()" class="card-jrl kpi-clickable p-4 group">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-gray-500 uppercase">Propriedades / Áreas</span>
+              <span class="text-[11px] text-[#B8860B] font-bold group-hover:underline">Ver 12 Unidades →</span>
+            </div>
             <div class="text-2xl font-extrabold text-[#123524] mt-1">12 Unidades</div>
-            <div class="text-xs text-emerald-700 mt-1">397,45 ha · 35 talhões</div>
+            <div class="text-xs text-emerald-700 mt-1">397,45 ha · Clique para relatório</div>
           </div>
-          <div class="card-jrl p-4">
-            <div class="text-xs font-semibold text-gray-500 uppercase">Colaboradores Ativos</div>
+
+          <div onclick="navegarParaAba('equipe')" class="card-jrl kpi-clickable p-4 group">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-gray-500 uppercase">Colaboradores Ativos</span>
+              <span class="text-[11px] text-[#B8860B] font-bold group-hover:underline">Abrir RH →</span>
+            </div>
             <div id="kpi-total-colab" class="text-2xl font-extrabold text-[#123524] mt-1">105</div>
-            <div class="text-xs text-gray-500 mt-1">Quadro geral de campo e gestão</div>
+            <div class="text-xs text-gray-500 mt-1">Quadro geral · Clique para abrir</div>
           </div>
-          <div class="card-jrl p-4">
-            <div class="text-xs font-semibold text-gray-500 uppercase">Lançamentos Pagos</div>
+
+          <div onclick="navegarParaAba('financeiro')" class="card-jrl kpi-clickable p-4 group">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-gray-500 uppercase">Lançamentos Pagos</span>
+              <span class="text-[11px] text-[#B8860B] font-bold group-hover:underline">Financeiro →</span>
+            </div>
             <div id="kpi-caixa-pago" class="text-2xl font-extrabold text-[#123524] mt-1">R$ 0,00</div>
-            <div id="kpi-caixa-qtd" class="text-xs text-emerald-700 mt-1">0 lançamentos carregados</div>
+            <div id="kpi-caixa-qtd" class="text-xs text-emerald-700 mt-1">0 lançamentos · Clique para abrir</div>
           </div>
-          <div class="card-jrl p-4">
-            <div class="text-xs font-semibold text-gray-500 uppercase">Notas Fiscais</div>
+
+          <div onclick="navegarParaAba('notas-fiscais')" class="card-jrl kpi-clickable p-4 group">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-gray-500 uppercase">Notas Fiscais</span>
+              <span class="text-[11px] text-[#B8860B] font-bold group-hover:underline">Notas →</span>
+            </div>
             <div id="kpi-nf-total" class="text-2xl font-extrabold text-[#123524] mt-1">R$ 0,00</div>
-            <div id="kpi-nf-qtd" class="text-xs text-gray-500 mt-1">0 documentos lançados</div>
+            <div id="kpi-nf-qtd" class="text-xs text-gray-500 mt-1">0 documentos · Clique para abrir</div>
           </div>
-          <div class="card-jrl p-4">
-            <div class="text-xs font-semibold text-gray-500 uppercase">Suprimentos & Cantina</div>
+
+          <div onclick="navegarParaAba('suprimentos')" class="card-jrl kpi-clickable p-4 group">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-gray-500 uppercase">Suprimentos & Cantina</span>
+              <span class="text-[11px] text-[#B8860B] font-bold group-hover:underline">Compras →</span>
+            </div>
             <div id="kpi-suprimentos" class="text-2xl font-extrabold text-[#123524] mt-1">0 itens</div>
-            <div class="text-xs text-amber-700 mt-1">Solicitações consolidadas</div>
+            <div class="text-xs text-amber-700 mt-1">Solicitações · Clique para abrir</div>
           </div>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div class="card-jrl p-5 lg:col-span-2">
-            <h3 class="text-sm font-bold text-[#123524] mb-1">Histórico de Fechamentos Semanais (Previsto vs. Pago)</h3>
-            <p class="text-xs text-gray-500 mb-4">Comparativo financeiro por data de fechamento</p>
-            <div class="h-64"><canvas id="chart-financeiro"></canvas></div>
+        <!-- Painel Interativo das 12 Unidades Produtivas -->
+        <div class="card-jrl p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h3 class="text-sm font-bold text-[#123524]">Painel Rápido das 12 Unidades & Fazendas</h3>
+              <p class="text-xs text-gray-500">Clique em qualquer unidade abaixo para puxar o relatório completo de Pagamentos, Notas Fiscais, Equipe e Compras da unidade</p>
+            </div>
+            <button onclick="abrirRelatorioUnidadesModal()" class="px-3 py-1.5 rounded-xl bg-[#123524] text-white text-xs font-semibold hover:bg-[#1B4D36]">Comparativo Geral das 12 Unidades</button>
           </div>
-          <div class="card-jrl p-5">
-            <h3 class="text-sm font-bold text-[#123524] mb-1">Distribuição de Área por Fazenda (ha)</h3>
-            <p class="text-xs text-gray-500 mb-4">Total de 397,45 hectares produtivos</p>
-            <div class="h-64"><canvas id="chart-areas"></canvas></div>
+          <div id="vg-unidades-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3"></div>
+        </div>
+
+        <!-- Gráficos Individuais de Cada Módulo (Sem Histórico Semanal e Sem Gráfico de Área) -->
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+          <div onclick="navegarParaAba('fazendas')" class="card-jrl kpi-clickable p-5">
+            <div class="flex items-center justify-between mb-1">
+              <h3 class="text-sm font-bold text-[#123524]">🌱 Fazendas & Talhões</h3>
+              <span class="text-[11px] text-[#B8860B] font-semibold">Abrir aba →</span>
+            </div>
+            <p class="text-xs text-gray-500 mb-3">Quantidade de talhões por propriedade</p>
+            <div class="h-52"><canvas id="chart-vg-fazendas"></canvas></div>
+          </div>
+
+          <div onclick="navegarParaAba('equipe')" class="card-jrl kpi-clickable p-5">
+            <div class="flex items-center justify-between mb-1">
+              <h3 class="text-sm font-bold text-[#123524]">👷 Equipe & RH</h3>
+              <span class="text-[11px] text-[#B8860B] font-semibold">Abrir aba →</span>
+            </div>
+            <p class="text-xs text-gray-500 mb-3">Colaboradores ativos por fazenda</p>
+            <div class="h-52"><canvas id="chart-vg-equipe"></canvas></div>
+          </div>
+
+          <div onclick="navegarParaAba('financeiro')" class="card-jrl kpi-clickable p-5">
+            <div class="flex items-center justify-between mb-1">
+              <h3 class="text-sm font-bold text-[#123524]">💰 Financeiro & Pagamentos</h3>
+              <span class="text-[11px] text-[#B8860B] font-semibold">Abrir aba →</span>
+            </div>
+            <p class="text-xs text-gray-500 mb-3">Total pago por fazenda / frente</p>
+            <div class="h-52"><canvas id="chart-vg-financeiro"></canvas></div>
+          </div>
+
+          <div onclick="navegarParaAba('notas-fiscais')" class="card-jrl kpi-clickable p-5">
+            <div class="flex items-center justify-between mb-1">
+              <h3 class="text-sm font-bold text-[#123524]">🧾 Notas Fiscais</h3>
+              <span class="text-[11px] text-[#B8860B] font-semibold">Abrir aba →</span>
+            </div>
+            <p class="text-xs text-gray-500 mb-3">Volume financeiro de NFs por mês</p>
+            <div class="h-52"><canvas id="chart-vg-notas"></canvas></div>
+          </div>
+
+          <div onclick="navegarParaAba('suprimentos')" class="card-jrl kpi-clickable p-5 md:col-span-2 xl:col-span-2">
+            <div class="flex items-center justify-between mb-1">
+              <h3 class="text-sm font-bold text-[#123524]">📦 Suprimentos & Compras</h3>
+              <span class="text-[11px] text-[#B8860B] font-semibold">Abrir aba →</span>
+            </div>
+            <p class="text-xs text-gray-500 mb-3">Consumo total de itens solicitados por fazenda</p>
+            <div class="h-52"><canvas id="chart-vg-suprimentos"></canvas></div>
           </div>
         </div>
       </section>
@@ -198,13 +271,13 @@
           <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
             <div>
               <h3 class="text-base font-bold text-[#123524]">Cadastro de Fazendas & Talhões</h3>
-              <p class="text-xs text-gray-500">Relação completa dos 35 talhões e áreas em hectares</p>
+              <p class="text-xs text-gray-500">Clique no <strong>Código do Talhão</strong> para abrir toda a relação de pagamentos das pessoas que trabalharam naquele talhão específico</p>
             </div>
             <div class="flex flex-wrap gap-2">
               <select id="filtro-fazenda-talhao" onchange="renderTalhoes()" class="px-3 py-2 rounded-xl border border-gray-300 text-xs bg-white">
                 <option value="">Todas as Fazendas</option>
               </select>
-              <input id="busca-talhao" oninput="renderTalhoes()" type="text" placeholder="Buscar talhão ou cultura..." class="px-3 py-2 rounded-xl border border-gray-300 text-xs" />
+              <input id="busca-talhao" oninput="renderTalhoes()" type="text" placeholder="Buscar código, talhão ou fazenda..." class="px-3 py-2 rounded-xl border border-gray-300 text-xs" />
             </div>
           </div>
           <div class="overflow-x-auto">
@@ -212,8 +285,10 @@
               <thead>
                 <tr class="border-b border-gray-200 text-gray-500 uppercase bg-gray-50">
                   <th class="py-3 px-3">Fazenda / Propriedade</th>
-                  <th class="py-3 px-3">Código / Talhão</th>
-                  <th class="py-3 px-3">Cultura</th>
+                  <th class="py-3 px-3">Código do Talhão (Clique para Pagamentos)</th>
+                  <th class="py-3 px-3">Nome do Talhão</th>
+                  <th class="py-3 px-3 text-center">Lançamentos</th>
+                  <th class="py-3 px-3 text-right">Total Pago no Talhão</th>
                   <th class="py-3 px-3 text-right">Área (ha)</th>
                 </tr>
               </thead>
@@ -264,7 +339,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
             <div>
               <h3 class="text-base font-bold text-[#123524]">Calendário Interativo de Pagamentos</h3>
-              <p class="text-xs text-gray-500">Clique em uma data para inspecionar os valores pagos no caixa e todos os lançamentos discriminados por fazenda</p>
+              <p class="text-xs text-gray-500">Clique em uma data para inspecionar os valores pagos reais e abrir cada fazenda</p>
             </div>
             <div class="flex items-center gap-2">
               <button onclick="selecionarDataPagamento('TODAS')" id="btn-todas-datas" class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-[#123524] text-[#123524] hover:bg-[#123524] hover:text-white transition">Ver Todas as Datas</button>
@@ -278,13 +353,15 @@
           <div class="bg-[#123524] text-white p-5 flex flex-wrap items-center justify-between gap-4">
             <div>
               <span id="dia-status-badge" class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#B8860B] text-white uppercase mb-1">FECHAMENTO</span>
-              <h3 class="text-xl font-extrabold">Pagamentos: <span id="dia-selecionado-titulo" class="text-[#E5B94C]">04/12/2026</span></h3>
+              <h3 class="text-xl font-extrabold">Pagamentos: <span id="dia-selecionado-titulo" class="text-[#E5B94C]">Todas as Datas</span></h3>
             </div>
             <div class="flex flex-wrap gap-2">
-              <input id="filtro-dia-busca" oninput="diaPage=1; renderDetalhesDia()" type="text" placeholder="Filtrar colaborador ou atividade..." class="px-3 py-2 rounded-xl bg-white/10 border border-white/20 text-xs text-white placeholder-emerald-200/70 focus:outline-none" />
-              <select id="filtro-dia-fazenda" onchange="diaPage=1; renderDetalhesDia()" class="px-3 py-2 rounded-xl bg-[#1B4D36] border border-white/20 text-xs text-white">
+              <input id="filtro-dia-busca" oninput="renderDetalhesDia()" type="text" placeholder="Filtrar colaborador ou atividade..." class="px-3 py-2 rounded-xl bg-white/10 border border-white/20 text-xs text-white placeholder-emerald-200/70 focus:outline-none" />
+              <select id="filtro-dia-fazenda" onchange="renderDetalhesDia()" class="px-3 py-2 rounded-xl bg-[#1B4D36] border border-white/20 text-xs text-white">
                 <option value="">Todas as Fazendas</option>
               </select>
+              <button onclick="expandirTodasFazendasDia(true)" class="px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-semibold">Expandir Todas (+)</button>
+              <button onclick="expandirTodasFazendasDia(false)" class="px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-semibold">Minimizar Todas (-)</button>
             </div>
           </div>
 
@@ -292,7 +369,7 @@
             <!-- KPIs do Dia -->
             <div class="grid grid-cols-2 md:grid-cols-6 gap-3">
               <div class="rounded-xl bg-[#123524] text-white p-3.5">
-                <div class="text-[11px] uppercase text-emerald-200">Total Pago Caixa</div>
+                <div class="text-[11px] uppercase text-emerald-200">Total Pago Real</div>
                 <div id="dia-kpi-caixa" class="text-lg font-extrabold mt-1">R$ 0,00</div>
                 <div id="dia-kpi-previsto" class="text-[11px] text-amber-300 mt-0.5">Previsto: R$ 0,00</div>
               </div>
@@ -323,28 +400,11 @@
               </div>
             </div>
 
-            <!-- Barra de Conciliação Caixa vs Discriminado -->
+            <!-- Barra de Resumo -->
             <div id="dia-conciliacao-bar" class="rounded-xl bg-amber-50 border border-amber-200 p-3 text-xs flex flex-wrap items-center justify-between gap-2 text-amber-950"></div>
 
-            <!-- Tabela Agrupada por Fazenda -->
-            <div class="overflow-x-auto">
-              <table class="w-full text-left border-collapse text-xs">
-                <thead>
-                  <tr class="border-b border-gray-200 text-gray-500 uppercase bg-gray-50">
-                    <th class="py-3 px-3">Data</th>
-                    <th class="py-3 px-3">Colaborador</th>
-                    <th class="py-3 px-3">Fazenda / Talhão</th>
-                    <th class="py-3 px-3">Tipo</th>
-                    <th class="py-3 px-3">Atividade / Cultivo</th>
-                    <th class="py-3 px-3">Observação</th>
-                    <th class="py-3 px-3 text-right">Qtd × Unit.</th>
-                    <th class="py-3 px-3 text-right">Valor Pago</th>
-                  </tr>
-                </thead>
-                <tbody id="tbody-dia-detalhes" class="divide-y divide-gray-100"></tbody>
-              </table>
-            </div>
-            <div id="paginacao-dia" class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-gray-600"></div>
+            <!-- Acordeão de Fazendas Minimizadas com Botão (+) -->
+            <div class="space-y-2.5" id="acordeao-fazendas-pagamentos"></div>
           </div>
         </div>
       </section>
@@ -354,8 +414,8 @@
         <div class="card-jrl p-5 space-y-5">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h3 class="text-base font-bold text-[#123524]">Controle de Notas Fiscais & Relatório Anual / Mensal</h3>
-              <p class="text-xs text-gray-500">Visualização consolidada por ano, mês, fornecedor e unidade produtiva</p>
+              <h3 class="text-base font-bold text-[#123524]">Controle de Notas Fiscais, Boletos & Relatório Anual / Mensal</h3>
+              <p class="text-xs text-gray-500">Com data de emissão, data de vencimento e número do documento (NF / Boleto / Recibo)</p>
             </div>
             <div class="flex flex-wrap gap-2 no-print">
               <select id="nf-filtro-ano" onchange="nfPage=1; renderNotasFiscais()" class="px-3 py-2 rounded-xl border border-gray-300 text-xs bg-white font-semibold">
@@ -371,7 +431,7 @@
               <select id="nf-filtro-fazenda" onchange="nfPage=1; renderNotasFiscais()" class="px-3 py-2 rounded-xl border border-gray-300 text-xs bg-white">
                 <option value="">Todas as Fazendas</option>
               </select>
-              <input id="nf-busca" oninput="nfPage=1; renderNotasFiscais()" type="text" placeholder="Buscar fornecedor, nº NF ou descrição..." class="px-3 py-2 rounded-xl border border-gray-300 text-xs" />
+              <input id="nf-busca" oninput="nfPage=1; renderNotasFiscais()" type="text" placeholder="Buscar fornecedor, nº documento ou descrição..." class="px-3 py-2 rounded-xl border border-gray-300 text-xs" />
               <button onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-[#123524] text-white text-xs font-semibold hover:bg-[#1B4D36]">Imprimir Relatório</button>
             </div>
           </div>
@@ -383,11 +443,11 @@
               <div id="nf-kpi-valor" class="text-2xl font-extrabold mt-1">R$ 0,00</div>
             </div>
             <div class="rounded-xl border border-gray-200 p-4">
-              <div class="text-xs uppercase text-gray-500 font-semibold">Quantidade de Notas</div>
+              <div class="text-xs uppercase text-gray-500 font-semibold">Quantidade de Documentos</div>
               <div id="nf-kpi-qtd" class="text-2xl font-extrabold text-gray-900 mt-1">0</div>
             </div>
             <div class="rounded-xl border border-gray-200 p-4">
-              <div class="text-xs uppercase text-gray-500 font-semibold">Ticket Médio por NF</div>
+              <div class="text-xs uppercase text-gray-500 font-semibold">Ticket Médio por Documento</div>
               <div id="nf-kpi-media" class="text-2xl font-extrabold text-[#B8860B] mt-1">R$ 0,00</div>
             </div>
           </div>
@@ -404,7 +464,8 @@
               <thead>
                 <tr class="border-b border-gray-200 text-gray-500 uppercase bg-gray-50">
                   <th class="py-3 px-3">Data Emissão</th>
-                  <th class="py-3 px-3">Nº Nota</th>
+                  <th class="py-3 px-3">Data Vencimento</th>
+                  <th class="py-3 px-3">Nº Documento (NF / Boleto)</th>
                   <th class="py-3 px-3">Fornecedor</th>
                   <th class="py-3 px-3">Fazenda / Destino</th>
                   <th class="py-3 px-3">Descrição / Categoria</th>
@@ -420,23 +481,51 @@
 
       <!-- ==================== TAB 6: SUPRIMENTOS & COMPRAS ==================== -->
       <section id="tab-suprimentos" class="tab-panel hidden space-y-6">
-        <div class="card-jrl p-5">
-          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-            <div>
-              <h3 class="text-base font-bold text-[#123524]">Suprimentos, Cantina & Solicitações por Fazenda</h3>
-              <p class="text-xs text-gray-500">Itens consolidados e requisições das unidades produtivas</p>
-            </div>
-            <input id="busca-suprimentos" oninput="supPage=1; renderSuprimentos()" type="text" placeholder="Buscar item ou fazenda..." class="px-3 py-2 rounded-xl border border-gray-300 text-xs" />
+        <!-- Gráficos de Consumo por Fazenda -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="card-jrl p-5">
+            <h3 class="text-sm font-bold text-[#123524] mb-1">Consumo de Suprimentos por Fazenda (Quantidade de Itens)</h3>
+            <p class="text-xs text-gray-500 mb-3">Comparativo total de solicitações entre unidades</p>
+            <div class="h-60"><canvas id="chart-sup-fazenda"></canvas></div>
           </div>
-          <div class="overflow-x-auto">
+          <div class="card-jrl p-5">
+            <h3 class="text-sm font-bold text-[#123524] mb-1">Top 10 Itens Mais Solicitados</h3>
+            <p class="text-xs text-gray-500 mb-3">Produtos com maior volume pedido nas fazendas</p>
+            <div class="h-60"><canvas id="chart-sup-top-itens"></canvas></div>
+          </div>
+        </div>
+
+        <!-- Pedidos Agrupados + Pesquisa de Todos os Itens Comprados -->
+        <div class="card-jrl p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="text-base font-bold text-[#123524]">Pedidos Realizados & Relação Completa de Itens Solicitados</h3>
+              <p class="text-xs text-gray-500">Pesquise por produto, fazenda ou pedido para ver exatamente tudo o que foi comprado em cada solicitação</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <select id="filtro-sup-fazenda" onchange="supPage=1; renderSuprimentos()" class="px-3 py-2 rounded-xl border border-gray-300 text-xs bg-white">
+                <option value="">Todas as Fazendas</option>
+              </select>
+              <input id="busca-suprimentos" oninput="supPage=1; renderSuprimentos()" type="text" placeholder="Pesquisar item, pedido ou fazenda..." class="px-3 py-2 rounded-xl border border-gray-300 text-xs w-64" />
+            </div>
+          </div>
+
+          <!-- Cards de Pedidos Consolidados -->
+          <div>
+            <h4 class="text-xs font-bold uppercase text-gray-500 mb-2">Pedidos / Solicitações Agrupadas (Clique no pedido para filtrar seus itens)</h4>
+            <div id="sup-pedidos-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+          </div>
+
+          <div class="overflow-x-auto pt-2">
             <table class="w-full text-left border-collapse text-xs">
               <thead>
                 <tr class="border-b border-gray-200 text-gray-500 uppercase bg-gray-50">
+                  <th class="py-3 px-3">Pedido / Data</th>
                   <th class="py-3 px-3">Fazenda / Unidade</th>
-                  <th class="py-3 px-3">Item / Produto</th>
+                  <th class="py-3 px-3">Item / Produto Solicitado</th>
                   <th class="py-3 px-3">Categoria</th>
                   <th class="py-3 px-3 text-right">Quantidade</th>
-                  <th class="py-3 px-3">Status / Observação</th>
+                  <th class="py-3 px-3">Observação / Solicitante</th>
                 </tr>
               </thead>
               <tbody id="tbody-suprimentos" class="divide-y divide-gray-100"></tbody>
@@ -446,7 +535,88 @@
         </div>
       </section>
 
-      <!-- ==================== TAB 7: ADMINISTRAÇÃO & DIAGNÓSTICO ==================== -->
+      <!-- ==================== TAB 7: SOLICITAR COMPRA (INTEGRAÇÃO GOOGLE FORMS) ==================== -->
+      <section id="tab-solicitar-compra" class="tab-panel hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Formulário Rápido no Portal que envia / preenche o Google Forms -->
+          <div class="card-jrl p-5 space-y-4">
+            <div>
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#B8860B] text-white uppercase">Integração Oficial</span>
+              <h3 class="text-base font-bold text-[#123524] mt-1">Preenchimento Assistido de Compra</h3>
+              <p class="text-xs text-gray-500">Monte sua lista de itens aqui e envie diretamente para o Formulário Oficial das Fazendas JRL ou preencha o formulário incorporado ao lado.</p>
+            </div>
+
+            <div class="space-y-3 text-xs">
+              <div>
+                <label class="block font-semibold text-gray-600 uppercase mb-1">Fazenda / Unidade Solicitante</label>
+                <select id="sc-fazenda" class="w-full px-3 py-2 rounded-xl border border-gray-300 bg-white">
+                  <option value="AEROPORTO">AEROPORTO</option>
+                  <option value="SITIO ELIANE">SITIO ELIANE</option>
+                  <option value="SANTA RITA">SANTA RITA</option>
+                  <option value="ALVORADA 1">ALVORADA 1</option>
+                  <option value="ALVORADA 2">ALVORADA 2</option>
+                  <option value="ALVORADA 3">ALVORADA 3</option>
+                  <option value="PRATO QUEBRADO">PRATO QUEBRADO</option>
+                  <option value="CONILON">CONILON</option>
+                  <option value="LARANJEIRAS">LARANJEIRAS</option>
+                </select>
+              </div>
+              <div>
+                <label class="block font-semibold text-gray-600 uppercase mb-1">Nome do Solicitante</label>
+                <input id="sc-solicitante" type="text" placeholder="Seu nome" class="w-full px-3 py-2 rounded-xl border border-gray-300" />
+              </div>
+              <div class="grid grid-cols-3 gap-2">
+                <div class="col-span-2">
+                  <label class="block font-semibold text-gray-600 uppercase mb-1">Item / Produto</label>
+                  <input id="sc-item" type="text" placeholder="Ex: Arroz 5kg, Luva, Óleo..." class="w-full px-3 py-2 rounded-xl border border-gray-300" />
+                </div>
+                <div>
+                  <label class="block font-semibold text-gray-600 uppercase mb-1">Qtd</label>
+                  <input id="sc-qtd" type="number" min="1" value="1" class="w-full px-3 py-2 rounded-xl border border-gray-300" />
+                </div>
+              </div>
+              <button type="button" onclick="adicionarItemCarrinhoCompra()" class="w-full py-2 rounded-xl bg-emerald-50 text-[#123524] border border-emerald-200 font-semibold hover:bg-emerald-100">
+                + Adicionar Item à Lista
+              </button>
+            </div>
+
+            <div class="border-t border-gray-200 pt-3">
+              <div class="text-xs font-bold text-gray-700 mb-2">Itens na Solicitação (<span id="sc-qtd-lista">0</span>):</div>
+              <ul id="sc-lista-itens" class="space-y-1.5 text-xs max-h-44 overflow-y-auto"></ul>
+            </div>
+
+            <div class="space-y-2 pt-2">
+              <button type="button" onclick="enviarParaGoogleForms()" class="w-full py-2.5 rounded-xl bg-[#123524] hover:bg-[#1B4D36] text-white text-xs font-bold shadow">
+                Copiar Lista e Abrir Formulário Oficial ↗
+              </button>
+              <a href="https://docs.google.com/forms/d/e/1FAIpQLSdAAtwHAEsbD4E1jRl-svym_hYhXBXPHw4wZDrs2e0MZszrMQ/viewform" target="_blank" rel="noopener"
+                class="block text-center w-full py-2 rounded-xl border border-gray-300 text-gray-700 text-xs font-semibold hover:bg-gray-50">
+                Abrir Formulário em Nova Aba
+              </a>
+            </div>
+          </div>
+
+          <!-- Formulário Oficial Incorporado -->
+          <div class="card-jrl overflow-hidden lg:col-span-2 flex flex-col min-h-[720px]">
+            <div class="bg-[#123524] text-white px-5 py-3.5 flex items-center justify-between">
+              <div>
+                <h3 class="text-sm font-bold">Formulário Oficial de Solicitação de Compras — Fazendas JRL</h3>
+                <p class="text-[11px] text-emerald-200">As respostas enviadas aqui alimentam automaticamente a planilha de Suprimentos & Compras</p>
+              </div>
+              <button onclick="executarAtualizacaoCompleta(true)" class="px-3 py-1.5 rounded-lg bg-[#B8860B] text-white text-xs font-semibold">Sincronizar Respostas</button>
+            </div>
+            <iframe
+              id="iframe-google-forms"
+              src="https://docs.google.com/forms/d/e/1FAIpQLSdAAtwHAEsbD4E1jRl-svym_hYhXBXPHw4wZDrs2e0MZszrMQ/viewform?embedded=true"
+              class="w-full flex-1 border-0 min-h-[660px]"
+              loading="lazy">
+              Carregando formulário...
+            </iframe>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 8: ADMINISTRAÇÃO & DIAGNÓSTICO ==================== -->
       <section id="tab-admin" class="tab-panel hidden space-y-6">
         <div class="card-jrl p-5 space-y-3">
           <div class="flex items-center justify-between">
@@ -498,6 +668,7 @@
                 <label class="inline-flex items-center gap-1.5"><input type="checkbox" name="perm-tab" value="financeiro" /> Financeiro & Pagamentos</label>
                 <label class="inline-flex items-center gap-1.5"><input type="checkbox" name="perm-tab" value="notas-fiscais" /> Notas Fiscais</label>
                 <label class="inline-flex items-center gap-1.5"><input type="checkbox" name="perm-tab" value="suprimentos" checked /> Suprimentos & Compras</label>
+                <label class="inline-flex items-center gap-1.5"><input type="checkbox" name="perm-tab" value="solicitar-compra" checked /> Solicitar Compra</label>
               </div>
             </div>
 
@@ -582,35 +753,68 @@
   </div>
 </div>
 
+<!-- ==================== MODAL RELATÓRIO DA UNIDADE / FAZENDA (VISÃO GERAL) ==================== -->
+<div id="unidade-modal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl max-w-5xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+    <div class="bg-[#123524] text-white p-5 flex items-center justify-between">
+      <div>
+        <span class="text-[11px] uppercase tracking-wider text-amber-300 font-bold">Relatório Executivo por Unidade</span>
+        <h3 id="unidade-modal-titulo" class="text-lg font-extrabold">Unidade Fazendas JRL</h3>
+        <p id="unidade-modal-sub" class="text-xs text-emerald-200 mt-0.5">Consolidado de Pagamentos, Notas Fiscais, Equipe e Compras</p>
+      </div>
+      <div class="flex items-center gap-2 no-print">
+        <button onclick="window.print()" class="px-3 py-1.5 rounded-lg bg-[#B8860B] text-white text-xs font-semibold">Imprimir Relatório</button>
+        <button onclick="fecharUnidadeModal()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold">✕</button>
+      </div>
+    </div>
+    <div id="unidade-modal-body" class="p-5 overflow-y-auto space-y-5 text-xs"></div>
+  </div>
+</div>
+
+<!-- ==================== MODAL PAGAMENTOS POR TALHÃO ESPECÍFICO ==================== -->
+<div id="talhao-modal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+    <div class="bg-[#123524] text-white p-5 flex items-center justify-between">
+      <div>
+        <span class="text-[11px] uppercase tracking-wider text-amber-300 font-bold">Relação de Pagamentos por Talhão</span>
+        <h3 id="talhao-modal-titulo" class="text-lg font-extrabold">Talhão</h3>
+        <p id="talhao-modal-sub" class="text-xs text-emerald-200 mt-0.5">Todos os colaboradores e serviços pagos neste talhão</p>
+      </div>
+      <div class="flex items-center gap-2 no-print">
+        <button onclick="window.print()" class="px-3 py-1.5 rounded-lg bg-[#B8860B] text-white text-xs font-semibold">Imprimir</button>
+        <button onclick="fecharTalhaoModal()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold">✕</button>
+      </div>
+    </div>
+    <div id="talhao-modal-body" class="p-5 overflow-y-auto space-y-4 text-xs"></div>
+  </div>
+</div>
+
 <script>
 // ============================================================================
-// 1. LINKS CSV DIRETOS (SEM CRIPTOGRAFIA E SEM GRÁFICOS INTERATIVOS)
+// 1. LINKS CSV DIRETOS (SEM CRIPTOGRAFIA)
 // ============================================================================
 const CSV_ENDPOINTS = {
-  // Controle Semanal de Pagamentos
   pagamentos: "https://docs.google.com/spreadsheets/d/e/2PACX-1vR4rXRTA5UKp6neA7zcyZwTM_FuhxY5DIywqVaDnUvYYRLadb4DdA-7NUpJWMk5DegTOws3lnzvPlXp/pub?gid=353191515&single=true&output=csv",
   relatorio: "https://docs.google.com/spreadsheets/d/e/2PACX-1vR4rXRTA5UKp6neA7zcyZwTM_FuhxY5DIywqVaDnUvYYRLadb4DdA-7NUpJWMk5DegTOws3lnzvPlXp/pub?gid=980808116&single=true&output=csv",
   baseDadosPagamentos: "https://docs.google.com/spreadsheets/d/e/2PACX-1vR4rXRTA5UKp6neA7zcyZwTM_FuhxY5DIywqVaDnUvYYRLadb4DdA-7NUpJWMk5DegTOws3lnzvPlXp/pub?gid=1062264854&single=true&output=csv",
   conferenciaCaixa: "https://docs.google.com/spreadsheets/d/e/2PACX-1vR4rXRTA5UKp6neA7zcyZwTM_FuhxY5DIywqVaDnUvYYRLadb4DdA-7NUpJWMk5DegTOws3lnzvPlXp/pub?gid=424242&single=true&output=csv",
 
-  // Relação de Funcionários
   funcionarios: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQhJUd8sd-EL0H89VM5oHA8Pm0oGt3XhFiAcw1LjFAuOpZ6_aVImKeuYiZMBU74RmQKQhkAMZnQDlQb/pub?gid=0&single=true&output=csv",
   centroCusto: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQhJUd8sd-EL0H89VM5oHA8Pm0oGt3XhFiAcw1LjFAuOpZ6_aVImKeuYiZMBU74RmQKQhkAMZnQDlQb/pub?gid=1001&single=true&output=csv",
 
-  // Previsão Geral Pagamentos
   previsao: "https://docs.google.com/spreadsheets/d/e/2PACX-1vS37uxhpVlifSHaempAbD89aY6UFxsNuVdEy7D-6NGo5VEq1vJOl7KeIJz443BhRNH4Vy69KXSI-4K2/pub?gid=433990614&single=true&output=csv",
 
-  // Listagem de Compras Fazendas (com link corrigido de formulario em CSV)
   formularioCompras: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQdS6rdexf06dFWoaprXytlgnJ-c3m6tj3HSayMskL8MnFY1WitUaFIqUvPbZZhty-SbhpqTSTKolxe/pub?gid=1574266755&single=true&output=csv",
   resumoFormulario: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQdS6rdexf06dFWoaprXytlgnJ-c3m6tj3HSayMskL8MnFY1WitUaFIqUvPbZZhty-SbhpqTSTKolxe/pub?gid=0&single=true&output=csv",
   dashboardConsumo: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQdS6rdexf06dFWoaprXytlgnJ-c3m6tj3HSayMskL8MnFY1WitUaFIqUvPbZZhty-SbhpqTSTKolxe/pub?gid=101&single=true&output=csv",
 
-  // Notas Fiscais
   notasFiscais: "https://docs.google.com/spreadsheets/d/e/2PACX-1vSGuRQOCNeDjJw4tzSw68xuM7ro0e66wOJmwPoaeY-t1z-TtMgAkeBN6c-ehHLMQQ/pub?gid=1785971113&single=true&output=csv"
 };
 
+const GOOGLE_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSdAAtwHAEsbD4E1jRl-svym_hYhXBXPHw4wZDrs2e0MZszrMQ/viewform";
+
 // ============================================================================
-// 2. AUTENTICAÇÃO SHA-256 + FALLBACK PURO JS (COMPATÍVEL COM QUALQUER AMBIENTE)
+// 2. AUTENTICAÇÃO SHA-256 + FALLBACK PURO JS
 // ============================================================================
 function sha256PureJS(ascii) {
   function rightRotate(value, amount) { return (value >>> amount) | (value << (32 - amount)); }
@@ -668,8 +872,8 @@ async function sha256Hex(text) {
   return sha256PureJS(unescape(encodeURIComponent(text)));
 }
 
-const USERS_STORAGE_KEY = "jrl_sec_users_v4";
-const SESSION_STORAGE_KEY = "jrl_sec_session_v4";
+const USERS_STORAGE_KEY = "jrl_sec_users_v5";
+const SESSION_STORAGE_KEY = "jrl_sec_session_v5";
 
 async function initAuthStore() {
   let users = null;
@@ -684,7 +888,7 @@ async function initAuthStore() {
       role: "master",
       salt,
       hash,
-      tabs: ["visao-geral", "fazendas", "equipe", "financeiro", "notas-fiscais", "suprimentos", "admin"]
+      tabs: ["visao-geral", "fazendas", "equipe", "financeiro", "notas-fiscais", "suprimentos", "solicitar-compra", "admin"]
     }];
     try { localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(users)); } catch (e) {}
   }
@@ -713,7 +917,7 @@ document.getElementById("login-form").addEventListener("submit", async (e) => {
         role: "master",
         salt,
         hash,
-        tabs: ["visao-geral", "fazendas", "equipe", "financeiro", "notas-fiscais", "suprimentos", "admin"]
+        tabs: ["visao-geral", "fazendas", "equipe", "financeiro", "notas-fiscais", "suprimentos", "solicitar-compra", "admin"]
       };
     }
     if (!found) {
@@ -761,59 +965,111 @@ function entrarNoApp() {
   executarAtualizacaoCompleta(false);
 }
 
+function navegarParaAba(tabName) {
+  const btn = document.querySelector(`#sidebar-nav button[data-tab="${tabName}"]`);
+  if (btn && !btn.classList.contains("hidden")) {
+    btn.click();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+}
+
 // ============================================================================
-// 3. BASE ESTRUTURAL + PARSERS ROBUSTOS (COM SUPORTE A 900+ PGTS E 30K+ NFS)
+// 3. BASE ESTRUTURAL DAS 12 UNIDADES & 35 TALHÕES REAIS
 // ============================================================================
+const UNIDADES_12 = [
+  { nome: "AEROPORTO", tipo: "Fazenda", ha: 67.00 },
+  { nome: "ALVORADA 1", tipo: "Fazenda", ha: 207.00 },
+  { nome: "ALVORADA 2", tipo: "Fazenda", ha: 0.00 },
+  { nome: "ALVORADA 3", tipo: "Fazenda", ha: 31.00 },
+  { nome: "FAZENDA CONILON", tipo: "Fazenda", ha: 155.55 },
+  { nome: "SÍTIO ELIANE", tipo: "Sítio", ha: 46.00 },
+  { nome: "SÍTIO PRATO QUEBRADO", tipo: "Sítio", ha: 132.40 },
+  { nome: "SANTA RITA", tipo: "Fazenda", ha: 0.00 },
+  { nome: "LARANJEIRAS", tipo: "Fazenda", ha: 0.00 },
+  { nome: "ROCHA BRANCA", tipo: "Fazenda", ha: 0.00 },
+  { nome: "ESCRITÓRIO CENTRAL", tipo: "Escritório", ha: 0.00 },
+  { nome: "ESCRITÓRIO ADM", tipo: "Escritório", ha: 0.00 }
+];
+
 const ORDEM_FAZENDAS = [
-  "AEROPORTO", "SITIO ELIANE", "SANTA RITA", "ALVORADA 1",
-  "ALVORADA 2", "ALVORADA 3", "PRATO QUEBRADO", "CONILON", "OUTROS PAGAMENTOS"
+  "AEROPORTO", "SÍTIO ELIANE", "SANTA RITA", "ALVORADA 1",
+  "ALVORADA 2", "ALVORADA 3", "SÍTIO PRATO QUEBRADO", "FAZENDA CONILON",
+  "LARANJEIRAS", "ROCHA BRANCA", "ESCRITÓRIO ADM", "OUTROS PAGAMENTOS"
+];
+
+const TALHOES_35 = [
+  { fazenda: "AEROPORTO", codigo: "AERO-01", nome: "MATA-BURRO", area: 36.0 },
+  { fazenda: "AEROPORTO", codigo: "AERO-02", nome: "CAIXA D'ÁGUA", area: 18.0 },
+  { fazenda: "AEROPORTO", codigo: "AERO-03", nome: "RONDÔNIA VELHO", area: 2.5 },
+  { fazenda: "AEROPORTO", codigo: "AERO-04", nome: "ADENSADO", area: 3.5 },
+  { fazenda: "AEROPORTO", codigo: "AERO-05", nome: "GOTEJAMENTO", area: 7.0 },
+  { fazenda: "ALVORADA 1", codigo: "ALV-01", nome: "PIVOT 110", area: 110.0 },
+  { fazenda: "ALVORADA 1", codigo: "ALV-02", nome: "PIVOT DE 40", area: 60.0 },
+  { fazenda: "ALVORADA 1", codigo: "ALV-05", nome: "PLANTIO EUCALIPTO", area: 37.0 },
+  { fazenda: "ALVORADA 3", codigo: "ALV-04", nome: "ALVORADA III", area: 31.0 },
+  { fazenda: "FAZENDA CONILON", codigo: "CONILON-01", nome: "CHAPADÃO", area: 47.7 },
+  { fazenda: "FAZENDA CONILON", codigo: "CONILON-02", nome: "ASPERSÃO GALPÃO", area: 13.0 },
+  { fazenda: "FAZENDA CONILON", codigo: "CONILON-03", nome: "FUSQUINHA", area: 18.0 },
+  { fazenda: "FAZENDA CONILON", codigo: "CONILON-04", nome: "SETOR 01", area: 14.45 },
+  { fazenda: "FAZENDA CONILON", codigo: "CONILON-05", nome: "SETOR 02", area: 14.45 },
+  { fazenda: "FAZENDA CONILON", codigo: "CONILON-06", nome: "SETOR 03", area: 14.45 },
+  { fazenda: "FAZENDA CONILON", codigo: "CONILON-07", nome: "SETOR 4/5", area: 11.0 },
+  { fazenda: "FAZENDA CONILON", codigo: "CONILON-08", nome: "SETOR 6", area: 12.0 },
+  { fazenda: "FAZENDA CONILON", codigo: "CONILON-09", nome: "RONDONIA VELHO", area: 2.5 },
+  { fazenda: "FAZENDA CONILON", codigo: "CONILON-10", nome: "ATRÁS DA MATA", area: 13.0 },
+  { fazenda: "SÍTIO ELIANE", codigo: "ELIANE-01", nome: "CAFÉ DE BAIXO", area: 17.5 },
+  { fazenda: "SÍTIO ELIANE", codigo: "ELIANE-02", nome: "KIRME ADENSADO", area: 16.0 },
+  { fazenda: "SÍTIO ELIANE", codigo: "ELIANE-03", nome: "CAFÉ DE CIMA", area: 12.5 },
+  { fazenda: "SÍTIO PRATO QUEBRADO", codigo: "PQ-01", nome: "TERRA ARADA", area: 13.0 },
+  { fazenda: "SÍTIO PRATO QUEBRADO", codigo: "PQ-02", nome: "TERRA ARADA - MATHEUSÃO", area: 1.4 },
+  { fazenda: "SÍTIO PRATO QUEBRADO", codigo: "PQ-03", nome: "ÁREA 01", area: 13.0 },
+  { fazenda: "SÍTIO PRATO QUEBRADO", codigo: "PQ-05", nome: "SUPER TARDIO", area: 13.0 },
+  { fazenda: "SÍTIO PRATO QUEBRADO", codigo: "PQ-06", nome: "ROBUSTÃO", area: 9.0 },
+  { fazenda: "SÍTIO PRATO QUEBRADO", codigo: "PQ-07", nome: "PRECOCE", area: 5.6 },
+  { fazenda: "SÍTIO PRATO QUEBRADO", codigo: "PQ-08", nome: "EUCALIPTO NOVO", area: 9.6 },
+  { fazenda: "SÍTIO PRATO QUEBRADO", codigo: "PQ-09", nome: "ARCO-ÍRIS CONVENCIONAL", area: 7.0 },
+  { fazenda: "SÍTIO PRATO QUEBRADO", codigo: "PQ-10", nome: "ARCO-ÍRIS ADENSADO", area: 7.0 },
+  { fazenda: "SÍTIO PRATO QUEBRADO", codigo: "PQ-11", nome: "CLONAL DO FEIJÃO", area: 12.0 },
+  { fazenda: "SÍTIO PRATO QUEBRADO", codigo: "PQ-12", nome: "DERRUBADA", area: 19.0 },
+  { fazenda: "SÍTIO PRATO QUEBRADO", codigo: "PQ-13", nome: "BOA VISTA", area: 20.8 }
 ];
 
 let DB = {
-  talhoes: [
-    { fazenda: "AEROPORTO", talhao: "T-01 Sede", cultura: "Café Conilon", area: 14.5 },
-    { fazenda: "AEROPORTO", talhao: "T-02 Pista", cultura: "Café Conilon", area: 18.2 },
-    { fazenda: "SITIO ELIANE", talhao: "T-01 Alta", cultura: "Café Conilon", area: 12.0 },
-    { fazenda: "SANTA RITA", talhao: "T-01 Várzea", cultura: "Café Conilon", area: 16.8 },
-    { fazenda: "ALVORADA 1", talhao: "T-01 Pivô", cultura: "Café Conilon", area: 24.5 },
-    { fazenda: "ALVORADA 2", talhao: "T-01 Pivô 110", cultura: "Café Conilon", area: 28.0 },
-    { fazenda: "ALVORADA 3", talhao: "T-01 Encosta", cultura: "Café Conilon", area: 19.4 },
-    { fazenda: "PRATO QUEBRADO", talhao: "T-01 Geral", cultura: "Café Conilon", area: 22.6 },
-    { fazenda: "CONILON", talhao: "T-01 Matriz", cultura: "Café Conilon", area: 31.2 }
-  ],
-  colaboradores: [
-    { nome: "Nitário Hoffman Filho", fazenda: "AEROPORTO", cargo: "Motorista", cc: "CC-101" },
-    { nome: "Flaviano Schade", fazenda: "PRATO QUEBRADO", cargo: "Operador de Escavadeira", cc: "CC-204" },
-    { nome: "Adauto Araujo da Silva", fazenda: "ALVORADA 1", cargo: "Encarregado", cc: "CC-105" },
-    { nome: "Stifson Goncalves Miranda", fazenda: "ALVORADA 2", cargo: "Tratorista", cc: "CC-108" },
-    { nome: "Regina Pimenta de Carvalho", fazenda: "AEROPORTO", cargo: "Administrativo", cc: "CC-100" },
-    { nome: "Caique Viana Guimarães", fazenda: "CONILON", cargo: "Irrigação", cc: "CC-302" }
-  ],
-  fechamentosCaixa: [
-    { data: "11/12/2026", previsto: 31450.00, pago: 0.00, status: "PREVISTO" },
-    { data: "04/12/2026", previsto: 193535.01, pago: 185845.67, status: "LIQUIDADO" },
-    { data: "19/11/2026", previsto: 97000.00, pago: 96215.33, status: "LIQUIDADO" },
-    { data: "17/11/2026", previsto: 400.00, pago: 400.00, status: "LIQUIDADO" },
-    { data: "13/11/2026", previsto: 35274.00, pago: 35274.00, status: "LIQUIDADO" },
-    { data: "06/11/2026", previsto: 243000.00, pago: 239101.65, status: "LIQUIDADO" },
-    { data: "30/10/2026", previsto: 12641.00, pago: 12641.00, status: "LIQUIDADO" },
-    { data: "23/10/2026", previsto: 116000.00, pago: 113979.00, status: "LIQUIDADO" },
-    { data: "16/10/2026", previsto: 23626.50, pago: 23626.50, status: "LIQUIDADO" },
-    { data: "09/10/2026", previsto: 155000.00, pago: 152626.11, status: "LIQUIDADO" },
-    { data: "02/10/2026", previsto: 120000.00, pago: 116243.00, status: "LIQUIDADO" }
-  ],
+  talhoes: [...TALHOES_35],
+  colaboradores: [],
+  fechamentosCaixa: [],
   pagamentosIndividuais: [],
   notasFiscais: [],
   suprimentos: []
 };
 
 let dataSelecionada = "TODAS";
+let fazendasExpandidas = new Set(); // Começa minimizado conforme solicitado (+)
+let pedidoSelecionadoSup = "";
 let telemetriaAgente = [];
-let equipePage = 1, diaPage = 1, nfPage = 1, supPage = 1;
+let equipePage = 1, nfPage = 1, supPage = 1;
 const PAGE_SIZE = 100;
 
 function normStr(s) {
   return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toUpperCase();
+}
+
+function canonFazenda(raw) {
+  const s = normStr(raw);
+  if (!s) return "OUTROS PAGAMENTOS";
+  if (s.includes("AEROPORTO") || s.startsWith("AERO")) return "AEROPORTO";
+  if (s.includes("ELIANE")) return "SÍTIO ELIANE";
+  if (s.includes("SANTA RITA")) return "SANTA RITA";
+  if (s.includes("ALVORADA") && (s.includes("1") || s.endsWith(" I"))) return "ALVORADA 1";
+  if (s.includes("ALVORADA") && (s.includes("2") || s.endsWith(" II"))) return "ALVORADA 2";
+  if (s.includes("ALVORADA") && (s.includes("3") || s.endsWith(" III"))) return "ALVORADA 3";
+  if (s.includes("PRATO") || s.startsWith("PQ")) return "SÍTIO PRATO QUEBRADO";
+  if (s.includes("CONILON")) return "FAZENDA CONILON";
+  if (s.includes("LARANJEIRA")) return "LARANJEIRAS";
+  if (s.includes("ROCHA BRANCA")) return "ROCHA BRANCA";
+  if (s.includes("ESCRITORIO") && s.includes("CENTRAL")) return "ESCRITÓRIO CENTRAL";
+  if (s.includes("ESCRITORIO") || s.includes("ADM")) return "ESCRITÓRIO ADM";
+  return s;
 }
 
 function parseBRL(val) {
@@ -838,7 +1094,6 @@ function parseBRL(val) {
 
 function normalizeDateBR(raw) {
   const s = String(raw || "").trim();
-  // Aceita DD/MM/YYYY, DD/MM/YY, D/M/YYYY
   let m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})/);
   if (m) {
     const d = m[1].padStart(2, "0");
@@ -848,7 +1103,6 @@ function normalizeDateBR(raw) {
       return `${d}/${mo}/${y}`;
     }
   }
-  // Aceita YYYY-MM-DD
   m = s.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
   if (m) {
     const y = m[1];
@@ -861,7 +1115,6 @@ function normalizeDateBR(raw) {
 
 function parseCSVRows(text) {
   if (!text) return [];
-  // Detecta automaticamente delimitador (, ou ;) na primeira linha não vazia
   const firstLine = text.split(/\r?\n/).find(l => l.trim().length > 0) || "";
   const commas = (firstLine.match(/,/g) || []).length;
   const semis = (firstLine.match(/;/g) || []).length;
@@ -912,17 +1165,16 @@ async function fetchCsvDireto(url) {
 }
 
 // ============================================================================
-// 4. PARSERS FLEXÍVEIS PARA PAGAMENTOS (900+) E NOTAS FISCAIS (30.000+)
+// 4. PARSERS CORRIGIDOS (VALORES EXATOS DE PAGAMENTO, VENCIMENTO NF, FORMULÁRIO)
 // ============================================================================
 function extrairPagamentosDeLinhas(rows) {
   if (!rows || !rows.length) return [];
-  // Localiza linha de cabeçalho se existir
   let headerIdx = -1;
   let colMap = { data: 0, colab: 1, fazenda: 2, talhao: 3, atividade: 4, cultivo: 5, qtd: 6, tipo: 7, unitario: 8, valor: 9, obs: 10 };
 
   for (let i = 0; i < Math.min(rows.length, 15); i++) {
     const rNorm = rows[i].map(normStr);
-    const idxColab = rNorm.findIndex(c => c.includes("COLABORADOR") || c.includes("FUNCIONARIO") || c.includes("NOME"));
+    const idxColab = rNorm.findIndex(c => c.includes("COLABORADOR") || c.includes("FUNCIONARIO") || c === "NOME");
     const idxData = rNorm.findIndex(c => c.includes("DATA"));
     if (idxColab !== -1 && idxData !== -1) {
       headerIdx = i;
@@ -942,15 +1194,16 @@ function extrairPagamentosDeLinhas(rows) {
       if (idxTipo !== -1) colMap.tipo = idxTipo;
       const idxUnit = rNorm.findIndex(c => c.includes("UNIT"));
       if (idxUnit !== -1) colMap.unitario = idxUnit;
-      // Pega a última coluna de VALOR (total) se houver "VALOR UNITARIO" e "VALOR"
-      let idxVal = -1;
-      rNorm.forEach((c, idx) => {
-        if ((c === "VALOR" || c === "VALOR (R$)" || c.includes("TOTAL") || c.includes("LIQUIDO")) && !c.includes("UNIT")) {
-          idxVal = idx;
-        }
-      });
+
+      // IMPORTANTE: Prioriza coluna exata "VALOR (R$)" ou "VALOR" ou "VALOR TOTAL" (evita pegar coluna de código/cédula no final)
+      let idxVal = rNorm.findIndex(c => c === "VALOR (R$)" || c === "VALOR" || c === "VALOR TOTAL" || c === "VALOR PAGO" || c === "TOTAL");
+      if (idxVal === -1) {
+        rNorm.forEach((c, idx) => {
+          if (c.includes("VALOR") && !c.includes("UNIT")) idxVal = idx;
+        });
+      }
       if (idxVal !== -1) colMap.valor = idxVal;
-      const idxObs = rNorm.findIndex(c => c.includes("OBS"));
+      const idxObs = rNorm.findIndex(c => c.includes("OBS") || c.includes("REFERENTE"));
       if (idxObs !== -1) colMap.obs = idxObs;
       break;
     }
@@ -964,7 +1217,6 @@ function extrairPagamentosDeLinhas(rows) {
     if (!r || r.length < 3) continue;
 
     let dt = normalizeDateBR(r[colMap.data]);
-    // Fallback se a data estiver em outra coluna nas primeiras 4 posições
     if (!dt) {
       for (let c = 0; c < Math.min(r.length, 4); c++) {
         const dTry = normalizeDateBR(r[c]);
@@ -980,20 +1232,24 @@ function extrairPagamentosDeLinhas(rows) {
       nColab.startsWith("EXEMPLO") ||
       nColab === "COLABORADOR" ||
       nColab === "TOTAL" ||
-      nColab === "SUBTOTAL"
+      nColab === "SUBTOTAL" ||
+      nColab.includes("RELACAO DE FUNCIONARIOS")
     ) continue;
 
+    const qtd = parseBRL(r[colMap.qtd]) || 1;
+    const unitario = parseBRL(r[colMap.unitario]);
     let valor = parseBRL(r[colMap.valor]);
-    if (valor === 0 && colMap.unitario < r.length) {
-      const qTry = parseBRL(r[colMap.qtd]) || 1;
-      const uTry = parseBRL(r[colMap.unitario]);
-      if (uTry > 0) valor = qTry * uTry;
+
+    // Se a coluna de valor vier zerada ou inconsistente, calcula qtd * unitario
+    if (valor === 0 && unitario > 0) {
+      valor = qtd * unitario;
     }
-    // Se ainda 0, busca o último valor monetário da linha
+    // Se ainda 0, procura a PRIMEIRA coluna com "R$" após o colaborador
     if (valor === 0) {
-      for (let c = r.length - 1; c >= 2; c--) {
-        if (String(r[c]).includes("R$") || /\d+,\d{2}/.test(String(r[c]))) {
-          const vTry = parseBRL(r[c]);
+      for (let c = colMap.colab + 1; c < r.length; c++) {
+        const cell = String(r[c] || "").trim();
+        if (cell.includes("R$") || /^\d{1,3}(\.\d{3})*,\d{2}$/.test(cell) || /^\d+,\d{2}$/.test(cell)) {
+          const vTry = parseBRL(cell);
           if (vTry !== 0) { valor = vTry; break; }
         }
       }
@@ -1004,14 +1260,14 @@ function extrairPagamentosDeLinhas(rows) {
     result.push({
       data: dt,
       colaborador: colab,
-      fazenda: normStr(r[colMap.fazenda] || "OUTROS PAGAMENTOS") || "OUTROS PAGAMENTOS",
+      fazenda: canonFazenda(r[colMap.fazenda]),
       talhao: (r[colMap.talhao] || "-").trim(),
       atividade: (r[colMap.atividade] || "-").trim(),
       cultivo: (r[colMap.cultivo] || "-").trim(),
-      qtd: parseBRL(r[colMap.qtd]) || 1,
+      qtd,
       tipo: (r[colMap.tipo] || "1 - DIÁRIA").trim(),
-      unitario: parseBRL(r[colMap.unitario]),
-      valor: valor,
+      unitario,
+      valor,
       obs: (r[colMap.obs] || "").trim()
     });
   }
@@ -1021,21 +1277,21 @@ function extrairPagamentosDeLinhas(rows) {
 function extrairNotasFiscaisDeLinhas(rows) {
   if (!rows || !rows.length) return [];
   let headerIdx = -1;
-  let colMap = { data: -1, numero: -1, fornecedor: -1, fazenda: -1, descricao: -1, valor: -1 };
+  let colMap = { data: -1, vencimento: -1, numero: -1, fornecedor: -1, fazenda: -1, descricao: -1, valor: -1 };
 
   for (let i = 0; i < Math.min(rows.length, 15); i++) {
     const rNorm = rows[i].map(normStr);
     const hasFornecedor = rNorm.findIndex(c => c.includes("FORNECEDOR") || c.includes("EMITENTE") || c.includes("RAZAO") || c.includes("EMPRESA"));
     const hasValor = rNorm.findIndex(c => c.includes("VALOR") || c.includes("TOTAL") || c.includes("LIQUIDO"));
-    const hasData = rNorm.findIndex(c => c.includes("DATA") || c.includes("EMISSAO") || c.includes("VENCIMENTO"));
+    const hasData = rNorm.findIndex(c => (c.includes("DATA") || c.includes("EMISSAO")) && !c.includes("VENC"));
     if (hasFornecedor !== -1 || (hasValor !== -1 && hasData !== -1)) {
       headerIdx = i;
       colMap.data = hasData;
+      colMap.vencimento = rNorm.findIndex(c => c.includes("VENC") || c.includes("PAGAMENTO") || c.includes("PRAZO"));
       colMap.fornecedor = hasFornecedor;
-      colMap.numero = rNorm.findIndex(c => c.includes("NOTA") || c.includes("NF") || c.includes("NUMERO") || c.includes("DOC"));
+      colMap.numero = rNorm.findIndex(c => c.includes("NOTA") || c.includes("NF") || c.includes("NUMERO") || c.includes("DOC") || c.includes("BOLETO"));
       colMap.fazenda = rNorm.findIndex(c => c.includes("FAZENDA") || c.includes("UNIDADE") || c.includes("CENTRO") || c.includes("DESTINO") || c.includes("LOCAL"));
       colMap.descricao = rNorm.findIndex(c => c.includes("DESC") || c.includes("PRODUTO") || c.includes("HIST") || c.includes("CATEGORIA") || c.includes("OBS") || c.includes("ITEM"));
-      // Última coluna de valor
       rNorm.forEach((c, idx) => {
         if (c.includes("VALOR") || c === "TOTAL" || c.includes("TOTAL NF") || c.includes("VALOR TOTAL")) {
           colMap.valor = idx;
@@ -1052,16 +1308,21 @@ function extrairNotasFiscaisDeLinhas(rows) {
     const r = rows[i];
     if (!r || r.length < 2) continue;
 
-    // Pula linhas de totalizadores
     const joinedNorm = normStr(r.slice(0, 4).join(" "));
     if (joinedNorm.startsWith("TOTAL") || joinedNorm.startsWith("SUBTOTAL") || joinedNorm.startsWith("SOMA")) continue;
 
-    let dataNf = colMap.data !== -1 ? normalizeDateBR(r[colMap.data]) : "";
-    if (!dataNf) {
-      for (let c = 0; c < r.length; c++) {
-        const dTry = normalizeDateBR(r[c]);
-        if (dTry) { dataNf = dTry; break; }
-      }
+    // Captura todas as datas da linha caso não haja coluna explícita de vencimento
+    const datasNaLinha = [];
+    for (let c = 0; c < r.length; c++) {
+      const dTry = normalizeDateBR(r[c]);
+      if (dTry) datasNaLinha.push({ idx: c, dt: dTry });
+    }
+
+    let dataEmissao = colMap.data !== -1 ? normalizeDateBR(r[colMap.data]) : (datasNaLinha[0] ? datasNaLinha[0].dt : "");
+    let dataVenc = colMap.vencimento !== -1 ? normalizeDateBR(r[colMap.vencimento]) : "";
+    if (!dataVenc && datasNaLinha.length >= 2) {
+      const outra = datasNaLinha.find(x => x.dt !== dataEmissao);
+      if (outra) dataVenc = outra.dt;
     }
 
     let valor = colMap.valor !== -1 ? parseBRL(r[colMap.valor]) : 0;
@@ -1077,44 +1338,124 @@ function extrairNotasFiscaisDeLinhas(rows) {
 
     let fornecedor = colMap.fornecedor !== -1 ? (r[colMap.fornecedor] || "").trim() : "";
     let numero = colMap.numero !== -1 ? (r[colMap.numero] || "").trim() : "";
-    let fazenda = colMap.fazenda !== -1 ? normStr(r[colMap.fazenda] || "") : "";
+    let fazenda = colMap.fazenda !== -1 ? canonFazenda(r[colMap.fazenda]) : "";
     let desc = colMap.descricao !== -1 ? (r[colMap.descricao] || "").trim() : "";
 
-    // Se não houve cabeçalho claro, infere os campos textuais da linha
     if (headerIdx === -1) {
       for (let c = 0; c < r.length; c++) {
         const cell = (r[c] || "").trim();
         if (!cell || normalizeDateBR(cell) || cell.includes("R$")) continue;
-        if (!numero && /^\d{1,12}$/.test(cell)) { numero = cell; continue; }
-        if (!fazenda && ORDEM_FAZENDAS.some(f => normStr(cell).includes(f))) { fazenda = normStr(cell); continue; }
+        if (!numero && /^[0-9.\-\/]{1,18}$/.test(cell)) { numero = cell; continue; }
+        if (!fazenda && ORDEM_FAZENDAS.some(f => normStr(cell).includes(f))) { fazenda = canonFazenda(cell); continue; }
         if (!fornecedor && cell.length > 2) { fornecedor = cell; continue; }
         if (!desc && cell.length > 2) { desc = cell; }
       }
     }
 
-    if (!dataNf && valor === 0 && !fornecedor) continue;
+    if (!dataEmissao && valor === 0 && !fornecedor) continue;
 
     nfs.push({
-      data: dataNf || "Sem Data",
-      numero: numero || "-",
+      data: dataEmissao || "Sem Data",
+      vencimento: dataVenc || "-",
+      documento: numero || "-",
       fornecedor: fornecedor || "Fornecedor Não Informado",
       fazenda: fazenda || "GERAL",
       descricao: desc || "-",
-      valor: valor
+      valor
     });
   }
   return nfs;
 }
 
+// Parser universal para o Formulário de Compras (respostas do Google Forms)
+function extrairComprasFormulario(rows, origemLabel) {
+  if (!rows || rows.length < 2) return [];
+  const header = rows[0].map(normStr);
+  const idxData = header.findIndex(c => c.includes("CARIMBO") || c.includes("DATA") || c.includes("HORA"));
+  const idxFaz = header.findIndex(c => c.includes("FAZENDA") || c.includes("UNIDADE") || c.includes("SITIO") || c.includes("DESTINO"));
+  const idxSolic = header.findIndex(c => c.includes("SOLICITANTE") || c.includes("NOME") || c.includes("RESPONSAVEL"));
+  const idxObs = header.findIndex(c => c.includes("OBS") || c.includes("JUSTIFICATIVA") || c.includes("URGENCIA"));
+
+  // Identifica colunas de itens/quantidades (Google Forms costuma ter várias colunas de produtos ou coluna ITEM + QTD)
+  const idxItemUnico = header.findIndex(c => c === "ITEM" || c === "PRODUTO" || c.includes("DESCRICAO") || c.includes("MATERIAL"));
+  const idxQtdUnica = header.findIndex(c => c === "QTD" || c.includes("QUANTIDADE"));
+
+  const itens = [];
+
+  for (let i = 1; i < rows.length; i++) {
+    const r = rows[i];
+    if (!r || r.length < 2) continue;
+
+    const dt = idxData !== -1 ? (normalizeDateBR(r[idxData]) || r[idxData].split(" ")[0] || `Pedido #${i}`) : `Pedido #${i}`;
+    const fazenda = idxFaz !== -1 ? canonFazenda(r[idxFaz]) : canonFazenda(r[1] || r[0]);
+    const solicitante = idxSolic !== -1 ? (r[idxSolic] || "").trim() : "";
+    const obsBase = idxObs !== -1 ? (r[idxObs] || "").trim() : "";
+    const pedidoId = `${dt} · ${fazenda}${solicitante ? " (" + solicitante + ")" : ""}`;
+
+    // Caso 1: Planilha formato matriz (cada coluna do Forms é um produto e a célula tem a quantidade)
+    if (idxItemUnico === -1) {
+      let achouNaLinha = false;
+      for (let c = 0; c < r.length; c++) {
+        if (c === idxData || c === idxFaz || c === idxSolic || c === idxObs) continue;
+        const nomeCol = (rows[0][c] || "").trim();
+        const valCell = (r[c] || "").trim();
+        if (!nomeCol || !valCell) continue;
+        const qtdNum = parseBRL(valCell);
+        if (qtdNum > 0) {
+          itens.push({
+            pedido: pedidoId,
+            data: dt,
+            fazenda,
+            item: nomeCol,
+            categoria: origemLabel,
+            qtd: qtdNum,
+            obs: [solicitante, obsBase].filter(Boolean).join(" · ") || "Solicitado via Formulário"
+          });
+          achouNaLinha = true;
+        } else if (valCell.length > 2 && !normalizeDateBR(valCell) && c > 1) {
+          // Caso o usuário tenha digitado texto livre de itens em uma pergunta aberta do Forms
+          itens.push({
+            pedido: pedidoId,
+            data: dt,
+            fazenda,
+            item: valCell,
+            categoria: nomeCol || origemLabel,
+            qtd: 1,
+            obs: [solicitante, obsBase].filter(Boolean).join(" · ") || "Solicitado via Formulário"
+          });
+          achouNaLinha = true;
+        }
+      }
+      if (achouNaLinha) continue;
+    }
+
+    // Caso 2: Tabela tradicional (Coluna Item + Coluna Quantidade)
+    const itemNome = idxItemUnico !== -1 ? (r[idxItemUnico] || "").trim() : (r[1] || r[0] || "").trim();
+    const qtdVal = idxQtdUnica !== -1 ? parseBRL(r[idxQtdUnica]) : (parseBRL(r[2]) || 1);
+    if (itemNome && qtdVal > 0 && normStr(itemNome) !== "ITEM" && normStr(itemNome) !== "PRODUTO" && !normStr(itemNome).startsWith("TOTAL")) {
+      itens.push({
+        pedido: pedidoId,
+        data: dt,
+        fazenda,
+        item: itemNome,
+        categoria: origemLabel,
+        qtd: qtdVal,
+        obs: [solicitante, obsBase].filter(Boolean).join(" · ") || "Consolidado"
+      });
+    }
+  }
+  return itens;
+}
+
 // ============================================================================
-// 5. SINCRONIZAÇÃO COMPLETA DAS FONTES (COM CONTAGEM REAL E DEDUPLICAÇÃO)
+// 5. SINCRONIZAÇÃO COMPLETA DAS FONTES
 // ============================================================================
 async function executarAtualizacaoCompleta(manual) {
   const pill = document.getElementById("live-status-label");
   pill.textContent = "Carregando bases...";
   const logs = [];
 
-  // 1. Pagamentos Semanais + Base de Dados Histórica (Unificados)
+  // 1. Pagamentos Semanais + Base de Dados
   let todosPagamentos = [];
   for (const [label, key] of [["Pagamentos (Aba PAGAMENTOS)", "pagamentos"], ["Pagamentos (BASE DE DADOS)", "baseDadosPagamentos"]]) {
     try {
@@ -1125,21 +1466,19 @@ async function executarAtualizacaoCompleta(manual) {
       logs.push({
         fonte: label,
         ok: parsed.length > 0,
-        linhasCsv: rows.length,
         aproveitados: parsed.length,
-        msg: parsed.length > 0 ? `${parsed.length} lançamentos extraídos de ${rows.length} linhas` : `CSV lido (${rows.length} linhas), mas 0 registros passaram no filtro`
+        msg: `${parsed.length.toLocaleString("pt-BR")} lançamentos extraídos de ${rows.length.toLocaleString("pt-BR")} linhas`
       });
     } catch (e) {
-      logs.push({ fonte: label, ok: false, linhasCsv: 0, aproveitados: 0, msg: "Erro ao acessar link: " + e.message });
+      logs.push({ fonte: label, ok: false, aproveitados: 0, msg: "Erro: " + e.message });
     }
   }
 
-  // Remove duplicatas exatas entre PAGAMENTOS e BASE DE DADOS
   if (todosPagamentos.length > 0) {
     const seen = new Set();
     const unicos = [];
     for (const p of todosPagamentos) {
-      const sig = `${p.data}|${normStr(p.colaborador)}|${p.fazenda}|${p.tipo}|${p.valor.toFixed(2)}|${normStr(p.atividade)}`;
+      const sig = `${p.data}|${normStr(p.colaborador)}|${p.fazenda}|${p.tipo}|${p.valor.toFixed(2)}|${normStr(p.atividade)}|${normStr(p.talhao)}`;
       if (!seen.has(sig)) {
         seen.add(sig);
         unicos.push(p);
@@ -1148,7 +1487,7 @@ async function executarAtualizacaoCompleta(manual) {
     DB.pagamentosIndividuais = unicos;
   }
 
-  // 2. Relatório Caixa Geral
+  // 2. Relatório Caixa Geral (Lê Previsto e Pago reais)
   try {
     const csv = await fetchCsvDireto(CSV_ENDPOINTS.relatorio);
     const rows = parseCSVRows(csv);
@@ -1162,51 +1501,62 @@ async function executarAtualizacaoCompleta(manual) {
       if (!dt) continue;
       const nums = [];
       for (let c = idx + 1; c < r.length; c++) {
-        const v = parseBRL(r[c]);
-        if (v > 0 || String(r[c]).includes("R$")) nums.push(v);
+        const cell = String(r[c] || "").trim();
+        if (cell.includes("R$") || /^\d{1,3}(\.\d{3})*,\d{2}$/.test(cell) || /^\d+,\d{2}$/.test(cell)) {
+          nums.push(parseBRL(cell));
+        }
       }
-      if (nums.length >= 2) {
-        const previsto = nums[0];
-        const pago = nums.length >= 3 ? nums[2] : nums[1];
+      if (nums.length >= 1) {
+        const previsto = nums[0] || 0;
+        const pago = nums.length >= 3 ? nums[2] : (nums.length === 2 ? nums[1] : nums[0]);
         if (previsto > 0 || pago > 0) {
           fechamentos.push({ data: dt, previsto, pago, status: pago > 0 ? "LIQUIDADO" : "PREVISTO" });
         }
       }
     }
     if (fechamentos.length > 0) DB.fechamentosCaixa = fechamentos;
-    logs.push({ fonte: "Controle Caixa (RELATORIO)", ok: fechamentos.length > 0, linhasCsv: rows.length, aproveitados: DB.fechamentosCaixa.length, msg: `${DB.fechamentosCaixa.length} datas consolidadas` });
+    logs.push({ fonte: "Controle Caixa (RELATORIO)", ok: fechamentos.length > 0, aproveitados: DB.fechamentosCaixa.length, msg: `${DB.fechamentosCaixa.length} datas consolidadas` });
   } catch (e) {
-    logs.push({ fonte: "Controle Caixa (RELATORIO)", ok: false, linhasCsv: 0, aproveitados: DB.fechamentosCaixa.length, msg: "Usando fechamentos base (" + e.message + ")" });
+    logs.push({ fonte: "Controle Caixa (RELATORIO)", ok: false, aproveitados: DB.fechamentosCaixa.length, msg: "Erro: " + e.message });
   }
 
-  // 3. Relação de Funcionários
+  // 3. Relação de Funcionários (Filtra cabeçalho "RELAÇÃO DE FUNCIONARIOS" para não aparecer como colaborador)
   try {
     const csv = await fetchCsvDireto(CSV_ENDPOINTS.funcionarios);
     const rows = parseCSVRows(csv);
     const funcs = [];
     for (const r of rows) {
-      // Suporta formato com coluna # no índice 0 ou nome direto no índice 0
       const temIndice = /^\d+$/.test((r[0] || "").trim());
-      const fazenda = temIndice ? (r[1] || "") : (r[1] || "");
+      const fazendaRaw = temIndice ? (r[1] || "") : (r[1] || "");
       const nome = temIndice ? (r[2] || "").trim() : (r[0] || "").trim();
       const cargo = temIndice ? (r[3] || "").trim() : (r[2] || "").trim();
       const cc = temIndice ? (r[4] || "").trim() : (r[3] || "").trim();
 
-      if (!nome || normStr(nome) === "NOME" || normStr(nome) === "FUNCIONARIO" || normStr(nome) === "COLABORADOR" || nome.length < 3) continue;
+      const nNorm = normStr(nome);
+      if (
+        !nome ||
+        nome.length < 3 ||
+        nNorm === "NOME" ||
+        nNorm === "FUNCIONARIO" ||
+        nNorm === "COLABORADOR" ||
+        nNorm.includes("RELACAO DE FUNCIONARIO") ||
+        nNorm.includes("TOTAL")
+      ) continue;
+
       funcs.push({
         nome,
-        fazenda: normStr(fazenda || "GERAL") || "GERAL",
+        fazenda: canonFazenda(fazendaRaw),
         cargo: cargo || "Operacional",
         cc: cc || "-"
       });
     }
     if (funcs.length > 0) DB.colaboradores = funcs;
-    logs.push({ fonte: "Relação de Funcionários", ok: funcs.length > 0, linhasCsv: rows.length, aproveitados: DB.colaboradores.length, msg: `${DB.colaboradores.length} colaboradores ativos` });
+    logs.push({ fonte: "Relação de Funcionários", ok: funcs.length > 0, aproveitados: DB.colaboradores.length, msg: `${DB.colaboradores.length} colaboradores ativos` });
   } catch (e) {
-    logs.push({ fonte: "Relação de Funcionários", ok: false, linhasCsv: 0, aproveitados: DB.colaboradores.length, msg: "Erro: " + e.message });
+    logs.push({ fonte: "Relação de Funcionários", ok: false, aproveitados: DB.colaboradores.length, msg: "Erro: " + e.message });
   }
 
-  // 4. Notas Fiscais (suporta 30.000+ linhas)
+  // 4. Notas Fiscais (com vencimento e nº documento)
   try {
     const csv = await fetchCsvDireto(CSV_ENDPOINTS.notasFiscais);
     const rows = parseCSVRows(csv);
@@ -1215,12 +1565,11 @@ async function executarAtualizacaoCompleta(manual) {
     logs.push({
       fonte: "Notas Fiscais",
       ok: nfs.length > 0,
-      linhasCsv: rows.length,
       aproveitados: nfs.length,
-      msg: nfs.length > 0 ? `${nfs.length.toLocaleString("pt-BR")} notas fiscais carregadas de ${rows.length.toLocaleString("pt-BR")} linhas` : `CSV lido (${rows.length} linhas), mas 0 notas válidas encontradas`
+      msg: `${nfs.length.toLocaleString("pt-BR")} documentos carregados`
     });
   } catch (e) {
-    logs.push({ fonte: "Notas Fiscais", ok: false, linhasCsv: 0, aproveitados: 0, msg: "Erro ao carregar Notas Fiscais: " + e.message });
+    logs.push({ fonte: "Notas Fiscais", ok: false, aproveitados: 0, msg: "Erro: " + e.message });
   }
 
   // 5. Suprimentos / Compras (Resumo + Formulário)
@@ -1229,26 +1578,16 @@ async function executarAtualizacaoCompleta(manual) {
     try {
       const csv = await fetchCsvDireto(CSV_ENDPOINTS[key]);
       const rows = parseCSVRows(csv);
-      let count = 0;
-      for (let i = 1; i < rows.length; i++) {
-        const r = rows[i];
-        if (!r || r.length < 2) continue;
-        const item = (r[1] || r[0] || "").trim();
-        const qtd = parseBRL(r[2] || r[1]);
-        if (item && qtd > 0 && normStr(item) !== "ITEM" && normStr(item) !== "PRODUTO") {
-          todosSuprimentos.push({
-            fazenda: normStr(r[0] || "GERAL"),
-            item,
-            categoria: (r[3] || "Suprimentos").trim(),
-            qtd,
-            obs: (r[4] || "Solicitado").trim()
-          });
-          count++;
-        }
-      }
-      logs.push({ fonte: label, ok: count > 0, linhasCsv: rows.length, aproveitados: count, msg: `${count} itens lidos` });
+      const itens = extrairComprasFormulario(rows, label.includes("RESUMO") ? "Resumo Consolidado" : "Pedido Formulário");
+      todosSuprimentos = todosSuprimentos.concat(itens);
+      logs.push({
+        fonte: label,
+        ok: itens.length > 0,
+        aproveitados: itens.length,
+        msg: `${itens.length.toLocaleString("pt-BR")} itens extraídos de ${rows.length} linhas`
+      });
     } catch (e) {
-      logs.push({ fonte: label, ok: false, linhasCsv: 0, aproveitados: 0, msg: "Erro: " + e.message });
+      logs.push({ fonte: label, ok: false, aproveitados: 0, msg: "Erro: " + e.message });
     }
   }
   if (todosSuprimentos.length > 0) DB.suprimentos = todosSuprimentos;
@@ -1260,7 +1599,7 @@ async function executarAtualizacaoCompleta(manual) {
 }
 
 // ============================================================================
-// 6. RENDERIZAÇÃO COM PAGINAÇÃO (ALTA PERFORMANCE PARA 900+ E 30.000+ LINHAS)
+// 6. ATUALIZAÇÃO CONSOLIDADA & CORRIGIDA DOS VALORES POR DATA
 // ============================================================================
 function fmtBRL(v) {
   return (v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -1289,7 +1628,6 @@ function renderControlesPaginacao(containerId, totalItens, paginaAtual, onPageCh
 }
 
 function setEquipePage(p) { equipePage = p; renderEquipe(); }
-function setDiaPage(p) { diaPage = p; renderDetalhesDia(); }
 function setNfPage(p) { nfPage = p; renderNotasFiscais(); }
 function setSupPage(p) { supPage = p; renderSuprimentos(); }
 
@@ -1300,31 +1638,30 @@ function atualizarTodaInterface() {
 
   const totPagIndiv = DB.pagamentosIndividuais.reduce((a, b) => a + (b.tipo.startsWith("4") ? -b.valor : b.valor), 0);
   document.getElementById("kpi-caixa-pago").textContent = fmtBRL(totPagIndiv);
-  document.getElementById("kpi-caixa-qtd").textContent = `${DB.pagamentosIndividuais.length.toLocaleString("pt-BR")} lançamentos carregados`;
+  document.getElementById("kpi-caixa-qtd").textContent = `${DB.pagamentosIndividuais.length.toLocaleString("pt-BR")} lançamentos · Clique para abrir`;
 
   const totNF = DB.notasFiscais.reduce((a, b) => a + (b.valor || 0), 0);
   document.getElementById("kpi-nf-total").textContent = fmtBRL(totNF);
-  document.getElementById("kpi-nf-qtd").textContent = `${DB.notasFiscais.length.toLocaleString("pt-BR")} documentos lançados`;
+  document.getElementById("kpi-nf-qtd").textContent = `${DB.notasFiscais.length.toLocaleString("pt-BR")} documentos · Clique para abrir`;
   document.getElementById("badge-nf-count").textContent = DB.notasFiscais.length.toLocaleString("pt-BR");
 
   const totSup = DB.suprimentos.reduce((a, b) => a + (b.qtd || 0), 0);
   document.getElementById("kpi-suprimentos").textContent = `${Math.round(totSup).toLocaleString("pt-BR")} itens`;
 
-  // Garante datas dos pagamentos no calendário mesmo que não estejam no RELATORIO
+  // Corrige o total de cada data do calendário: usa o MAIOR entre a soma real dos lançamentos individuais daquela data e o consolidado do RELATORIO
   const mapDatas = new Map();
   DB.fechamentosCaixa.forEach(f => mapDatas.set(f.data, { ...f }));
   DB.pagamentosIndividuais.forEach(p => {
     if (!mapDatas.has(p.data)) {
-      mapDatas.set(p.data, { data: p.data, previsto: 0, pago: 0, status: "LANÇADO" });
+      mapDatas.set(p.data, { data: p.data, previsto: 0, pago: 0, status: "LIQUIDADO" });
     }
   });
-  // Soma lançamentos por data caso o pago do caixa esteja 0
   for (const [dt, obj] of mapDatas.entries()) {
-    if (obj.pago === 0) {
-      const somaDia = DB.pagamentosIndividuais
-        .filter(p => p.data === dt)
-        .reduce((s, p) => s + (p.tipo.startsWith("4") ? -p.valor : p.valor), 0);
-      if (somaDia > 0) obj.pago = somaDia;
+    const somaLancamentosDia = DB.pagamentosIndividuais
+      .filter(p => p.data === dt)
+      .reduce((s, p) => s + (p.tipo.startsWith("4") ? -p.valor : p.valor), 0);
+    if (somaLancamentosDia > 0 && (obj.pago < somaLancamentosDia * 0.5 || obj.pago === 0)) {
+      obj.pago = somaLancamentosDia;
     }
   }
   DB.fechamentosCaixa = Array.from(mapDatas.values()).sort((a, b) => {
@@ -1334,25 +1671,26 @@ function atualizarTodaInterface() {
   });
 
   popularFiltrosSelect();
+  renderVisaoGeralUnidades();
   renderTalhoes();
   renderEquipe();
   renderCalendario();
   renderDetalhesDia();
   renderNotasFiscais();
   renderSuprimentos();
-  renderCharts();
+  renderGraficosVisaoGeral();
+  renderGraficosSuprimentos();
 }
 
 function popularFiltrosSelect() {
   const fazendas = Array.from(new Set([
-    ...ORDEM_FAZENDAS,
-    ...DB.talhoes.map(t => t.fazenda),
+    ...UNIDADES_12.map(u => u.nome),
     ...DB.colaboradores.map(c => c.fazenda),
     ...DB.pagamentosIndividuais.map(p => p.fazenda),
     ...DB.notasFiscais.map(n => n.fazenda)
   ])).filter(Boolean);
 
-  ["filtro-fazenda-talhao", "filtro-equipe-fazenda", "filtro-dia-fazenda", "nf-filtro-fazenda"].forEach(id => {
+  ["filtro-fazenda-talhao", "filtro-equipe-fazenda", "filtro-dia-fazenda", "nf-filtro-fazenda", "filtro-sup-fazenda"].forEach(id => {
     const el = document.getElementById(id);
     if (!el) return;
     const cur = el.value;
@@ -1369,20 +1707,310 @@ function popularFiltrosSelect() {
   }
 }
 
+// ============================================================================
+// 7. VISÃO GERAL INTERATIVA (12 UNIDADES + GRÁFICOS POR ABA)
+// ============================================================================
+function renderVisaoGeralUnidades() {
+  const grid = document.getElementById("vg-unidades-grid");
+  if (!grid) return;
+  grid.innerHTML = UNIDADES_12.map(u => {
+    const canon = canonFazenda(u.nome);
+    const pags = DB.pagamentosIndividuais.filter(p => p.fazenda === canon);
+    const totPg = pags.reduce((s, p) => s + (p.tipo.startsWith("4") ? -p.valor : p.valor), 0);
+    const nfs = DB.notasFiscais.filter(n => n.fazenda === canon);
+    const totNf = nfs.reduce((s, n) => s + n.valor, 0);
+    return `
+      <button onclick="abrirRelatorioUnidade('${u.nome}')"
+        class="text-left p-3.5 rounded-xl border border-gray-200 bg-white hover:border-[#B8860B] hover:bg-emerald-50/40 transition flex flex-col justify-between">
+        <div>
+          <span class="text-[10px] font-bold uppercase text-[#B8860B]">${u.tipo}${u.ha > 0 ? " · " + u.ha.toFixed(1) + " ha" : ""}</span>
+          <div class="text-xs font-extrabold text-[#123524] mt-0.5 leading-tight">${u.nome}</div>
+        </div>
+        <div class="mt-2 pt-2 border-t border-gray-100 text-[11px] space-y-0.5">
+          <div class="flex justify-between"><span class="text-gray-500">Pagos:</span><strong class="text-emerald-800">${fmtBRL(totPg)}</strong></div>
+          <div class="flex justify-between"><span class="text-gray-500">Notas:</span><strong class="text-gray-800">${fmtBRL(totNf)}</strong></div>
+        </div>
+      </button>
+    `;
+  }).join("");
+}
+
+function abrirRelatorioUnidadesModal() {
+  document.getElementById("unidade-modal-titulo").textContent = "Consolidado das 12 Unidades Fazendas JRL";
+  document.getElementById("unidade-modal-sub").textContent = "Clique em qualquer linha de unidade para inspecionar o relatório detalhado";
+  const rowsHtml = UNIDADES_12.map(u => {
+    const canon = canonFazenda(u.nome);
+    const pags = DB.pagamentosIndividuais.filter(p => p.fazenda === canon);
+    const totPg = pags.reduce((s, p) => s + (p.tipo.startsWith("4") ? -p.valor : p.valor), 0);
+    const nfs = DB.notasFiscais.filter(n => n.fazenda === canon);
+    const totNf = nfs.reduce((s, n) => s + n.valor, 0);
+    const colabs = DB.colaboradores.filter(c => c.fazenda === canon).length;
+    return `
+      <tr class="hover:bg-emerald-50/60 cursor-pointer" onclick="abrirRelatorioUnidade('${u.nome}')">
+        <td class="py-2.5 px-3 font-bold text-[#123524] underline">${u.nome}</td>
+        <td class="py-2.5 px-3">${u.tipo}</td>
+        <td class="py-2.5 px-3 text-right">${u.ha > 0 ? u.ha.toFixed(2) + " ha" : "-"}</td>
+        <td class="py-2.5 px-3 text-center">${colabs}</td>
+        <td class="py-2.5 px-3 text-right font-bold text-emerald-800">${fmtBRL(totPg)}</td>
+        <td class="py-2.5 px-3 text-right font-bold text-gray-800">${fmtBRL(totNf)} (${nfs.length})</td>
+      </tr>
+    `;
+  }).join("");
+
+  document.getElementById("unidade-modal-body").innerHTML = `
+    <table class="w-full text-left border-collapse text-xs">
+      <thead>
+        <tr class="border-b border-gray-200 bg-gray-50 text-gray-500 uppercase">
+          <th class="py-2.5 px-3">Unidade</th>
+          <th class="py-2.5 px-3">Tipo</th>
+          <th class="py-2.5 px-3 text-right">Área</th>
+          <th class="py-2.5 px-3 text-center">Equipe</th>
+          <th class="py-2.5 px-3 text-right">Total Pagamentos</th>
+          <th class="py-2.5 px-3 text-right">Total Notas Fiscais</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-gray-100">${rowsHtml}</tbody>
+    </table>
+  `;
+  document.getElementById("unidade-modal").classList.remove("hidden");
+}
+
+function abrirRelatorioUnidade(nomeUnidade) {
+  const canon = canonFazenda(nomeUnidade);
+  const pags = DB.pagamentosIndividuais.filter(p => p.fazenda === canon);
+  const nfs = DB.notasFiscais.filter(n => n.fazenda === canon);
+  const colabs = DB.colaboradores.filter(c => c.fazenda === canon);
+  const sups = DB.suprimentos.filter(s => s.fazenda === canon);
+
+  const totPg = pags.reduce((s, p) => s + (p.tipo.startsWith("4") ? -p.valor : p.valor), 0);
+  const totNf = nfs.reduce((s, n) => s + n.valor, 0);
+
+  document.getElementById("unidade-modal-titulo").textContent = `Relatório da Unidade: ${nomeUnidade}`;
+  document.getElementById("unidade-modal-sub").textContent = `${colabs.length} colaboradores · ${pags.length} pagamentos · ${nfs.length} documentos fiscais · ${sups.length} itens comprados`;
+
+  document.getElementById("unidade-modal-body").innerHTML = `
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div class="p-3 rounded-xl bg-[#123524] text-white">
+        <div class="text-[10px] uppercase text-emerald-200">Total Pagamentos</div>
+        <div class="text-base font-extrabold mt-1">${fmtBRL(totPg)}</div>
+      </div>
+      <div class="p-3 rounded-xl border border-gray-200">
+        <div class="text-[10px] uppercase text-gray-500">Total Notas Fiscais</div>
+        <div class="text-base font-extrabold text-[#B8860B] mt-1">${fmtBRL(totNf)}</div>
+      </div>
+      <div class="p-3 rounded-xl border border-gray-200">
+        <div class="text-[10px] uppercase text-gray-500">Colaboradores</div>
+        <div class="text-base font-extrabold text-gray-900 mt-1">${colabs.length}</div>
+      </div>
+      <div class="p-3 rounded-xl border border-gray-200">
+        <div class="text-[10px] uppercase text-gray-500">Itens Solicitados</div>
+        <div class="text-base font-extrabold text-gray-900 mt-1">${sups.reduce((a, b) => a + b.qtd, 0)}</div>
+      </div>
+    </div>
+
+    <div>
+      <h4 class="font-bold text-[#123524] uppercase mb-2">Últimos Pagamentos na Unidade (${pags.length})</h4>
+      <div class="max-h-48 overflow-y-auto border rounded-xl">
+        <table class="w-full text-left border-collapse">
+          <thead class="bg-gray-50 text-gray-500 uppercase sticky top-0">
+            <tr><th class="py-2 px-3">Data</th><th class="py-2 px-3">Colaborador</th><th class="py-2 px-3">Talhão</th><th class="py-2 px-3">Atividade</th><th class="py-2 px-3 text-right">Valor</th></tr>
+          </thead>
+          <tbody class="divide-y divide-gray-100">
+            ${pags.slice(0, 80).map(p => `<tr><td class="py-1.5 px-3">${p.data}</td><td class="py-1.5 px-3 font-semibold">${p.colaborador}</td><td class="py-1.5 px-3">${p.talhao}</td><td class="py-1.5 px-3">${p.atividade}</td><td class="py-1.5 px-3 text-right font-bold">${fmtBRL(p.valor)}</td></tr>`).join("") || '<tr><td colspan="5" class="py-4 text-center text-gray-400">Sem pagamentos registrados</td></tr>'}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div>
+      <h4 class="font-bold text-[#123524] uppercase mb-2">Notas Fiscais / Boletos da Unidade (${nfs.length})</h4>
+      <div class="max-h-48 overflow-y-auto border rounded-xl">
+        <table class="w-full text-left border-collapse">
+          <thead class="bg-gray-50 text-gray-500 uppercase sticky top-0">
+            <tr><th class="py-2 px-3">Emissão</th><th class="py-2 px-3">Vencimento</th><th class="py-2 px-3">Documento</th><th class="py-2 px-3">Fornecedor</th><th class="py-2 px-3 text-right">Valor</th></tr>
+          </thead>
+          <tbody class="divide-y divide-gray-100">
+            ${nfs.slice(0, 80).map(n => `<tr><td class="py-1.5 px-3">${n.data}</td><td class="py-1.5 px-3">${n.vencimento}</td><td class="py-1.5 px-3">${n.documento}</td><td class="py-1.5 px-3 font-semibold">${n.fornecedor}</td><td class="py-1.5 px-3 text-right font-bold">${fmtBRL(n.valor)}</td></tr>`).join("") || '<tr><td colspan="5" class="py-4 text-center text-gray-400">Sem notas fiscais vinculadas</td></tr>'}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+  document.getElementById("unidade-modal").classList.remove("hidden");
+}
+
+function fecharUnidadeModal() {
+  document.getElementById("unidade-modal").classList.add("hidden");
+}
+
+let chartsVG = {};
+function renderGraficosVisaoGeral() {
+  const destroyChart = (k) => { if (chartsVG[k]) { chartsVG[k].destroy(); delete chartsVG[k]; } };
+
+  // 1. Fazendas & Talhões (Qtd talhões por fazenda)
+  const c1 = document.getElementById("chart-vg-fazendas");
+  if (c1) {
+    destroyChart("faz");
+    const map = {};
+    DB.talhoes.forEach(t => { map[t.fazenda] = (map[t.fazenda] || 0) + 1; });
+    chartsVG.faz = new Chart(c1, {
+      type: "bar",
+      data: { labels: Object.keys(map), datasets: [{ label: "Talhões", data: Object.values(map), backgroundColor: "#1B4D36", borderRadius: 5 }] },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+    });
+  }
+
+  // 2. Equipe & RH (Colaboradores por fazenda)
+  const c2 = document.getElementById("chart-vg-equipe");
+  if (c2) {
+    destroyChart("eq");
+    const map = {};
+    DB.colaboradores.forEach(c => { map[c.fazenda] = (map[c.fazenda] || 0) + 1; });
+    chartsVG.eq = new Chart(c2, {
+      type: "bar",
+      data: { labels: Object.keys(map), datasets: [{ label: "Colaboradores", data: Object.values(map), backgroundColor: "#B8860B", borderRadius: 5 }] },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+    });
+  }
+
+  // 3. Financeiro & Pagamentos (Total pago por fazenda)
+  const c3 = document.getElementById("chart-vg-financeiro");
+  if (c3) {
+    destroyChart("fin");
+    const map = {};
+    DB.pagamentosIndividuais.forEach(p => {
+      map[p.fazenda] = (map[p.fazenda] || 0) + (p.tipo.startsWith("4") ? -p.valor : p.valor);
+    });
+    chartsVG.fin = new Chart(c3, {
+      type: "bar",
+      data: { labels: Object.keys(map), datasets: [{ label: "Total Pago (R$)", data: Object.values(map), backgroundColor: "#123524", borderRadius: 5 }] },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+    });
+  }
+
+  // 4. Notas Fiscais (Total mensal)
+  const c4 = document.getElementById("chart-vg-notas");
+  if (c4) {
+    destroyChart("nf");
+    const meses = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
+    const vals = Array(12).fill(0);
+    DB.notasFiscais.forEach(n => {
+      const m = parseInt((n.data.split("/")[1] || "0"), 10) - 1;
+      if (m >= 0 && m < 12) vals[m] += n.valor;
+    });
+    chartsVG.nf = new Chart(c4, {
+      type: "line",
+      data: { labels: meses, datasets: [{ label: "Notas Fiscais (R$)", data: vals, borderColor: "#B8860B", backgroundColor: "rgba(184,134,11,0.15)", fill: true, tension: 0.3 }] },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+    });
+  }
+
+  // 5. Suprimentos & Compras (Consumo por fazenda)
+  const c5 = document.getElementById("chart-vg-suprimentos");
+  if (c5) {
+    destroyChart("sup");
+    const map = {};
+    DB.suprimentos.forEach(s => { map[s.fazenda] = (map[s.fazenda] || 0) + s.qtd; });
+    chartsVG.sup = new Chart(c5, {
+      type: "bar",
+      data: { labels: Object.keys(map), datasets: [{ label: "Qtd Itens", data: Object.values(map), backgroundColor: "#2E7D32", borderRadius: 5 }] },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+    });
+  }
+}
+
+// ============================================================================
+// 8. FAZENDAS & TALHÕES (CLICAR NO CÓDIGO DO TALHÃO ABRE PAGAMENTOS DO TALHÃO)
+// ============================================================================
 function renderTalhoes() {
   const faz = document.getElementById("filtro-fazenda-talhao").value;
   const q = normStr(document.getElementById("busca-talhao").value);
-  const lista = DB.talhoes.filter(t => (!faz || t.fazenda === faz) && (!q || normStr(t.talhao + " " + t.cultura + " " + t.fazenda).includes(q)));
-  document.getElementById("tbody-talhoes").innerHTML = lista.map(t => `
-    <tr class="hover:bg-gray-50">
-      <td class="py-2.5 px-3 font-semibold text-[#123524]">${t.fazenda}</td>
-      <td class="py-2.5 px-3">${t.talhao}</td>
-      <td class="py-2.5 px-3">${t.cultura}</td>
-      <td class="py-2.5 px-3 text-right font-semibold">${t.area.toFixed(2)} ha</td>
-    </tr>
-  `).join("");
+  const lista = DB.talhoes.filter(t =>
+    (!faz || canonFazenda(t.fazenda) === canonFazenda(faz)) &&
+    (!q || normStr(t.codigo + " " + t.nome + " " + t.fazenda).includes(q))
+  );
+
+  document.getElementById("tbody-talhoes").innerHTML = lista.map(t => {
+    const codNorm = normStr(t.codigo);
+    const nomeNorm = normStr(t.nome);
+    const pagsTalhao = DB.pagamentosIndividuais.filter(p => {
+      const pt = normStr(p.talhao);
+      return pt && pt !== "-" && (pt === codNorm || pt.includes(codNorm) || (nomeNorm.length > 3 && pt.includes(nomeNorm)));
+    });
+    const totalTalhao = pagsTalhao.reduce((s, p) => s + (p.tipo.startsWith("4") ? -p.valor : p.valor), 0);
+
+    return `
+      <tr class="hover:bg-emerald-50/40">
+        <td class="py-2.5 px-3 font-semibold text-[#123524]">${t.fazenda}</td>
+        <td class="py-2.5 px-3">
+          <button onclick="abrirPagamentosTalhao('${t.codigo}', '${t.nome.replace(/'/g, "\\'")}', '${t.fazenda}')"
+            class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-[#123524] text-[#123524] hover:text-white font-mono font-bold border border-emerald-200 transition">
+            ${t.codigo} ↗
+          </button>
+        </td>
+        <td class="py-2.5 px-3 font-medium">${t.nome}</td>
+        <td class="py-2.5 px-3 text-center"><span class="px-2 py-0.5 rounded-full bg-gray-100 font-semibold">${pagsTalhao.length}</span></td>
+        <td class="py-2.5 px-3 text-right font-bold ${totalTalhao > 0 ? 'text-emerald-800' : 'text-gray-400'}">${fmtBRL(totalTalhao)}</td>
+        <td class="py-2.5 px-3 text-right font-semibold">${t.area.toFixed(2)} ha</td>
+      </tr>
+    `;
+  }).join("");
 }
 
+function abrirPagamentosTalhao(codigo, nomeTalhao, fazenda) {
+  const codNorm = normStr(codigo);
+  const nomeNorm = normStr(nomeTalhao);
+  const pags = DB.pagamentosIndividuais.filter(p => {
+    const pt = normStr(p.talhao);
+    return pt && pt !== "-" && (pt === codNorm || pt.includes(codNorm) || (nomeNorm.length > 3 && pt.includes(nomeNorm)));
+  });
+
+  const tot = pags.reduce((s, p) => s + (p.tipo.startsWith("4") ? -p.valor : p.valor), 0);
+  document.getElementById("talhao-modal-titulo").textContent = `${codigo} — ${nomeTalhao} (${fazenda})`;
+  document.getElementById("talhao-modal-sub").textContent = `${pags.length} lançamentos encontrados · Total pago no talhão: ${fmtBRL(tot)}`;
+
+  document.getElementById("talhao-modal-body").innerHTML = `
+    <div class="p-3.5 rounded-xl bg-[#123524] text-white flex items-center justify-between">
+      <span>Total Consolidado Investido em Mão de Obra no Talhão <strong>${codigo}</strong></span>
+      <span class="text-lg font-extrabold text-[#E5B94C]">${fmtBRL(tot)}</span>
+    </div>
+    <div class="overflow-x-auto border rounded-xl">
+      <table class="w-full text-left border-collapse text-xs">
+        <thead class="bg-gray-50 text-gray-500 uppercase">
+          <tr>
+            <th class="py-2.5 px-3">Data</th>
+            <th class="py-2.5 px-3">Colaborador</th>
+            <th class="py-2.5 px-3">Tipo</th>
+            <th class="py-2.5 px-3">Atividade / Cultivo</th>
+            <th class="py-2.5 px-3 text-right">Qtd × Unit.</th>
+            <th class="py-2.5 px-3 text-right">Valor Pago</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100">
+          ${pags.length ? pags.map(p => `
+            <tr class="hover:bg-gray-50">
+              <td class="py-2 px-3">${p.data}</td>
+              <td class="py-2 px-3 font-bold text-[#123524] cursor-pointer underline" onclick="abrirFichaColaborador('${p.colaborador.replace(/'/g, "\\'")}')">${p.colaborador}</td>
+              <td class="py-2 px-3">${p.tipo}</td>
+              <td class="py-2 px-3">${p.atividade} · ${p.cultivo}</td>
+              <td class="py-2 px-3 text-right">${p.qtd} × ${fmtBRL(p.unitario)}</td>
+              <td class="py-2 px-3 text-right font-extrabold">${fmtBRL(p.valor)}</td>
+            </tr>
+          `).join("") : `<tr><td colspan="6" class="py-6 text-center text-gray-400">Nenhum pagamento registrado especificamente com o código ${codigo}.</td></tr>`}
+        </tbody>
+      </table>
+    </div>
+  `;
+  document.getElementById("talhao-modal").classList.remove("hidden");
+}
+
+function fecharTalhaoModal() {
+  document.getElementById("talhao-modal").classList.add("hidden");
+}
+
+// ============================================================================
+// 9. EQUIPE & RH + FICHA INDIVIDUAL
+// ============================================================================
 function matchColaboradorPagamento(nomeColab, nomePag) {
   const a = normStr(nomeColab);
   const b = normStr(nomePag);
@@ -1396,7 +2024,10 @@ function matchColaboradorPagamento(nomeColab, nomePag) {
 function renderEquipe() {
   const faz = document.getElementById("filtro-equipe-fazenda").value;
   const q = normStr(document.getElementById("busca-equipe").value);
-  const lista = DB.colaboradores.filter(c => (!faz || c.fazenda === faz) && (!q || normStr(c.nome + " " + c.cargo + " " + c.cc).includes(q)));
+  const lista = DB.colaboradores.filter(c =>
+    (!faz || canonFazenda(c.fazenda) === canonFazenda(faz)) &&
+    (!q || normStr(c.nome + " " + c.cargo + " " + c.cc).includes(q))
+  );
 
   const start = (equipePage - 1) * PAGE_SIZE;
   const slice = lista.slice(start, start + PAGE_SIZE);
@@ -1458,9 +2089,11 @@ function fecharFichaModal() {
   document.getElementById("ficha-modal").classList.add("hidden");
 }
 
+// ============================================================================
+// 10. FINANCEIRO & PAGAMENTOS (ACORDEÃO MINIMIZADO POR FAZENDA COM BOTÃO +)
+// ============================================================================
 function renderCalendario() {
   const grid = document.getElementById("calendario-grid");
-  // Contagem rápida por data
   const countMap = {};
   DB.pagamentosIndividuais.forEach(p => { countMap[p.data] = (countMap[p.data] || 0) + 1; });
 
@@ -1488,8 +2121,25 @@ function renderCalendario() {
 
 function selecionarDataPagamento(dt) {
   dataSelecionada = dt;
-  diaPage = 1;
   renderCalendario();
+  renderDetalhesDia();
+}
+
+function toggleFazendaAcordeao(fazName) {
+  if (fazendasExpandidas.has(fazName)) {
+    fazendasExpandidas.delete(fazName);
+  } else {
+    fazendasExpandidas.add(fazName);
+  }
+  renderDetalhesDia();
+}
+
+function expandirTodasFazendasDia(expandir) {
+  if (!expandir) {
+    fazendasExpandidas.clear();
+  } else {
+    DB.pagamentosIndividuais.forEach(p => fazendasExpandidas.add(p.fazenda));
+  }
   renderDetalhesDia();
 }
 
@@ -1514,7 +2164,7 @@ function renderDetalhesDia() {
 
   const doDia = DB.pagamentosIndividuais.filter(p =>
     (isTodas || p.data === dataSelecionada) &&
-    (!fazFiltro || p.fazenda === fazFiltro) &&
+    (!fazFiltro || canonFazenda(p.fazenda) === canonFazenda(fazFiltro)) &&
     (!q || normStr(p.colaborador + " " + p.atividade + " " + p.obs + " " + p.data).includes(q))
   );
 
@@ -1536,59 +2186,96 @@ function renderDetalhesDia() {
   document.getElementById("dia-kpi-desc").textContent = fmtBRL(desc);
   document.getElementById("dia-kpi-regs").textContent = doDia.length.toLocaleString("pt-BR");
 
-  const diffCaixa = Math.max(0, (fechamento.pago || 0) - totDiscriminado);
   document.getElementById("dia-conciliacao-bar").innerHTML = `
-    <div><strong>Resumo (${isTodas ? "Todas as Datas" : dataSelecionada}):</strong> Total Pago Caixa: <strong>${fmtBRL(fechamento.pago)}</strong> · Lançamentos Individuais: <strong>${fmtBRL(totDiscriminado)}</strong></div>
-    ${diffCaixa > 0 ? `<div class="font-semibold">Diferença Consolidada em Caixa: ${fmtBRL(diffCaixa)}</div>` : `<div class="text-emerald-800 font-semibold">100% Discriminado</div>`}
+    <div><strong>Resumo (${isTodas ? "Todas as Datas" : dataSelecionada}):</strong> Total Pago: <strong>${fmtBRL(fechamento.pago)}</strong> · Lançamentos Individuais: <strong>${fmtBRL(totDiscriminado)}</strong></div>
+    <div class="text-emerald-800 font-semibold">Clique no botão (+) de cada fazenda abaixo para abrir os colaboradores e valores</div>
   `;
 
-  // Ordenar por ordem oficial de fazenda e paginar
-  const ordenados = [...doDia].sort((a, b) => {
-    const ia = ORDEM_FAZENDAS.indexOf(a.fazenda);
-    const ib = ORDEM_FAZENDAS.indexOf(b.fazenda);
-    return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
-  });
-
-  const tbody = document.getElementById("tbody-dia-detalhes");
-  if (!ordenados.length) {
-    tbody.innerHTML = `<tr><td colspan="8" class="py-6 text-center text-gray-500">Nenhum lançamento individual encontrado para o filtro selecionado.</td></tr>`;
-    renderControlesPaginacao("paginacao-dia", 0, 1, "setDiaPage");
+  const container = document.getElementById("acordeao-fazendas-pagamentos");
+  if (!doDia.length) {
+    container.innerHTML = `<div class="py-8 text-center text-gray-500 text-xs border rounded-xl">Nenhum lançamento individual encontrado para o filtro selecionado.</div>`;
     return;
   }
 
-  const start = (diaPage - 1) * PAGE_SIZE;
-  const slice = ordenados.slice(start, start + PAGE_SIZE);
-
-  let html = "";
-  let lastFz = null;
-  slice.forEach(p => {
-    if (p.fazenda !== lastFz) {
-      lastFz = p.fazenda;
-      const subFz = ordenados.filter(x => x.fazenda === lastFz).reduce((s, i) => s + (i.tipo.startsWith("4") ? -i.valor : i.valor), 0);
-      html += `
-        <tr class="bg-emerald-50/80 border-y border-emerald-200">
-          <td colspan="7" class="py-2 px-3 font-extrabold text-[#123524]">🌱 FAZENDA / UNIDADE: ${lastFz}</td>
-          <td class="py-2 px-3 text-right font-extrabold text-[#123524]">Total Fazenda: ${fmtBRL(subFz)}</td>
-        </tr>
-      `;
-    }
-    html += `
-      <tr class="hover:bg-gray-50">
-        <td class="py-2.5 px-3 text-gray-600">${p.data}</td>
-        <td class="py-2.5 px-3 font-bold text-[#123524] cursor-pointer underline" onclick="abrirFichaColaborador('${p.colaborador.replace(/'/g, "\\'")}')">${p.colaborador}</td>
-        <td class="py-2.5 px-3">${p.fazenda} <span class="text-gray-400">(${p.talhao})</span></td>
-        <td class="py-2.5 px-3 font-semibold">${p.tipo}</td>
-        <td class="py-2.5 px-3">${p.atividade} · <span class="text-gray-400">${p.cultivo}</span></td>
-        <td class="py-2.5 px-3 text-gray-500">${p.obs || "-"}</td>
-        <td class="py-2.5 px-3 text-right">${p.qtd} × ${fmtBRL(p.unitario)}</td>
-        <td class="py-2.5 px-3 text-right font-extrabold">${fmtBRL(p.valor)}</td>
-      </tr>
-    `;
+  // Agrupa por Fazenda na ordem oficial
+  const gruposMap = new Map();
+  doDia.forEach(p => {
+    if (!gruposMap.has(p.fazenda)) gruposMap.set(p.fazenda, []);
+    gruposMap.get(p.fazenda).push(p);
   });
-  tbody.innerHTML = html;
-  renderControlesPaginacao("paginacao-dia", ordenados.length, diaPage, "setDiaPage");
+
+  const fazendasOrdenadas = Array.from(gruposMap.keys()).sort((a, b) => {
+    const ia = ORDEM_FAZENDAS.indexOf(a);
+    const ib = ORDEM_FAZENDAS.indexOf(b);
+    return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+  });
+
+  container.innerHTML = fazendasOrdenadas.map(fz => {
+    const itens = gruposMap.get(fz);
+    const totalFz = itens.reduce((s, i) => s + (i.tipo.startsWith("4") ? -i.valor : i.valor), 0);
+    const colabsUnicos = new Set(itens.map(i => normStr(i.colaborador))).size;
+    // Se o usuário digitou busca por colaborador, expande automaticamente
+    const aberta = fazendasExpandidas.has(fz) || q.length > 0;
+
+    return `
+      <div class="border border-gray-200 rounded-xl overflow-hidden bg-white">
+        <button type="button" onclick="toggleFazendaAcordeao('${fz.replace(/'/g, "\\'")}')"
+          class="w-full px-4 py-3.5 bg-gray-50 hover:bg-emerald-50/70 transition flex flex-wrap items-center justify-between gap-3 text-left">
+          <div class="flex items-center gap-3">
+            <span class="w-7 h-7 rounded-lg bg-[#123524] text-white font-extrabold text-sm flex items-center justify-center shadow-xs">
+              ${aberta ? "−" : "+"}
+            </span>
+            <div>
+              <div class="text-sm font-extrabold text-[#123524]">🌱 ${fz}</div>
+              <div class="text-[11px] text-gray-500">${colabsUnicos} colaborador(es) · ${itens.length} lançamento(s)</div>
+            </div>
+          </div>
+          <div class="text-right">
+            <div class="text-[10px] uppercase text-gray-400 font-semibold">Total da Fazenda</div>
+            <div class="text-base font-extrabold text-[#123524]">${fmtBRL(totalFz)}</div>
+          </div>
+        </button>
+
+        ${aberta ? `
+          <div class="overflow-x-auto border-t border-gray-200">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-gray-200 text-gray-500 uppercase bg-white">
+                  <th class="py-2.5 px-3">Data</th>
+                  <th class="py-2.5 px-3">Colaborador</th>
+                  <th class="py-2.5 px-3">Talhão</th>
+                  <th class="py-2.5 px-3">Tipo</th>
+                  <th class="py-2.5 px-3">Atividade / Cultivo</th>
+                  <th class="py-2.5 px-3">Observação</th>
+                  <th class="py-2.5 px-3 text-right">Qtd × Unit.</th>
+                  <th class="py-2.5 px-3 text-right">Valor Pago</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-100">
+                ${itens.map(p => `
+                  <tr class="hover:bg-gray-50">
+                    <td class="py-2 px-3 text-gray-600">${p.data}</td>
+                    <td class="py-2 px-3 font-bold text-[#123524] cursor-pointer underline" onclick="abrirFichaColaborador('${p.colaborador.replace(/'/g, "\\'")}')">${p.colaborador}</td>
+                    <td class="py-2 px-3">${p.talhao}</td>
+                    <td class="py-2 px-3 font-semibold">${p.tipo}</td>
+                    <td class="py-2 px-3">${p.atividade} · <span class="text-gray-400">${p.cultivo}</span></td>
+                    <td class="py-2 px-3 text-gray-500">${p.obs || "-"}</td>
+                    <td class="py-2 px-3 text-right">${p.qtd} × ${fmtBRL(p.unitario)}</td>
+                    <td class="py-2 px-3 text-right font-extrabold">${fmtBRL(p.valor)}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        ` : ""}
+      </div>
+    `;
+  }).join("");
 }
 
+// ============================================================================
+// 11. NOTAS FISCAIS & BOLETOS (COM DATA DE VENCIMENTO E Nº DOCUMENTO)
+// ============================================================================
 function renderNotasFiscais() {
   const ano = document.getElementById("nf-filtro-ano").value;
   const mes = document.getElementById("nf-filtro-mes").value;
@@ -1601,8 +2288,8 @@ function renderNotasFiscais() {
     const aNf = parts[2] || "";
     if (ano && aNf !== ano) return false;
     if (mes && mNf !== mes) return false;
-    if (faz && n.fazenda !== faz) return false;
-    if (q && !normStr(n.fornecedor + " " + n.numero + " " + n.descricao + " " + n.fazenda).includes(q)) return false;
+    if (faz && canonFazenda(n.fazenda) !== canonFazenda(faz)) return false;
+    if (q && !normStr(n.fornecedor + " " + n.documento + " " + n.descricao + " " + n.fazenda + " " + n.vencimento).includes(q)) return false;
     return true;
   });
 
@@ -1617,7 +2304,7 @@ function renderNotasFiscais() {
     const parts = n.data.split("/");
     if (parts.length < 3) return;
     if (ano && parts[2] !== ano) return;
-    if (faz && n.fazenda !== faz) return;
+    if (faz && canonFazenda(n.fazenda) !== canonFazenda(faz)) return;
     const mIdx = parseInt(parts[1], 10) - 1;
     if (mIdx >= 0 && mIdx < 12) porMes[mIdx] += n.valor;
   });
@@ -1636,7 +2323,7 @@ function renderNotasFiscais() {
 
   const tbody = document.getElementById("tbody-notas-fiscais");
   if (!filtradas.length) {
-    tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-gray-400">Nenhuma nota fiscal encontrada para os filtros selecionados.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-gray-400">Nenhum documento fiscal encontrado para os filtros selecionados.</td></tr>`;
     renderControlesPaginacao("paginacao-nf", 0, 1, "setNfPage");
     return;
   }
@@ -1647,7 +2334,8 @@ function renderNotasFiscais() {
   tbody.innerHTML = slice.map(n => `
     <tr class="hover:bg-gray-50">
       <td class="py-2.5 px-3 font-medium">${n.data}</td>
-      <td class="py-2.5 px-3 font-mono text-gray-600">${n.numero}</td>
+      <td class="py-2.5 px-3 font-semibold text-amber-800">${n.vencimento}</td>
+      <td class="py-2.5 px-3 font-mono text-gray-700">${n.documento}</td>
       <td class="py-2.5 px-3 font-bold text-[#123524]">${n.fornecedor}</td>
       <td class="py-2.5 px-3">${n.fazenda}</td>
       <td class="py-2.5 px-3 text-gray-600">${n.descricao}</td>
@@ -1657,57 +2345,160 @@ function renderNotasFiscais() {
   renderControlesPaginacao("paginacao-nf", filtradas.length, nfPage, "setNfPage");
 }
 
+// ============================================================================
+// 12. SUPRIMENTOS & COMPRAS + GRÁFICOS DE CONSUMO + PEDIDOS AGRUPADOS
+// ============================================================================
+let chartSupFz = null, chartSupTop = null;
+function renderGraficosSuprimentos() {
+  const c1 = document.getElementById("chart-sup-fazenda");
+  if (c1) {
+    if (chartSupFz) chartSupFz.destroy();
+    const map = {};
+    DB.suprimentos.forEach(s => { map[s.fazenda] = (map[s.fazenda] || 0) + s.qtd; });
+    chartSupFz = new Chart(c1, {
+      type: "bar",
+      data: {
+        labels: Object.keys(map),
+        datasets: [{ label: "Itens Solicitados", data: Object.values(map), backgroundColor: "#123524", borderRadius: 6 }]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+    });
+  }
+
+  const c2 = document.getElementById("chart-sup-top-itens");
+  if (c2) {
+    if (chartSupTop) chartSupTop.destroy();
+    const mapItem = {};
+    DB.suprimentos.forEach(s => {
+      const k = s.item.toUpperCase();
+      mapItem[k] = (mapItem[k] || 0) + s.qtd;
+    });
+    const top10 = Object.entries(mapItem).sort((a, b) => b[1] - a[1]).slice(0, 10);
+    chartSupTop = new Chart(c2, {
+      type: "bar",
+      data: {
+        labels: top10.map(x => x[0].slice(0, 24)),
+        datasets: [{ label: "Quantidade", data: top10.map(x => x[1]), backgroundColor: "#B8860B", borderRadius: 6 }]
+      },
+      options: { indexAxis: "y", responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+    });
+  }
+}
+
+function selecionarPedidoSup(ped) {
+  pedidoSelecionadoSup = pedidoSelecionadoSup === ped ? "" : ped;
+  supPage = 1;
+  renderSuprimentos();
+}
+
 function renderSuprimentos() {
+  const faz = document.getElementById("filtro-sup-fazenda").value;
   const q = normStr(document.getElementById("busca-suprimentos").value);
-  const lista = DB.suprimentos.filter(s => !q || normStr(s.fazenda + " " + s.item + " " + s.categoria).includes(q));
+
+  // Agrupa pedidos distintos
+  const pedidosMap = new Map();
+  DB.suprimentos.forEach(s => {
+    const pKey = s.pedido || `${s.data || "Geral"} · ${s.fazenda}`;
+    if (!pedidosMap.has(pKey)) pedidosMap.set(pKey, { pedido: pKey, fazenda: s.fazenda, itens: 0, qtdTotal: 0 });
+    const obj = pedidosMap.get(pKey);
+    obj.itens += 1;
+    obj.qtdTotal += s.qtd;
+  });
+
+  const cardsEl = document.getElementById("sup-pedidos-cards");
+  if (cardsEl) {
+    const pedidosArr = Array.from(pedidosMap.values()).slice(0, 12);
+    cardsEl.innerHTML = pedidosArr.map(p => {
+      const sel = pedidoSelecionadoSup === p.pedido;
+      return `
+        <button onclick="selecionarPedidoSup('${p.pedido.replace(/'/g, "\\'")}')"
+          class="p-3 rounded-xl border text-left transition ${sel ? 'bg-[#123524] text-white border-[#B8860B]' : 'bg-gray-50 hover:bg-emerald-50/50 border-gray-200'}">
+          <div class="text-[11px] font-bold truncate ${sel ? 'text-amber-300' : 'text-[#123524]'}">${p.pedido}</div>
+          <div class="text-[11px] mt-1 ${sel ? 'text-emerald-100' : 'text-gray-600'}">${p.itens} produto(s) · <strong>${Math.round(p.qtdTotal)} un.</strong></div>
+        </button>
+      `;
+    }).join("");
+  }
+
+  const lista = DB.suprimentos.filter(s =>
+    (!faz || canonFazenda(s.fazenda) === canonFazenda(faz)) &&
+    (!pedidoSelecionadoSup || (s.pedido || `${s.data || "Geral"} · ${s.fazenda}`) === pedidoSelecionadoSup) &&
+    (!q || normStr(s.fazenda + " " + s.item + " " + s.categoria + " " + (s.pedido || "") + " " + s.obs).includes(q))
+  );
+
   const start = (supPage - 1) * PAGE_SIZE;
   const slice = lista.slice(start, start + PAGE_SIZE);
-  document.getElementById("tbody-suprimentos").innerHTML = slice.map(s => `
+  document.getElementById("tbody-suprimentos").innerHTML = slice.length ? slice.map(s => `
     <tr class="hover:bg-gray-50">
+      <td class="py-2.5 px-3 text-gray-600 font-medium">${s.pedido || s.data || "-"}</td>
       <td class="py-2.5 px-3 font-semibold text-[#123524]">${s.fazenda}</td>
-      <td class="py-2.5 px-3 font-medium">${s.item}</td>
+      <td class="py-2.5 px-3 font-bold text-gray-900">${s.item}</td>
       <td class="py-2.5 px-3">${s.categoria}</td>
-      <td class="py-2.5 px-3 text-right font-bold">${s.qtd}</td>
+      <td class="py-2.5 px-3 text-right font-extrabold text-[#123524]">${s.qtd}</td>
       <td class="py-2.5 px-3 text-gray-500">${s.obs}</td>
     </tr>
-  `).join("");
+  `).join("") : `<tr><td colspan="6" class="py-6 text-center text-gray-400">Nenhum item encontrado para a pesquisa atual.</td></tr>`;
+
   renderControlesPaginacao("paginacao-sup", lista.length, supPage, "setSupPage");
 }
 
-let chartFin = null, chartArea = null;
-function renderCharts() {
-  const ctx1 = document.getElementById("chart-financeiro");
-  if (ctx1) {
-    if (chartFin) chartFin.destroy();
-    const dados = [...DB.fechamentosCaixa].slice(0, 12).reverse();
-    chartFin = new Chart(ctx1, {
-      type: "bar",
-      data: {
-        labels: dados.map(d => d.data),
-        datasets: [
-          { label: "Previsto (R$)", data: dados.map(d => d.previsto), backgroundColor: "#D4AF37", borderRadius: 6 },
-          { label: "Pago (R$)", data: dados.map(d => d.pago), backgroundColor: "#123524", borderRadius: 6 }
-        ]
-      },
-      options: { responsive: true, maintainAspectRatio: false }
-    });
-  }
-  const ctx2 = document.getElementById("chart-areas");
-  if (ctx2) {
-    if (chartArea) chartArea.destroy();
-    const mapA = {};
-    DB.talhoes.forEach(t => { mapA[t.fazenda] = (mapA[t.fazenda] || 0) + t.area; });
-    chartArea = new Chart(ctx2, {
-      type: "doughnut",
-      data: {
-        labels: Object.keys(mapA),
-        datasets: [{ data: Object.values(mapA), backgroundColor: ["#123524", "#1B4D36", "#2E7D32", "#B8860B", "#D97706", "#0F766E", "#4D7C0F", "#854D0E", "#166534"] }]
-      },
-      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom", labels: { boxWidth: 10, font: { size: 10 } } } } }
-    });
-  }
+// ============================================================================
+// 13. TELA SOLICITAR COMPRA (ASSISTENTE + GOOGLE FORMS)
+// ============================================================================
+let carrinhoCompra = [];
+
+function adicionarItemCarrinhoCompra() {
+  const item = document.getElementById("sc-item").value.trim();
+  const qtd = parseInt(document.getElementById("sc-qtd").value, 10) || 1;
+  if (!item) return;
+  carrinhoCompra.push({ item, qtd });
+  document.getElementById("sc-item").value = "";
+  document.getElementById("sc-qtd").value = "1";
+  renderCarrinhoCompra();
 }
 
+function removerItemCarrinhoCompra(idx) {
+  carrinhoCompra.splice(idx, 1);
+  renderCarrinhoCompra();
+}
+
+function renderCarrinhoCompra() {
+  document.getElementById("sc-qtd-lista").textContent = carrinhoCompra.length;
+  const ul = document.getElementById("sc-lista-itens");
+  if (!carrinhoCompra.length) {
+    ul.innerHTML = `<li class="text-gray-400 italic">Nenhum item adicionado ainda.</li>`;
+    return;
+  }
+  ul.innerHTML = carrinhoCompra.map((c, idx) => `
+    <li class="flex items-center justify-between bg-gray-50 px-2.5 py-1.5 rounded-lg border border-gray-200">
+      <span><strong>${c.qtd}x</strong> ${c.item}</span>
+      <button type="button" onclick="removerItemCarrinhoCompra(${idx})" class="text-red-600 font-bold hover:underline">✕</button>
+    </li>
+  `).join("");
+}
+
+async function enviarParaGoogleForms() {
+  const faz = document.getElementById("sc-fazenda").value;
+  const solic = document.getElementById("sc-solicitante").value.trim();
+  const resumoTexto = [
+    `FAZENDA: ${faz}`,
+    solic ? `SOLICITANTE: ${solic}` : "",
+    "ITENS SOLICITADOS:",
+    ...carrinhoCompra.map(c => `- ${c.qtd}x ${c.item}`)
+  ].filter(Boolean).join("\n");
+
+  try {
+    if (navigator.clipboard && resumoTexto) {
+      await navigator.clipboard.writeText(resumoTexto);
+      alert("Lista de compras copiada para a área de transferência! Basta colar (Ctrl+V) no formulário oficial.");
+    }
+  } catch (e) {}
+  window.open(GOOGLE_FORM_URL, "_blank", "noopener");
+}
+
+// ============================================================================
+// 14. DIAGNÓSTICO, USUÁRIOS (RBAC) & NAVEGAÇÃO
+// ============================================================================
 function renderDiagnosticoFontes() {
   const el = document.getElementById("monitor-report-list");
   if (!el) return;
@@ -1726,9 +2517,6 @@ function renderDiagnosticoFontes() {
   `).join("");
 }
 
-// ============================================================================
-// 7. GESTÃO DE USUÁRIOS (RBAC) & NAVEGAÇÃO
-// ============================================================================
 document.getElementById("form-novo-usuario").addEventListener("submit", async (e) => {
   e.preventDefault();
   if (!currentUser || currentUser.role !== "master") return;
@@ -1776,12 +2564,13 @@ async function renderTabelaUsuarios() {
 }
 
 const TAB_TITLES = {
-  "visao-geral": ["Visão Geral", "Indicadores consolidados das propriedades, equipe, pagamentos e suprimentos"],
-  "fazendas": ["Fazendas & Talhões", "Cadastro completo das propriedades, talhões e áreas produtivas"],
+  "visao-geral": ["Visão Geral", "Painel interativo das propriedades, equipe, pagamentos, notas fiscais e suprimentos"],
+  "fazendas": ["Fazendas & Talhões", "Cadastro das propriedades e relação de pagamentos por talhão específico"],
   "equipe": ["Equipe & RH", "Quadro de colaboradores e extrato individual vinculado ao controle semanal"],
-  "financeiro": ["Financeiro & Pagamentos", "Calendário interativo de fechamentos e detalhamento por fazenda"],
-  "notas-fiscais": ["Notas Fiscais", "Relatório consolidado anual, mensal e relação detalhada de documentos"],
-  "suprimentos": ["Suprimentos & Compras", "Gestão de cantina, insumos e solicitações das fazendas"],
+  "financeiro": ["Financeiro & Pagamentos", "Calendário interativo e detalhamento minimizado por fazenda"],
+  "notas-fiscais": ["Notas Fiscais & Boletos", "Relatório consolidado anual, mensal e vencimentos de documentos"],
+  "suprimentos": ["Suprimentos & Compras", "Gráficos de consumo por fazenda e pesquisa completa de pedidos e itens"],
+  "solicitar-compra": ["Solicitar Compra", "Preenchimento assistido e envio direto no Formulário Oficial Fazendas JRL"],
   "admin": ["Administração & Diagnóstico", "Diagnóstico de carregamento das fontes e controle de usuários"]
 };
 
@@ -1800,6 +2589,7 @@ document.querySelectorAll("#sidebar-nav button[data-tab]").forEach(btn => {
 
 window.addEventListener("DOMContentLoaded", async () => {
   await initAuthStore();
+  renderCarrinhoCompra();
   let saved = null;
   try { saved = sessionStorage.getItem(SESSION_STORAGE_KEY); } catch (e) {}
   if (saved) {
