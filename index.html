@@ -72,6 +72,9 @@
       <button type="submit" class="w-full py-3 rounded-xl bg-[#123524] hover:bg-[#1B4D36] text-white font-semibold text-sm shadow transition cursor-pointer">
         Entrar no Sistema
       </button>
+      <button type="button" onclick="abrirModalSolicitarAcesso()" class="w-full py-2.5 rounded-xl border border-[#123524] text-[#123524] hover:bg-emerald-50 font-semibold text-sm transition cursor-pointer">
+        Solicitar acesso
+      </button>
       <div class="pt-2 border-t border-gray-100 flex items-center justify-between text-[11px] text-gray-400">
         <span>Criptografia SHA-256 · Fazendas JRL</span>
         <button type="button" onclick="abrirModalBaixarApp()" class="text-[#B8860B] font-semibold hover:underline">📲 Adicionar à Tela Inicial</button>
@@ -119,6 +122,7 @@
         </button>
         <button data-tab="admin" id="nav-admin-btn" class="sidebar-btn hidden w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-left text-amber-200 hover:bg-white/10 border-t border-white/10 mt-2 pt-3">
           <span>🛡️ Administração & Diagnóstico</span>
+          <span id="badge-solicitacoes" class="hidden text-[10px] bg-[#B8860B] text-white px-2 py-0.5 rounded-full font-bold">0</span>
         </button>
         <button type="button" onclick="abrirModalBaixarApp()" class="sidebar-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-left text-emerald-100 hover:bg-white/10 border-t border-white/10 mt-2 pt-3">
           <span>📲 Instalar / Tela Inicial</span>
@@ -571,56 +575,31 @@
         <div class="card-jrl p-4 sm:p-5 space-y-5">
           <div>
             <h3 class="text-base font-bold text-[#123524]">Gestão de Usuários & Controle de Acesso (Master)</h3>
-            <p class="text-xs text-gray-500">Cadastre usuários com senha criptografada (SHA-256 + Salt) e defina quais módulos cada perfil pode visualizar</p>
+            <p class="text-xs text-gray-500">Ninguém é cadastrado por aqui: as pessoas pedem acesso na tela de login e você só autoriza (ou recusa). Senhas ficam criptografadas (SHA-256 + Salt).</p>
           </div>
 
-          <form id="form-novo-usuario" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 bg-gray-50 p-4 rounded-xl border border-gray-200">
-            <div>
-              <label for="new-user-name" class="block text-[11px] font-semibold text-gray-600 uppercase mb-1">Nome Completo</label>
-              <input id="new-user-name" type="text" required placeholder="Ex: João Gerente" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-xs bg-white" />
+          <div class="space-y-3 bg-amber-50/60 p-4 rounded-xl border border-amber-200">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="text-sm font-bold text-[#123524]">Solicitações de acesso pendentes <span id="solic-count" class="ml-1 px-2 py-0.5 rounded-full bg-[#B8860B] text-white text-[10px] font-bold">0</span></div>
+              <span id="solic-cloud-status" class="text-[11px] font-semibold text-gray-500"></span>
             </div>
-            <div>
-              <label for="new-user-login" class="block text-[11px] font-semibold text-gray-600 uppercase mb-1">Login (Usuário)</label>
-              <input id="new-user-login" type="text" required placeholder="Ex: joao.jrl" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-xs bg-white" />
-            </div>
-            <div>
-              <label for="new-user-pass" class="block text-[11px] font-semibold text-gray-600 uppercase mb-1">Senha</label>
-              <input id="new-user-pass" type="password" required minlength="4" placeholder="Mínimo 4 caracteres" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-xs bg-white" />
-            </div>
-            <div>
-              <label for="new-user-role" class="block text-[11px] font-semibold text-gray-600 uppercase mb-1">Perfil</label>
-              <select id="new-user-role" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-xs bg-white">
-                <option value="gestor">Gestor Operacional</option>
-                <option value="financeiro">Financeiro / Fiscal</option>
-                <option value="visualizador">Visualizador Restrito</option>
-              </select>
-            </div>
+            <div id="lista-solicitacoes" class="space-y-2"></div>
 
-            <div class="sm:col-span-2 md:col-span-4 space-y-2 pt-2 border-t border-gray-200">
-              <div class="text-[11px] font-bold text-gray-600 uppercase">Módulos Permitidos:</div>
-              <div class="flex flex-wrap gap-3 text-xs">
-                <label class="inline-flex items-center gap-1.5"><input type="checkbox" name="perm-tab" value="visao-geral" checked /> Visão Geral</label>
-                <label class="inline-flex items-center gap-1.5"><input type="checkbox" name="perm-tab" value="fazendas" checked /> Fazendas & Talhões</label>
-                <label class="inline-flex items-center gap-1.5"><input type="checkbox" name="perm-tab" value="equipe" checked /> Equipe & RH</label>
-                <label class="inline-flex items-center gap-1.5"><input type="checkbox" name="perm-tab" value="financeiro" /> Financeiro & Pagamentos</label>
-                <label class="inline-flex items-center gap-1.5"><input type="checkbox" name="perm-tab" value="notas-fiscais" /> Notas Fiscais</label>
+            <details class="text-xs">
+              <summary class="cursor-pointer font-semibold text-gray-600">Recebeu um código de solicitação pelo WhatsApp? Cole aqui</summary>
+              <div class="mt-2 space-y-2">
+                <textarea id="solic-import-code" rows="3" placeholder="Cole o código enviado pela pessoa" class="w-full p-2.5 rounded-xl border border-gray-300 font-mono text-[10px] bg-white"></textarea>
+                <button type="button" onclick="importarCodigoSolicitacao()" class="px-3 py-2 rounded-xl border border-gray-300 bg-white hover:bg-gray-100 text-gray-700 text-xs font-semibold">Adicionar à lista</button>
               </div>
-            </div>
+            </details>
 
-            <div id="user-save-feedback" class="hidden sm:col-span-2 md:col-span-4 text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg p-2.5"></div>
+            <div id="user-save-feedback" class="hidden text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg p-2.5"></div>
 
-            <div class="sm:col-span-2 md:col-span-4 flex flex-wrap items-center justify-between gap-2">
-              <div class="flex flex-wrap items-center gap-2">
-                <button type="button" onclick="exportarBackupUsuarios()" class="px-3 py-2 rounded-xl border border-gray-300 bg-white hover:bg-gray-100 text-gray-700 text-xs font-semibold">
-                  Exportar Backup Usuários
-                </button>
-                <button type="button" onclick="abrirModalImportarBackupUsuarios()" class="px-3 py-2 rounded-xl border border-gray-300 bg-white hover:bg-gray-100 text-gray-700 text-xs font-semibold">
-                  Importar Backup
-                </button>
-              </div>
-              <button type="submit" class="px-4 py-2 rounded-xl bg-[#123524] text-white text-xs font-semibold hover:bg-[#1B4D36]">Salvar Usuário Criptografado</button>
+            <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-amber-200">
+              <button type="button" onclick="exportarBackupUsuarios()" class="px-3 py-2 rounded-xl border border-gray-300 bg-white hover:bg-gray-100 text-gray-700 text-xs font-semibold">Exportar Backup Usuários</button>
+              <button type="button" onclick="abrirModalImportarBackupUsuarios()" class="px-3 py-2 rounded-xl border border-gray-300 bg-white hover:bg-gray-100 text-gray-700 text-xs font-semibold">Importar Backup</button>
             </div>
-          </form>
+          </div>
 
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs min-w-[600px]">
@@ -845,6 +824,102 @@
   </div>
 </div>
 
+<!-- ==================== MODAL SOLICITAR ACESSO ==================== -->
+<div id="request-access-modal" class="fixed inset-0 z-[60] hidden bg-black/50 flex items-center justify-center p-4 overflow-y-auto">
+  <div class="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl border border-[#2C6B4D] my-auto">
+    <div class="bg-[#123524] text-white p-5 flex items-center justify-between">
+      <div>
+        <span class="text-[11px] uppercase tracking-wider text-amber-300 font-bold">Fazendas JRL</span>
+        <h3 class="text-base font-extrabold">Solicitar Acesso</h3>
+      </div>
+      <button type="button" aria-label="Fechar" onclick="fecharModalSolicitarAcesso()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold">✕</button>
+    </div>
+    <form id="form-solicitar-acesso" class="p-5 space-y-3 text-xs">
+      <p class="text-gray-500">Preencha seus dados. O administrador vai analisar e liberar seu acesso. Depois é só entrar com o usuário e a senha que você escolher aqui.</p>
+      <div>
+        <label for="rq-name" class="block font-semibold text-gray-600 uppercase mb-1">Nome completo</label>
+        <input id="rq-name" type="text" required maxlength="80" placeholder="Ex: João da Silva" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-[#123524]" />
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label for="rq-funcao" class="block font-semibold text-gray-600 uppercase mb-1">Função / Cargo</label>
+          <input id="rq-funcao" type="text" required maxlength="60" placeholder="Ex: Gerente" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-[#123524]" />
+        </div>
+        <div>
+          <label for="rq-setor" class="block font-semibold text-gray-600 uppercase mb-1">Fazenda / Setor</label>
+          <input id="rq-setor" type="text" required maxlength="60" placeholder="Ex: Alvorada" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-[#123524]" />
+        </div>
+      </div>
+      <div>
+        <label for="rq-phone" class="block font-semibold text-gray-600 uppercase mb-1">WhatsApp / Telefone</label>
+        <input id="rq-phone" type="tel" required maxlength="25" placeholder="(27) 99999-9999" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-[#123524]" />
+      </div>
+      <div>
+        <label for="rq-login" class="block font-semibold text-gray-600 uppercase mb-1">Usuário desejado</label>
+        <input id="rq-login" type="text" required maxlength="30" autocomplete="off" placeholder="Ex: joao.silva (letras, números, ponto)" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-[#123524]" />
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label for="rq-pass" class="block font-semibold text-gray-600 uppercase mb-1">Senha</label>
+          <input id="rq-pass" type="password" required minlength="4" autocomplete="new-password" placeholder="Mínimo 4" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-[#123524]" />
+        </div>
+        <div>
+          <label for="rq-pass2" class="block font-semibold text-gray-600 uppercase mb-1">Repita a senha</label>
+          <input id="rq-pass2" type="password" required minlength="4" autocomplete="new-password" placeholder="Repita" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-[#123524]" />
+        </div>
+      </div>
+      <div id="rq-feedback" class="hidden font-semibold rounded-lg p-2.5"></div>
+      <div id="rq-code-box" class="hidden space-y-2">
+        <textarea id="rq-code" rows="3" readonly class="w-full p-2.5 rounded-xl border border-gray-300 font-mono text-[10px] bg-gray-50"></textarea>
+        <button type="button" onclick="copiarCodigoSolicitacao()" class="px-3 py-2 rounded-xl border border-gray-300 bg-white hover:bg-gray-100 text-gray-700 font-semibold">Copiar código</button>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="fecharModalSolicitarAcesso()" class="px-4 py-2 rounded-xl border border-gray-300 text-gray-700 font-semibold hover:bg-gray-50">Fechar</button>
+        <button id="rq-submit" type="submit" class="px-4 py-2 rounded-xl bg-[#123524] hover:bg-[#1B4D36] text-white font-bold">Enviar solicitação</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ==================== MODAL AUTORIZAR ACESSO ==================== -->
+<div id="authorize-modal" class="fixed inset-0 z-50 hidden bg-black/50 flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl border border-[#2C6B4D]">
+    <div class="bg-[#123524] text-white p-4 flex items-center justify-between">
+      <div>
+        <span class="text-[11px] uppercase tracking-wider text-amber-300 font-bold">Autorizar acesso</span>
+        <h3 id="auth-title" class="text-sm font-extrabold"></h3>
+      </div>
+      <button type="button" aria-label="Fechar" onclick="fecharModalAutorizar()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold">✕</button>
+    </div>
+    <div class="p-4 space-y-3 text-xs">
+      <input type="hidden" id="auth-req-id" />
+      <div>
+        <label for="auth-role" class="block font-semibold text-gray-600 uppercase mb-1">Perfil</label>
+        <select id="auth-role" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-xs bg-white">
+          <option value="gestor">Gestor Operacional</option>
+          <option value="financeiro">Financeiro / Fiscal</option>
+          <option value="visualizador" selected>Visualizador Restrito</option>
+        </select>
+      </div>
+      <div class="space-y-2">
+        <div class="font-bold text-gray-600 uppercase">Módulos permitidos</div>
+        <div class="flex flex-wrap gap-3">
+          <label class="inline-flex items-center gap-1.5"><input type="checkbox" name="auth-tab" value="visao-geral" checked /> Visão Geral</label>
+          <label class="inline-flex items-center gap-1.5"><input type="checkbox" name="auth-tab" value="fazendas" checked /> Fazendas & Talhões</label>
+          <label class="inline-flex items-center gap-1.5"><input type="checkbox" name="auth-tab" value="equipe" /> Equipe & RH</label>
+          <label class="inline-flex items-center gap-1.5"><input type="checkbox" name="auth-tab" value="financeiro" /> Financeiro & Pagamentos</label>
+          <label class="inline-flex items-center gap-1.5"><input type="checkbox" name="auth-tab" value="notas-fiscais" /> Notas Fiscais</label>
+        </div>
+      </div>
+      <div id="auth-feedback" class="hidden font-semibold rounded-lg p-2.5"></div>
+      <div class="flex justify-end gap-2 pt-1">
+        <button type="button" onclick="fecharModalAutorizar()" class="px-3.5 py-2 rounded-xl border border-gray-300 text-gray-700 font-semibold">Cancelar</button>
+        <button type="button" onclick="confirmarAutorizacao()" class="px-4 py-2 rounded-xl bg-[#123524] text-white font-bold">Autorizar acesso</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- ==================== MODAL ALTERAR PRÓPRIA SENHA ==================== -->
 <div id="change-pass-modal" class="fixed inset-0 z-50 hidden bg-black/50 flex items-center justify-center p-4">
   <div class="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl border border-[#2C6B4D]">
@@ -972,6 +1047,16 @@ import { getFirestore, doc, setDoc, deleteDoc, collection, onSnapshot } from "ht
 // ============================================================================
 // INTEGRAÇÃO OPCIONAL COM NUVEM (QUANDO CONFIGURADA PELO AMBIENTE)
 // ============================================================================
+// Se for usar a nuvem fora do ambiente que já fornece a configuração, cole aqui o
+// objeto firebaseConfig do seu projeto Firebase (apiKey, authDomain, projectId...).
+const FIREBASE_CONFIG_JRL = {
+  apiKey: "AIzaSyD24BhGqmBFOh4rgLfuAkqkVcEW-IvBqzY",
+  authDomain: "fazendas-jrl.firebaseapp.com",
+  projectId: "fazendas-jrl",
+  storageBucket: "fazendas-jrl.firebasestorage.app",
+  messagingSenderId: "655041301455",
+  appId: "1:655041301455:web:ad5e9b6e0c1ca103d7a0ba"
+};
 const appId = typeof __app_id !== "undefined" ? __app_id : "fazendas-jrl-app";
 let cloudDb = null;
 let cloudAuth = null;
@@ -980,8 +1065,10 @@ let cloudUsersList = null;
 
 async function iniciarNuvemTempoReal() {
   try {
-    if (typeof __firebase_config === "undefined" || !__firebase_config) return;
-    const firebaseConfig = typeof __firebase_config === "string" ? JSON.parse(__firebase_config) : __firebase_config;
+    const cfgAmbiente = (typeof __firebase_config !== "undefined" && __firebase_config) ? __firebase_config : null;
+    const cfgBruto = cfgAmbiente || FIREBASE_CONFIG_JRL;
+    if (!cfgBruto) return;
+    const firebaseConfig = typeof cfgBruto === "string" ? JSON.parse(cfgBruto) : cfgBruto;
     const app = initializeApp(firebaseConfig);
     cloudAuth = getAuth(app);
     cloudDb = getFirestore(app);
@@ -1049,7 +1136,50 @@ window.getCloudUsersCache = function() {
   return cloudUsersList;
 };
 
-iniciarNuvemTempoReal();
+// ---------- Solicitações de acesso (coleção jrl_requests) ----------
+window.enviarSolicitacaoNuvem = async function(req) {
+  try {
+    await window.cloudReadyPromise;
+    if (!cloudReady || !cloudDb || !cloudAuth?.currentUser) return false;
+    const ref = doc(cloudDb, "artifacts", appId, "public", "data", "jrl_requests", req.id);
+    await setDoc(ref, req);
+    return true;
+  } catch (e) {
+    console.warn("Falha ao enviar solicitação:", e);
+    return false;
+  }
+};
+
+window.removerSolicitacaoNuvem = async function(id) {
+  try {
+    if (!cloudReady || !cloudDb || !cloudAuth?.currentUser || !id) return;
+    await deleteDoc(doc(cloudDb, "artifacts", appId, "public", "data", "jrl_requests", id));
+  } catch (e) {
+    console.warn("Falha ao remover solicitação:", e);
+  }
+};
+
+let solicUnsub = null;
+window.iniciarMonitorSolicitacoes = async function() {
+  try {
+    await window.cloudReadyPromise;
+    if (!cloudReady || solicUnsub) {
+      if (typeof window.setSolicitacoesNuvem === "function") window.setSolicitacoesNuvem(null);
+      return;
+    }
+    const col = collection(cloudDb, "artifacts", appId, "public", "data", "jrl_requests");
+    solicUnsub = onSnapshot(col, (snap) => {
+      const lista = [];
+      snap.forEach(d => { const v = d.data(); if (v && v.login && v.hash) lista.push(v); });
+      if (typeof window.setSolicitacoesNuvem === "function") window.setSolicitacoesNuvem(lista);
+    }, (err) => console.warn("Monitoramento de solicitações:", err));
+  } catch (e) {
+    console.warn("Monitor de solicitações:", e);
+  }
+};
+window.nuvemAtiva = function() { return cloudReady; };
+
+window.cloudReadyPromise = iniciarNuvemTempoReal();
 </script>
 
 <script>
@@ -1236,7 +1366,7 @@ async function processarLogin(e) {
     const found = users.find(u => u.login.toLowerCase() === login);
     if (!found) {
       if (errEl) {
-        errEl.textContent = "Usuário ou senha incorretos.";
+        errEl.textContent = "Usuário ou senha incorretos, ou o acesso ainda não foi autorizado pelo administrador.";
         errEl.classList.remove("hidden");
       }
       return;
@@ -1289,6 +1419,10 @@ function entrarNoApp() {
   requestAnimationFrame(() => {
     atualizarTodaInterface();
     renderTabelaUsuarios();
+    if (currentUser.role === "master" && typeof window.iniciarMonitorSolicitacoes === "function") {
+      window.iniciarMonitorSolicitacoes();
+      renderSolicitacoes();
+    }
     setTimeout(() => {
       executarAtualizacaoCompleta(false, false);
     }, 150);
@@ -3527,45 +3661,211 @@ function renderDiagnosticoFontes() {
   `).join("");
 }
 
-async function processarNovoUsuario(e) {
+// ============================================================================
+// SOLICITAÇÃO DE ACESSO (a pessoa pede, o administrador só autoriza)
+// ============================================================================
+const REQ_STORAGE_KEY = "jrl_sec_requests_v1";
+let solicitacoesNuvem = null;
+let solicitacoesLocais = [];
+try { solicitacoesLocais = JSON.parse(localStorage.getItem(REQ_STORAGE_KEY) || "[]"); } catch (e) {}
+if (!Array.isArray(solicitacoesLocais)) solicitacoesLocais = [];
+
+function salvarSolicitacoesLocais() {
+  try { localStorage.setItem(REQ_STORAGE_KEY, JSON.stringify(solicitacoesLocais)); } catch (e) {}
+}
+function escSolic(t) {
+  return String(t == null ? "" : t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function boxFeedback(el, msg, ok) {
+  if (!el) return;
+  el.textContent = msg;
+  el.className = "font-semibold rounded-lg p-2.5 " + (ok ? "text-emerald-800 bg-emerald-50 border border-emerald-200" : "text-red-700 bg-red-50 border border-red-200");
+  el.classList.remove("hidden");
+}
+function listaSolicitacoesPendentes() {
+  const mapa = new Map();
+  (solicitacoesLocais || []).forEach(r => mapa.set(r.id, r));
+  (solicitacoesNuvem || []).forEach(r => mapa.set(r.id, r));
+  return Array.from(mapa.values()).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+}
+window.setSolicitacoesNuvem = function(lista) {
+  solicitacoesNuvem = Array.isArray(lista) ? lista : (lista === null ? null : []);
+  renderSolicitacoes();
+};
+
+function abrirModalSolicitarAcesso() {
+  const f = document.getElementById("form-solicitar-acesso");
+  if (f) f.reset();
+  ["rq-feedback", "rq-code-box"].forEach(id => document.getElementById(id)?.classList.add("hidden"));
+  const btn = document.getElementById("rq-submit");
+  if (btn) { btn.disabled = false; btn.classList.remove("hidden"); }
+  document.getElementById("request-access-modal").classList.remove("hidden");
+}
+function fecharModalSolicitarAcesso() {
+  document.getElementById("request-access-modal").classList.add("hidden");
+}
+async function copiarCodigoSolicitacao() {
+  const ta = document.getElementById("rq-code");
+  if (!ta) return;
+  try { await navigator.clipboard.writeText(ta.value); }
+  catch (e) { ta.select(); document.execCommand("copy"); }
+  boxFeedback(document.getElementById("rq-feedback"), "Código copiado! Envie para o administrador.", true);
+}
+
+async function processarSolicitacaoAcesso(e) {
   e.preventDefault();
-  if (!currentUser || currentUser.role !== "master") return;
-  const name = document.getElementById("new-user-name").value.trim();
-  const login = document.getElementById("new-user-login").value.trim().toLowerCase();
-  const pass = document.getElementById("new-user-pass").value;
-  const role = document.getElementById("new-user-role").value;
-  const tabs = Array.from(document.querySelectorAll('input[name="perm-tab"]:checked')).map(c => c.value);
-  const fb = document.getElementById("user-save-feedback");
+  const fb = document.getElementById("rq-feedback");
+  const name = document.getElementById("rq-name").value.trim();
+  const funcao = document.getElementById("rq-funcao").value.trim();
+  const setor = document.getElementById("rq-setor").value.trim();
+  const phone = document.getElementById("rq-phone").value.trim();
+  const login = document.getElementById("rq-login").value.trim().toLowerCase();
+  const pass = document.getElementById("rq-pass").value;
+  const pass2 = document.getElementById("rq-pass2").value;
+
+  if (!/^[a-z0-9_.-]{3,30}$/.test(login)) {
+    boxFeedback(fb, "Usuário inválido: use de 3 a 30 letras minúsculas, números, ponto, hífen ou _ (sem espaço ou acento).", false);
+    return;
+  }
+  if (pass.length < 4) { boxFeedback(fb, "A senha deve ter pelo menos 4 caracteres.", false); return; }
+  if (pass !== pass2) { boxFeedback(fb, "As senhas não conferem.", false); return; }
 
   const users = await initAuthStore();
   if (users.some(u => u.login.toLowerCase() === login)) {
-    if (fb) {
-      fb.textContent = "Este login já está em uso. Escolha outro nome de usuário.";
-      fb.className = "sm:col-span-2 md:col-span-4 text-xs font-semibold text-red-700 bg-red-50 border border-red-200 rounded-lg p-2.5";
-      fb.classList.remove("hidden");
-    }
+    boxFeedback(fb, "Este usuário já existe. Escolha outro nome de usuário.", false);
     return;
   }
 
+  const btn = document.getElementById("rq-submit");
+  if (btn) btn.disabled = true;
   const salt = "JRL_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8);
   const hash = await sha256Hex(salt + pass);
-  const novoUsuarioObj = { id: "usr_" + Date.now(), name, login, role, salt, hash, tabs };
-  users.push(novoUsuarioObj);
+  const req = {
+    id: "req_" + login.replace(/[^a-z0-9_-]/g, "_") + "_" + Date.now().toString(36),
+    name, funcao, setor, phone, login, salt, hash,
+    status: "pendente", createdAt: Date.now()
+  };
+
+  const enviado = typeof window.enviarSolicitacaoNuvem === "function" ? await window.enviarSolicitacaoNuvem(req) : false;
+  if (enviado) {
+    boxFeedback(fb, "Solicitação enviada! Aguarde o administrador autorizar seu acesso. Depois é só entrar com o usuário e a senha que você escolheu.", true);
+    if (btn) btn.classList.add("hidden");
+  } else {
+    const codigo = btoa(unescape(encodeURIComponent(JSON.stringify(req))));
+    document.getElementById("rq-code").value = codigo;
+    document.getElementById("rq-code-box").classList.remove("hidden");
+    boxFeedback(fb, "Não foi possível enviar automaticamente. Copie o código abaixo e envie ao administrador (por exemplo, pelo WhatsApp).", false);
+    if (btn) btn.classList.add("hidden");
+  }
+}
+
+async function importarCodigoSolicitacao() {
+  const ta = document.getElementById("solic-import-code");
+  const fb = document.getElementById("user-save-feedback");
+  try {
+    const req = JSON.parse(decodeURIComponent(escape(atob((ta.value || "").trim()))));
+    if (!req || !req.id || !req.login || !req.hash || !req.salt || !req.name) throw new Error("inválido");
+    req.status = "pendente";
+    solicitacoesLocais = solicitacoesLocais.filter(r => r.id !== req.id);
+    solicitacoesLocais.push(req);
+    salvarSolicitacoesLocais();
+    ta.value = "";
+    renderSolicitacoes();
+    boxFeedback(fb, `Solicitação de ${req.name} adicionada à lista.`, true);
+  } catch (e) {
+    boxFeedback(fb, "Código de solicitação inválido.", false);
+  }
+}
+
+function renderSolicitacoes() {
+  const box = document.getElementById("lista-solicitacoes");
+  const lista = listaSolicitacoesPendentes();
+  const cnt = document.getElementById("solic-count");
+  if (cnt) cnt.textContent = String(lista.length);
+  const badge = document.getElementById("badge-solicitacoes");
+  if (badge) {
+    badge.textContent = String(lista.length);
+    badge.classList.toggle("hidden", lista.length === 0);
+  }
+  const st = document.getElementById("solic-cloud-status");
+  if (st) {
+    const ativa = typeof window.nuvemAtiva === "function" && window.nuvemAtiva();
+    st.textContent = ativa ? "● Recebendo solicitações em tempo real" : "○ Nuvem não configurada: só chegam solicitações coladas por código";
+    st.className = "text-[11px] font-semibold " + (ativa ? "text-emerald-700" : "text-amber-700");
+  }
+  if (!box) return;
+  if (!lista.length) {
+    box.innerHTML = '<div class="text-xs text-gray-500 bg-white rounded-lg border border-gray-200 p-3">Nenhuma solicitação pendente.</div>';
+    return;
+  }
+  box.innerHTML = lista.map(r => `
+    <div class="bg-white rounded-xl border border-gray-200 p-3 flex flex-wrap items-center justify-between gap-3 text-xs">
+      <div class="space-y-0.5">
+        <div class="font-bold text-[#123524] text-sm">${escSolic(r.name)}</div>
+        <div class="text-gray-600"><span class="font-mono">${escSolic(r.login)}</span> · ${escSolic(r.funcao)} · ${escSolic(r.setor)}</div>
+        <div class="text-gray-500">${escSolic(r.phone)} · pedido em ${r.createdAt ? new Date(r.createdAt).toLocaleString("pt-BR") : "-"}</div>
+      </div>
+      <div class="flex gap-2">
+        <button type="button" onclick="abrirModalAutorizar('${escSolic(r.id)}')" class="px-3 py-2 rounded-lg bg-[#123524] hover:bg-[#1B4D36] text-white font-semibold">Autorizar</button>
+        <button type="button" onclick="recusarSolicitacao('${escSolic(r.id)}')" class="px-3 py-2 rounded-lg border border-red-300 text-red-700 hover:bg-red-50 font-semibold">Recusar</button>
+      </div>
+    </div>
+  `).join("");
+}
+
+function abrirModalAutorizar(id) {
+  const r = listaSolicitacoesPendentes().find(x => x.id === id);
+  if (!r) return;
+  document.getElementById("auth-req-id").value = id;
+  document.getElementById("auth-title").textContent = `${r.name} (${r.login})`;
+  document.getElementById("auth-feedback").classList.add("hidden");
+  document.getElementById("authorize-modal").classList.remove("hidden");
+}
+function fecharModalAutorizar() {
+  document.getElementById("authorize-modal").classList.add("hidden");
+}
+
+async function removerSolicitacaoPorId(id) {
+  solicitacoesLocais = solicitacoesLocais.filter(r => r.id !== id);
+  salvarSolicitacoesLocais();
+  if (Array.isArray(solicitacoesNuvem)) solicitacoesNuvem = solicitacoesNuvem.filter(r => r.id !== id);
+  if (typeof window.removerSolicitacaoNuvem === "function") await window.removerSolicitacaoNuvem(id);
+  renderSolicitacoes();
+}
+
+async function recusarSolicitacao(id) {
+  if (!currentUser || currentUser.role !== "master") return;
+  const r = listaSolicitacoesPendentes().find(x => x.id === id);
+  if (!r || !confirm(`Recusar a solicitação de ${r.name}?`)) return;
+  await removerSolicitacaoPorId(id);
+}
+
+async function confirmarAutorizacao() {
+  if (!currentUser || currentUser.role !== "master") return;
+  const fb = document.getElementById("auth-feedback");
+  const id = document.getElementById("auth-req-id").value;
+  const r = listaSolicitacoesPendentes().find(x => x.id === id);
+  if (!r) { boxFeedback(fb, "Solicitação não encontrada.", false); return; }
+  const role = document.getElementById("auth-role").value;
+  const tabs = Array.from(document.querySelectorAll('input[name="auth-tab"]:checked')).map(c => c.value);
+  if (!tabs.length) { boxFeedback(fb, "Marque pelo menos um módulo.", false); return; }
+
+  const users = await initAuthStore();
+  if (users.some(u => u.login.toLowerCase() === String(r.login).toLowerCase())) {
+    boxFeedback(fb, "Já existe um usuário com este login. Recuse esta solicitação.", false);
+    return;
+  }
+  const novo = {
+    id: "usr_" + Date.now(), name: r.name, login: String(r.login).toLowerCase(), role,
+    salt: r.salt, hash: r.hash, tabs, funcao: r.funcao || "", setor: r.setor || "", phone: r.phone || ""
+  };
+  users.push(novo);
   salvarUsuariosPersistente(users);
-  if (typeof window.gravarUsuarioNuvem === "function") {
-    await window.gravarUsuarioNuvem(novoUsuarioObj);
-  }
-
-  await executarAtualizacaoCompleta(false, true);
-
-  e.target.reset();
+  if (typeof window.gravarUsuarioNuvem === "function") await window.gravarUsuarioNuvem(novo);
+  await removerSolicitacaoPorId(id);
+  fecharModalAutorizar();
   await renderTabelaUsuarios();
-
-  if (fb) {
-    fb.textContent = `Usuário "${name}" (${login}) cadastrado com sucesso!`;
-    fb.className = "sm:col-span-2 md:col-span-4 text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg p-2.5";
-    fb.classList.remove("hidden");
-  }
+  boxFeedback(document.getElementById("user-save-feedback"), `Acesso de ${novo.name} (${novo.login}) autorizado! Já pode entrar com a senha que escolheu.`, true);
 }
 
 async function removerUsuario(id) {
@@ -3652,7 +3952,7 @@ async function renderTabelaUsuarios() {
   if (!tbody) return;
   tbody.innerHTML = users.map(u => `
     <tr>
-      <td class="py-2.5 px-3 font-bold text-[#123524]">${u.name}</td>
+      <td class="py-2.5 px-3 font-bold text-[#123524]">${u.name}${u.funcao ? `<div class="text-[10px] font-normal text-gray-500">${u.funcao}${u.setor ? " · " + u.setor : ""}</div>` : ""}</td>
       <td class="py-2.5 px-3 font-mono">${u.login}</td>
       <td class="py-2.5 px-3 uppercase font-semibold">${u.role}</td>
       <td class="py-2.5 px-3 text-gray-600">${(u.tabs || []).join(", ")}</td>
@@ -3937,8 +4237,8 @@ function inicializarEventos() {
   const loginForm = document.getElementById("login-form");
   if (loginForm) loginForm.addEventListener("submit", processarLogin);
 
-  const novoUserForm = document.getElementById("form-novo-usuario");
-  if (novoUserForm) novoUserForm.addEventListener("submit", processarNovoUsuario);
+  const solicForm = document.getElementById("form-solicitar-acesso");
+  if (solicForm) solicForm.addEventListener("submit", processarSolicitacaoAcesso);
 
   const changePassForm = document.getElementById("form-alterar-senha");
   if (changePassForm) changePassForm.addEventListener("submit", processarAlteracaoPropriaSenha);
