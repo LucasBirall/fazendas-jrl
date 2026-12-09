@@ -9,6 +9,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  /* 1. VISUAL / ESTILOS */
   <style>
     :root {
       --jrl-forest: #123524;
@@ -156,7 +158,6 @@
 
       <!-- ==================== TAB 1: VISÃO GERAL INTERATIVA ==================== -->
       <section id="tab-visao-geral" class="tab-panel space-y-6">
-        <!-- Barra Única de Filtro Global (Inicia no Ano Atual + Todos os Anos / Mês / Todos os Meses) -->
         <div class="card-jrl p-4 flex flex-wrap items-center justify-between gap-4 bg-gradient-to-r from-white to-[#FBF6E9]/50">
           <div class="flex items-center gap-3 min-w-0">
             <div class="w-9 h-9 rounded-xl bg-[#123524] text-[#E5B94C] flex items-center justify-center font-bold text-sm shrink-0">📅</div>
@@ -176,18 +177,10 @@
               <label for="vg-filtro-mes" class="text-[11px] font-bold text-gray-600 uppercase">Mês:</label>
               <select id="vg-filtro-mes" onchange="aplicarFiltroVisaoGeral()" class="px-3 py-2 rounded-xl border border-gray-300 text-xs font-bold text-[#123524] bg-white focus:outline-none focus:border-[#123524]">
                 <option value="ALL">Todos os Meses</option>
-                <option value="01">Janeiro</option>
-                <option value="02">Fevereiro</option>
-                <option value="03">Março</option>
-                <option value="04">Abril</option>
-                <option value="05">Maio</option>
-                <option value="06">Junho</option>
-                <option value="07">Julho</option>
-                <option value="08">Agosto</option>
-                <option value="09">Setembro</option>
-                <option value="10">Outubro</option>
-                <option value="11">Novembro</option>
-                <option value="12">Dezembro</option>
+                <option value="01">Janeiro</option><option value="02">Fevereiro</option><option value="03">Março</option>
+                <option value="04">Abril</option><option value="05">Maio</option><option value="06">Junho</option>
+                <option value="07">Julho</option><option value="08">Agosto</option><option value="09">Setembro</option>
+                <option value="10">Outubro</option><option value="11">Novembro</option><option value="12">Dezembro</option>
               </select>
             </div>
             <button id="vg-btn-ano-atual" type="button" onclick="resetarFiltroVisaoGeral()" class="px-3 py-2 rounded-xl border border-[#B8860B]/40 bg-[#FBF6E9] hover:bg-[#F5EBC8] text-[#9A7009] text-xs font-bold transition">
@@ -196,7 +189,7 @@
           </div>
         </div>
 
-        <!-- 5 Cards KPI Clicáveis (Tipografia Ajustada para Não Ultrapassar as Caixinhas) -->
+        <!-- 5 Cards KPI Clicáveis -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
           <div onclick="abrirRelatorioUnidadesModal()" class="card-jrl kpi-clickable p-3.5 group min-w-0">
             <div class="flex items-center justify-between gap-1">
@@ -256,7 +249,7 @@
           <div id="vg-unidades-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3"></div>
         </div>
 
-        <!-- Gráficos Individuais de Cada Módulo (Sem Histórico Semanal e Sem Gráfico de Área) -->
+        <!-- Gráficos Individuais de Cada Módulo -->
         <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
           <div onclick="navegarParaAba('fazendas')" class="card-jrl kpi-clickable p-5">
             <div class="flex items-center justify-between mb-1">
@@ -343,8 +336,8 @@
         <div class="card-jrl p-5">
           <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
             <div>
-              <h3 class="text-base font-bold text-[#123524]">Quadro de Colaboradores & Vínculo Semanal</h3>
-              <p class="text-xs text-gray-500">Clique no nome de qualquer colaborador para abrir o extrato detalhado de diárias, horas extras e pagamentos</p>
+              <h3 class="text-base font-bold text-[#123524]">Quadro de Colaboradores, Pagamentos & Notas Fiscais (Recibos AV)</h3>
+              <p class="text-xs text-gray-500">Clique no nome de qualquer colaborador para escolher entre <strong>Recibos Pagos</strong> e <strong>Notas Fiscais Geradas</strong></p>
             </div>
             <div class="flex flex-wrap gap-2">
               <select id="filtro-equipe-fazenda" onchange="equipePage=1; renderEquipe()" class="px-3 py-2 rounded-xl border border-gray-300 text-xs bg-white">
@@ -362,6 +355,7 @@
                   <th class="py-3 px-3">Cargo / Função</th>
                   <th class="py-3 px-3">Centro de Custo</th>
                   <th class="py-3 px-3 text-center">Lançamentos</th>
+                  <th class="py-3 px-3 text-center">Notas Fiscais</th>
                   <th class="py-3 px-3 text-right">Total Recebido</th>
                 </tr>
               </thead>
@@ -374,7 +368,6 @@
 
       <!-- ==================== TAB 4: FINANCEIRO & PAGAMENTOS ==================== -->
       <section id="tab-financeiro" class="tab-panel hidden space-y-6">
-        <!-- Calendário Interativo em Largura Total -->
         <div class="card-jrl p-5">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
             <div>
@@ -388,7 +381,6 @@
           <div id="calendario-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5"></div>
         </div>
 
-        <!-- Painel Detalhado do Dia Selecionado -->
         <div class="card-jrl overflow-hidden">
           <div class="bg-[#123524] text-white p-5 flex flex-wrap items-center justify-between gap-4">
             <div>
@@ -406,7 +398,6 @@
           </div>
 
           <div class="p-5 space-y-5">
-            <!-- KPIs do Dia -->
             <div class="grid grid-cols-2 md:grid-cols-6 gap-3">
               <div class="rounded-xl bg-[#123524] text-white p-3.5">
                 <div class="text-[11px] uppercase text-emerald-200">Total Pago Real</div>
@@ -440,10 +431,7 @@
               </div>
             </div>
 
-            <!-- Barra de Resumo -->
             <div id="dia-conciliacao-bar" class="rounded-xl bg-amber-50 border border-amber-200 p-3 text-xs flex flex-wrap items-center justify-between gap-2 text-amber-950"></div>
-
-            <!-- Acordeão de Fazendas Minimizadas com Botão (+) -->
             <div class="space-y-2.5" id="acordeao-fazendas-pagamentos"></div>
           </div>
         </div>
@@ -455,7 +443,7 @@
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h3 class="text-base font-bold text-[#123524]">Controle de Notas Fiscais, Boletos & Relatório Anual / Mensal</h3>
-              <p class="text-xs text-gray-500">Com data de emissão, data de vencimento e número do documento (NF / Boleto / Recibo)</p>
+              <p class="text-xs text-gray-500">Com data de emissão, data de vencimento e número do documento (NF / Boleto / Recibo AV)</p>
             </div>
             <div class="flex flex-wrap gap-2 no-print">
               <select id="nf-filtro-ano" onchange="nfPage=1; renderNotasFiscais()" class="px-3 py-2 rounded-xl border border-gray-300 text-xs bg-white font-semibold">
@@ -476,7 +464,6 @@
             </div>
           </div>
 
-          <!-- KPIs Notas Fiscais -->
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div class="rounded-xl bg-[#123524] text-white p-4">
               <div class="text-xs uppercase text-emerald-200">Valor Total no Período</div>
@@ -492,13 +479,11 @@
             </div>
           </div>
 
-          <!-- Resumo Mensal -->
           <div>
             <h4 class="text-xs font-bold uppercase text-gray-600 mb-2">Resumo Consolidado por Mês (Clique no mês para filtrar)</h4>
             <div id="nf-resumo-mensal" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-2.5"></div>
           </div>
 
-          <!-- Tabela de Notas Fiscais -->
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs">
               <thead>
@@ -506,7 +491,7 @@
                   <th class="py-3 px-3">Data Emissão</th>
                   <th class="py-3 px-3">Data Vencimento</th>
                   <th class="py-3 px-3">Nº Documento (NF / Boleto)</th>
-                  <th class="py-3 px-3">Fornecedor</th>
+                  <th class="py-3 px-3">Fornecedor / Favorecido</th>
                   <th class="py-3 px-3">Fazenda / Destino</th>
                   <th class="py-3 px-3">Descrição / Categoria</th>
                   <th class="py-3 px-3 text-right">Valor (R$)</th>
@@ -521,7 +506,6 @@
 
       <!-- ==================== TAB 6: SUPRIMENTOS & COMPRAS ==================== -->
       <section id="tab-suprimentos" class="tab-panel hidden space-y-6">
-        <!-- Gráficos de Consumo por Fazenda -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div class="card-jrl p-5">
             <h3 class="text-sm font-bold text-[#123524] mb-1">Consumo de Suprimentos por Fazenda (Quantidade de Itens)</h3>
@@ -535,7 +519,6 @@
           </div>
         </div>
 
-        <!-- Pedidos Agrupados + Pesquisa de Todos os Itens Comprados -->
         <div class="card-jrl p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
@@ -550,7 +533,6 @@
             </div>
           </div>
 
-          <!-- Cards de Pedidos Consolidados -->
           <div>
             <h4 class="text-xs font-bold uppercase text-gray-500 mb-2">Pedidos / Solicitações Agrupadas (Clique no pedido para filtrar seus itens)</h4>
             <div id="sup-pedidos-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
@@ -575,10 +557,9 @@
         </div>
       </section>
 
-      <!-- ==================== TAB 7: SOLICITAR COMPRA (INTEGRAÇÃO GOOGLE FORMS) ==================== -->
+      <!-- ==================== TAB 7: SOLICITAR COMPRA ==================== -->
       <section id="tab-solicitar-compra" class="tab-panel hidden space-y-6">
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <!-- Formulário Rápido no Portal que envia / preenche o Google Forms -->
           <div class="card-jrl p-5 space-y-4">
             <div>
               <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#B8860B] text-white uppercase">Integração Oficial</span>
@@ -636,7 +617,6 @@
             </div>
           </div>
 
-          <!-- Formulário Oficial Incorporado -->
           <div class="card-jrl overflow-hidden lg:col-span-2 flex flex-col min-h-[720px]">
             <div class="bg-[#123524] text-white px-5 py-3.5 flex items-center justify-between">
               <div>
@@ -670,7 +650,6 @@
           <div id="monitor-report-list" class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs"></div>
         </div>
 
-        <!-- Gestão de Usuários e Permissões (RBAC) -->
         <div class="card-jrl p-5 space-y-5">
           <div>
             <h3 class="text-base font-bold text-[#123524]">Gestão de Usuários & Controle de Acesso (Master)</h3>
@@ -738,62 +717,115 @@
   </main>
 </div>
 
-<!-- ==================== MODAL FICHA INDIVIDUAL DO COLABORADOR ==================== -->
+<!-- ==================== MODAL FICHA INDIVIDUAL DO COLABORADOR (2 OPÇÕES) ==================== -->
 <div id="ficha-modal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
   <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
     <div class="bg-[#123524] text-white p-5 flex items-center justify-between">
       <div>
-        <span class="text-[11px] uppercase tracking-wider text-amber-300 font-bold">Extrato Individual de Pagamentos</span>
+        <span class="text-[11px] uppercase tracking-wider text-amber-300 font-bold">Ficha Individual · RH & Financeiro</span>
         <h3 id="ficha-nome" class="text-lg font-extrabold">Nome do Colaborador</h3>
         <p id="ficha-meta" class="text-xs text-emerald-200 mt-0.5">Fazenda · Cargo · Centro de Custo</p>
       </div>
       <div class="flex items-center gap-2 no-print">
-        <button onclick="window.print()" class="px-3 py-1.5 rounded-lg bg-[#B8860B] text-white text-xs font-semibold">Imprimir Recibo</button>
+        <button onclick="window.print()" class="px-3 py-1.5 rounded-lg bg-[#B8860B] text-white text-xs font-semibold">Imprimir</button>
         <button onclick="fecharFichaModal()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold">✕</button>
       </div>
     </div>
+
+    <!-- Seletor das 2 Opções ao Clicar na Pessoa -->
+    <div class="p-4 bg-gray-50 border-b border-gray-200 grid grid-cols-1 sm:grid-cols-2 gap-3 no-print">
+      <button id="btn-ficha-recibos" type="button" onclick="setModoFichaColaborador('recibos')"
+        class="p-3 rounded-xl border-2 text-left transition flex items-center justify-between bg-[#123524] text-white border-[#B8860B]">
+        <div>
+          <div class="text-xs font-extrabold">1. Recibos Pagos (Relatório de Pagamentos)</div>
+          <div id="ficha-sub-recibos" class="text-[11px] text-emerald-200">0 lançamento(s) · R$ 0,00</div>
+        </div>
+        <span class="text-xs font-bold px-2 py-0.5 rounded bg-white/15">Pagamentos</span>
+      </button>
+
+      <button id="btn-ficha-notas" type="button" onclick="setModoFichaColaborador('notas')"
+        class="p-3 rounded-xl border-2 text-left transition flex items-center justify-between bg-white text-[#123524] border-gray-200 hover:border-[#B8860B]">
+        <div>
+          <div class="text-xs font-extrabold">2. Notas Fiscais Geradas (Recibos AV)</div>
+          <div id="ficha-sub-notas" class="text-[11px] text-gray-500">0 nota(s) · R$ 0,00</div>
+        </div>
+        <span class="text-xs font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-900">Recibos AV</span>
+      </button>
+    </div>
+
     <div class="p-5 overflow-y-auto space-y-4">
-      <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs">
-        <div class="p-3 rounded-xl bg-[#123524] text-white">
-          <div class="text-[10px] uppercase text-emerald-200">Total Recebido</div>
-          <div id="ficha-tot-liquido" class="text-base font-extrabold mt-1">R$ 0,00</div>
+      <!-- Conteúdo Opção 1: Recibos Pagos -->
+      <div id="ficha-painel-recibos" class="space-y-4">
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs">
+          <div class="p-3 rounded-xl bg-[#123524] text-white">
+            <div class="text-[10px] uppercase text-emerald-200">Total Líquido Recebido</div>
+            <div id="ficha-tot-liquido" class="text-base font-extrabold mt-1">R$ 0,00</div>
+          </div>
+          <div class="p-3 rounded-xl border border-gray-200">
+            <div class="text-[10px] uppercase text-gray-500">1 - Diárias</div>
+            <div id="ficha-tot-diaria" class="text-base font-bold text-emerald-800 mt-1">R$ 0,00</div>
+          </div>
+          <div class="p-3 rounded-xl border border-gray-200">
+            <div class="text-[10px] uppercase text-gray-500">2 - Hora Extra</div>
+            <div id="ficha-tot-he" class="text-base font-bold text-amber-700 mt-1">R$ 0,00</div>
+          </div>
+          <div class="p-3 rounded-xl border border-gray-200">
+            <div class="text-[10px] uppercase text-gray-500">3 - Produção</div>
+            <div id="ficha-tot-prod" class="text-base font-bold text-blue-800 mt-1">R$ 0,00</div>
+          </div>
+          <div class="p-3 rounded-xl border border-gray-200">
+            <div class="text-[10px] uppercase text-gray-500">4 - Descontos</div>
+            <div id="ficha-tot-desc" class="text-base font-bold text-red-700 mt-1">R$ 0,00</div>
+          </div>
         </div>
-        <div class="p-3 rounded-xl border border-gray-200">
-          <div class="text-[10px] uppercase text-gray-500">1 - Diárias</div>
-          <div id="ficha-tot-diaria" class="text-base font-bold text-emerald-800 mt-1">R$ 0,00</div>
-        </div>
-        <div class="p-3 rounded-xl border border-gray-200">
-          <div class="text-[10px] uppercase text-gray-500">2 - Hora Extra</div>
-          <div id="ficha-tot-he" class="text-base font-bold text-amber-700 mt-1">R$ 0,00</div>
-        </div>
-        <div class="p-3 rounded-xl border border-gray-200">
-          <div class="text-[10px] uppercase text-gray-500">3 - Produção</div>
-          <div id="ficha-tot-prod" class="text-base font-bold text-blue-800 mt-1">R$ 0,00</div>
-        </div>
-        <div class="p-3 rounded-xl border border-gray-200">
-          <div class="text-[10px] uppercase text-gray-500">4 - Descontos</div>
-          <div id="ficha-tot-desc" class="text-base font-bold text-red-700 mt-1">R$ 0,00</div>
-        </div>
+
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="border-b border-gray-200 bg-gray-50 text-gray-500 uppercase">
+              <th class="py-2.5 px-3">Data</th>
+              <th class="py-2.5 px-3">Fazenda / Talhão</th>
+              <th class="py-2.5 px-3">Tipo</th>
+              <th class="py-2.5 px-3">Atividade</th>
+              <th class="py-2.5 px-3 text-right">Qtd × Unit.</th>
+              <th class="py-2.5 px-3 text-right">Valor Pago</th>
+            </tr>
+          </thead>
+          <tbody id="ficha-tbody" class="divide-y divide-gray-100"></tbody>
+        </table>
       </div>
 
-      <table class="w-full text-left border-collapse text-xs">
-        <thead>
-          <tr class="border-b border-gray-200 bg-gray-50 text-gray-500 uppercase">
-            <th class="py-2.5 px-3">Data</th>
-            <th class="py-2.5 px-3">Fazenda / Talhão</th>
-            <th class="py-2.5 px-3">Tipo</th>
-            <th class="py-2.5 px-3">Atividade</th>
-            <th class="py-2.5 px-3 text-right">Qtd × Unit.</th>
-            <th class="py-2.5 px-3 text-right">Valor (R$)</th>
-          </tr>
-        </thead>
-        <tbody id="ficha-tbody" class="divide-y divide-gray-100"></tbody>
-      </table>
+      <!-- Conteúdo Opção 2: Notas Fiscais Geradas (Recibos AV) -->
+      <div id="ficha-painel-notas" class="hidden space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <div class="p-3 rounded-xl bg-[#123524] text-white">
+            <div class="text-[10px] uppercase text-emerald-200">Total em Notas Fiscais / Recibos AV</div>
+            <div id="ficha-nf-total" class="text-lg font-extrabold mt-1">R$ 0,00</div>
+          </div>
+          <div class="p-3 rounded-xl border border-gray-200">
+            <div class="text-[10px] uppercase text-gray-500">Documentos Vinculados</div>
+            <div id="ficha-nf-qtd" class="text-lg font-extrabold text-[#B8860B] mt-1">0</div>
+          </div>
+        </div>
+
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="border-b border-gray-200 bg-gray-50 text-gray-500 uppercase">
+              <th class="py-2.5 px-3">Emissão</th>
+              <th class="py-2.5 px-3">Vencimento</th>
+              <th class="py-2.5 px-3">Nº Documento</th>
+              <th class="py-2.5 px-3">Fazenda</th>
+              <th class="py-2.5 px-3">Descrição / Recibo AV</th>
+              <th class="py-2.5 px-3 text-right">Valor (R$)</th>
+            </tr>
+          </thead>
+          <tbody id="ficha-nf-tbody" class="divide-y divide-gray-100"></tbody>
+        </table>
+      </div>
     </div>
   </div>
 </div>
 
-<!-- ==================== MODAL RELATÓRIO DA UNIDADE / FAZENDA (VISÃO GERAL) ==================== -->
+<!-- ==================== MODAL RELATÓRIO DA UNIDADE / FAZENDA ==================== -->
 <div id="unidade-modal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
   <div class="bg-white rounded-2xl max-w-5xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
     <div class="bg-[#123524] text-white p-5 flex items-center justify-between">
@@ -830,32 +862,7 @@
 </div>
 
 <script>
-// ============================================================================
-// 1. LINKS CSV DIRETOS (SEM CRIPTOGRAFIA)
-// ============================================================================
-const CSV_ENDPOINTS = {
-  pagamentos: "https://docs.google.com/spreadsheets/d/e/2PACX-1vR4rXRTA5UKp6neA7zcyZwTM_FuhxY5DIywqVaDnUvYYRLadb4DdA-7NUpJWMk5DegTOws3lnzvPlXp/pub?gid=353191515&single=true&output=csv",
-  relatorio: "https://docs.google.com/spreadsheets/d/e/2PACX-1vR4rXRTA5UKp6neA7zcyZwTM_FuhxY5DIywqVaDnUvYYRLadb4DdA-7NUpJWMk5DegTOws3lnzvPlXp/pub?gid=980808116&single=true&output=csv",
-  baseDadosPagamentos: "https://docs.google.com/spreadsheets/d/e/2PACX-1vR4rXRTA5UKp6neA7zcyZwTM_FuhxY5DIywqVaDnUvYYRLadb4DdA-7NUpJWMk5DegTOws3lnzvPlXp/pub?gid=1062264854&single=true&output=csv",
-  conferenciaCaixa: "https://docs.google.com/spreadsheets/d/e/2PACX-1vR4rXRTA5UKp6neA7zcyZwTM_FuhxY5DIywqVaDnUvYYRLadb4DdA-7NUpJWMk5DegTOws3lnzvPlXp/pub?gid=424242&single=true&output=csv",
-
-  funcionarios: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQhJUd8sd-EL0H89VM5oHA8Pm0oGt3XhFiAcw1LjFAuOpZ6_aVImKeuYiZMBU74RmQKQhkAMZnQDlQb/pub?gid=0&single=true&output=csv",
-  centroCusto: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQhJUd8sd-EL0H89VM5oHA8Pm0oGt3XhFiAcw1LjFAuOpZ6_aVImKeuYiZMBU74RmQKQhkAMZnQDlQb/pub?gid=1001&single=true&output=csv",
-
-  previsao: "https://docs.google.com/spreadsheets/d/e/2PACX-1vS37uxhpVlifSHaempAbD89aY6UFxsNuVdEy7D-6NGo5VEq1vJOl7KeIJz443BhRNH4Vy69KXSI-4K2/pub?gid=433990614&single=true&output=csv",
-
-  formularioCompras: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQdS6rdexf06dFWoaprXytlgnJ-c3m6tj3HSayMskL8MnFY1WitUaFIqUvPbZZhty-SbhpqTSTKolxe/pub?gid=1574266755&single=true&output=csv",
-  resumoFormulario: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQdS6rdexf06dFWoaprXytlgnJ-c3m6tj3HSayMskL8MnFY1WitUaFIqUvPbZZhty-SbhpqTSTKolxe/pub?gid=0&single=true&output=csv",
-  dashboardConsumo: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQdS6rdexf06dFWoaprXytlgnJ-c3m6tj3HSayMskL8MnFY1WitUaFIqUvPbZZhty-SbhpqTSTKolxe/pub?gid=101&single=true&output=csv",
-
-  notasFiscais: "https://docs.google.com/spreadsheets/d/e/2PACX-1vSGuRQOCNeDjJw4tzSw68xuM7ro0e66wOJmwPoaeY-t1z-TtMgAkeBN6c-ehHLMQQ/pub?gid=1785971113&single=true&output=csv"
-};
-
-const GOOGLE_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSdAAtwHAEsbD4E1jRl-svym_hYhXBXPHw4wZDrs2e0MZszrMQ/viewform";
-
-// ============================================================================
-// 2. AUTENTICAÇÃO SHA-256 + FALLBACK PURO JS
-// ============================================================================
+/* 2. AUTENTICAÇÃO */
 function sha256PureJS(ascii) {
   function rightRotate(value, amount) { return (value >>> amount) | (value << (32 - amount)); }
   const mathPow = Math.pow, maxWord = mathPow(2, 32), lengthProperty = "length";
@@ -1013,9 +1020,23 @@ function navegarParaAba(tabName) {
   }
 }
 
-// ============================================================================
-// 3. BASE ESTRUTURAL DAS 12 UNIDADES & 35 TALHÕES REAIS
-// ============================================================================
+/* 3. DADOS & SINCRONIZAÇÃO */
+const CSV_ENDPOINTS = {
+  pagamentos: "https://docs.google.com/spreadsheets/d/e/2PACX-1vR4rXRTA5UKp6neA7zcyZwTM_FuhxY5DIywqVaDnUvYYRLadb4DdA-7NUpJWMk5DegTOws3lnzvPlXp/pub?gid=353191515&single=true&output=csv",
+  relatorio: "https://docs.google.com/spreadsheets/d/e/2PACX-1vR4rXRTA5UKp6neA7zcyZwTM_FuhxY5DIywqVaDnUvYYRLadb4DdA-7NUpJWMk5DegTOws3lnzvPlXp/pub?gid=980808116&single=true&output=csv",
+  baseDadosPagamentos: "https://docs.google.com/spreadsheets/d/e/2PACX-1vR4rXRTA5UKp6neA7zcyZwTM_FuhxY5DIywqVaDnUvYYRLadb4DdA-7NUpJWMk5DegTOws3lnzvPlXp/pub?gid=1062264854&single=true&output=csv",
+  conferenciaCaixa: "https://docs.google.com/spreadsheets/d/e/2PACX-1vR4rXRTA5UKp6neA7zcyZwTM_FuhxY5DIywqVaDnUvYYRLadb4DdA-7NUpJWMk5DegTOws3lnzvPlXp/pub?gid=424242&single=true&output=csv",
+  funcionarios: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQhJUd8sd-EL0H89VM5oHA8Pm0oGt3XhFiAcw1LjFAuOpZ6_aVImKeuYiZMBU74RmQKQhkAMZnQDlQb/pub?gid=0&single=true&output=csv",
+  centroCusto: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQhJUd8sd-EL0H89VM5oHA8Pm0oGt3XhFiAcw1LjFAuOpZ6_aVImKeuYiZMBU74RmQKQhkAMZnQDlQb/pub?gid=1001&single=true&output=csv",
+  previsao: "https://docs.google.com/spreadsheets/d/e/2PACX-1vS37uxhpVlifSHaempAbD89aY6UFxsNuVdEy7D-6NGo5VEq1vJOl7KeIJz443BhRNH4Vy69KXSI-4K2/pub?gid=433990614&single=true&output=csv",
+  formularioCompras: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQdS6rdexf06dFWoaprXytlgnJ-c3m6tj3HSayMskL8MnFY1WitUaFIqUvPbZZhty-SbhpqTSTKolxe/pub?gid=1574266755&single=true&output=csv",
+  resumoFormulario: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQdS6rdexf06dFWoaprXytlgnJ-c3m6tj3HSayMskL8MnFY1WitUaFIqUvPbZZhty-SbhpqTSTKolxe/pub?gid=0&single=true&output=csv",
+  dashboardConsumo: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQdS6rdexf06dFWoaprXytlgnJ-c3m6tj3HSayMskL8MnFY1WitUaFIqUvPbZZhty-SbhpqTSTKolxe/pub?gid=101&single=true&output=csv",
+  notasFiscais: "https://docs.google.com/spreadsheets/d/e/2PACX-1vSGuRQOCNeDjJw4tzSw68xuM7ro0e66wOJmwPoaeY-t1z-TtMgAkeBN6c-ehHLMQQ/pub?gid=1785971113&single=true&output=csv"
+};
+
+const GOOGLE_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSdAAtwHAEsbD4E1jRl-svym_hYhXBXPHw4wZDrs2e0MZszrMQ/viewform";
+
 const UNIDADES_12 = [
   { nome: "AEROPORTO", tipo: "Fazenda", ha: 67.00 },
   { nome: "ALVORADA 1", tipo: "Fazenda", ha: 207.00 },
@@ -1084,7 +1105,7 @@ let DB = {
 };
 
 let dataSelecionada = "TODAS";
-let fazendasExpandidas = new Set(); // Começa minimizado conforme solicitado (+)
+let fazendasExpandidas = new Set();
 let pedidoSelecionadoSup = "";
 let telemetriaAgente = [];
 let equipePage = 1, nfPage = 1, supPage = 1;
@@ -1145,10 +1166,7 @@ function normalizeDateBR(raw) {
   }
   m = s.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
   if (m) {
-    const y = m[1];
-    const mo = m[2].padStart(2, "0");
-    const d = m[3].padStart(2, "0");
-    return `${d}/${mo}/${y}`;
+    return `${m[3].padStart(2, "0")}/${m[2].padStart(2, "0")}/${m[1]}`;
   }
   return "";
 }
@@ -1204,9 +1222,6 @@ async function fetchCsvDireto(url) {
   throw lastErr || new Error("Falha ao buscar CSV");
 }
 
-// ============================================================================
-// 4. PARSERS CORRIGIDOS (VALORES EXATOS DE PAGAMENTO, VENCIMENTO NF, FORMULÁRIO)
-// ============================================================================
 function extrairPagamentosDeLinhas(rows) {
   if (!rows || !rows.length) return [];
   let headerIdx = -1;
@@ -1215,7 +1230,7 @@ function extrairPagamentosDeLinhas(rows) {
   for (let i = 0; i < Math.min(rows.length, 15); i++) {
     const rNorm = rows[i].map(normStr);
     const idxColab = rNorm.findIndex(c => c.includes("COLABORADOR") || c.includes("FUNCIONARIO") || c === "NOME");
-    const idxData = rNorm.findIndex(c => c.includes("DATA"));
+    const idxData = rNorm.findIndex(c => c.includes("DATA PAGAMENTO") || c.includes("DATA PG") || c.includes("DATA"));
     if (idxColab !== -1 && idxData !== -1) {
       headerIdx = i;
       colMap.data = idxData;
@@ -1232,17 +1247,19 @@ function extrairPagamentosDeLinhas(rows) {
       if (idxQtd !== -1) colMap.qtd = idxQtd;
       const idxTipo = rNorm.findIndex(c => c.includes("TIPO") || c.includes("VERBA"));
       if (idxTipo !== -1) colMap.tipo = idxTipo;
+
+      // Mapeia valor unitário e valor total exatos da tabela principal
       const idxUnit = rNorm.findIndex(c => c.includes("UNIT"));
       if (idxUnit !== -1) colMap.unitario = idxUnit;
 
-      // IMPORTANTE: Prioriza coluna exata "VALOR (R$)" ou "VALOR" ou "VALOR TOTAL" (evita pegar coluna de código/cédula no final)
       let idxVal = rNorm.findIndex(c => c === "VALOR (R$)" || c === "VALOR" || c === "VALOR TOTAL" || c === "VALOR PAGO" || c === "TOTAL");
       if (idxVal === -1) {
         rNorm.forEach((c, idx) => {
-          if (c.includes("VALOR") && !c.includes("UNIT")) idxVal = idx;
+          if (c.includes("VALOR") && !c.includes("UNIT") && idx < 15) idxVal = idx;
         });
       }
       if (idxVal !== -1) colMap.valor = idxVal;
+
       const idxObs = rNorm.findIndex(c => c.includes("OBS") || c.includes("REFERENTE"));
       if (idxObs !== -1) colMap.obs = idxObs;
       break;
@@ -1276,21 +1293,26 @@ function extrairPagamentosDeLinhas(rows) {
       nColab.includes("RELACAO DE FUNCIONARIOS")
     ) continue;
 
-    const qtd = parseBRL(r[colMap.qtd]) || 1;
-    const unitario = parseBRL(r[colMap.unitario]);
+    const qtdRaw = parseBRL(r[colMap.qtd]);
+    const qtd = qtdRaw !== 0 ? qtdRaw : 1;
+    let unitario = parseBRL(r[colMap.unitario]);
     let valor = parseBRL(r[colMap.valor]);
 
-    // Se a coluna de valor vier zerada ou inconsistente, calcula qtd * unitario
-    if (valor === 0 && unitario > 0) {
+    // Garante coerência entre Qtd, Valor Unitário e Valor Pago
+    if (valor === 0 && unitario !== 0) {
       valor = qtd * unitario;
-    }
-    // Se ainda 0, procura a PRIMEIRA coluna com "R$" após o colaborador
-    if (valor === 0) {
-      for (let c = colMap.colab + 1; c < r.length; c++) {
+    } else if (unitario === 0 && valor !== 0 && qtd !== 0) {
+      unitario = Math.abs(valor) / Math.abs(qtd);
+    } else if (valor === 0) {
+      for (let c = colMap.colab + 1; c < Math.min(r.length, 13); c++) {
         const cell = String(r[c] || "").trim();
         if (cell.includes("R$") || /^\d{1,3}(\.\d{3})*,\d{2}$/.test(cell) || /^\d+,\d{2}$/.test(cell)) {
           const vTry = parseBRL(cell);
-          if (vTry !== 0) { valor = vTry; break; }
+          if (vTry !== 0) {
+            valor = vTry;
+            if (unitario === 0 && qtd !== 0) unitario = Math.abs(valor) / Math.abs(qtd);
+            break;
+          }
         }
       }
     }
@@ -1306,7 +1328,7 @@ function extrairPagamentosDeLinhas(rows) {
       cultivo: (r[colMap.cultivo] || "-").trim(),
       qtd,
       tipo: (r[colMap.tipo] || "1 - DIÁRIA").trim(),
-      unitario,
+      unitario: Math.abs(unitario),
       valor,
       obs: (r[colMap.obs] || "").trim()
     });
@@ -1314,6 +1336,362 @@ function extrairPagamentosDeLinhas(rows) {
   return result;
 }
 
+function extrairComprasFormulario(rows, origemLabel) {
+  if (!rows || rows.length < 2) return [];
+  const header = rows[0].map(normStr);
+  const idxData = header.findIndex(c => c.includes("CARIMBO") || c.includes("DATA") || c.includes("HORA"));
+  const idxFaz = header.findIndex(c => c.includes("FAZENDA") || c.includes("UNIDADE") || c.includes("SITIO") || c.includes("DESTINO"));
+  const idxSolic = header.findIndex(c => c.includes("SOLICITANTE") || c.includes("NOME") || c.includes("RESPONSAVEL"));
+  const idxObs = header.findIndex(c => c.includes("OBS") || c.includes("JUSTIFICATIVA") || c.includes("URGENCIA"));
+  const idxItemUnico = header.findIndex(c => c === "ITEM" || c === "PRODUTO" || c.includes("DESCRICAO") || c.includes("MATERIAL"));
+  const idxQtdUnica = header.findIndex(c => c === "QTD" || c.includes("QUANTIDADE"));
+
+  const itens = [];
+  for (let i = 1; i < rows.length; i++) {
+    const r = rows[i];
+    if (!r || r.length < 2) continue;
+
+    const dt = idxData !== -1 ? (normalizeDateBR(r[idxData]) || r[idxData].split(" ")[0] || `Pedido #${i}`) : `Pedido #${i}`;
+    const fazenda = idxFaz !== -1 ? canonFazenda(r[idxFaz]) : canonFazenda(r[1] || r[0]);
+    const solicitante = idxSolic !== -1 ? (r[idxSolic] || "").trim() : "";
+    const obsBase = idxObs !== -1 ? (r[idxObs] || "").trim() : "";
+    const pedidoId = `${dt} · ${fazenda}${solicitante ? " (" + solicitante + ")" : ""}`;
+
+    if (idxItemUnico === -1) {
+      let achouNaLinha = false;
+      for (let c = 0; c < r.length; c++) {
+        if (c === idxData || c === idxFaz || c === idxSolic || c === idxObs) continue;
+        const nomeCol = (rows[0][c] || "").trim();
+        const valCell = (r[c] || "").trim();
+        if (!nomeCol || !valCell) continue;
+        const qtdNum = parseBRL(valCell);
+        if (qtdNum > 0) {
+          itens.push({
+            pedido: pedidoId, data: dt, fazenda, item: nomeCol,
+            categoria: origemLabel, qtd: qtdNum,
+            obs: [solicitante, obsBase].filter(Boolean).join(" · ") || "Solicitado via Formulário"
+          });
+          achouNaLinha = true;
+        } else if (valCell.length > 2 && !normalizeDateBR(valCell) && c > 1) {
+          itens.push({
+            pedido: pedidoId, data: dt, fazenda, item: valCell,
+            categoria: nomeCol || origemLabel, qtd: 1,
+            obs: [solicitante, obsBase].filter(Boolean).join(" · ") || "Solicitado via Formulário"
+          });
+          achouNaLinha = true;
+        }
+      }
+      if (achouNaLinha) continue;
+    }
+
+    const itemNome = idxItemUnico !== -1 ? (r[idxItemUnico] || "").trim() : (r[1] || r[0] || "").trim();
+    const qtdVal = idxQtdUnica !== -1 ? parseBRL(r[idxQtdUnica]) : (parseBRL(r[2]) || 1);
+    if (itemNome && qtdVal > 0 && normStr(itemNome) !== "ITEM" && normStr(itemNome) !== "PRODUTO" && !normStr(itemNome).startsWith("TOTAL")) {
+      itens.push({
+        pedido: pedidoId, data: dt, fazenda, item: itemNome,
+        categoria: origemLabel, qtd: qtdVal,
+        obs: [solicitante, obsBase].filter(Boolean).join(" · ") || "Consolidado"
+      });
+    }
+  }
+  return itens;
+}
+
+async function executarAtualizacaoCompleta(manual) {
+  const pill = document.getElementById("live-status-label");
+  pill.textContent = "Carregando bases...";
+  const logs = [];
+
+  let todosPagamentos = [];
+  for (const [label, key] of [["Pagamentos (Aba PAGAMENTOS)", "pagamentos"], ["Pagamentos (BASE DE DADOS)", "baseDadosPagamentos"]]) {
+    try {
+      const csv = await fetchCsvDireto(CSV_ENDPOINTS[key]);
+      const rows = parseCSVRows(csv);
+      const parsed = extrairPagamentosDeLinhas(rows);
+      todosPagamentos = todosPagamentos.concat(parsed);
+      logs.push({ fonte: label, ok: parsed.length > 0, aproveitados: parsed.length, msg: `${parsed.length.toLocaleString("pt-BR")} lançamentos extraídos de ${rows.length.toLocaleString("pt-BR")} linhas` });
+    } catch (e) {
+      logs.push({ fonte: label, ok: false, aproveitados: 0, msg: "Erro: " + e.message });
+    }
+  }
+
+  if (todosPagamentos.length > 0) {
+    const seen = new Set();
+    const unicos = [];
+    for (const p of todosPagamentos) {
+      const sig = `${p.data}|${normStr(p.colaborador)}|${p.fazenda}|${p.tipo}|${p.valor.toFixed(2)}|${normStr(p.atividade)}|${normStr(p.talhao)}`;
+      if (!seen.has(sig)) { seen.add(sig); unicos.push(p); }
+    }
+    DB.pagamentosIndividuais = unicos;
+  }
+
+  try {
+    const csv = await fetchCsvDireto(CSV_ENDPOINTS.relatorio);
+    const rows = parseCSVRows(csv);
+    const fechamentos = [];
+    for (const r of rows) {
+      let dt = "", idx = -1;
+      for (let c = 0; c < Math.min(r.length, 6); c++) {
+        const d = normalizeDateBR(r[c]);
+        if (d) { dt = d; idx = c; break; }
+      }
+      if (!dt) continue;
+      const nums = [];
+      for (let c = idx + 1; c < r.length; c++) {
+        const cell = String(r[c] || "").trim();
+        if (cell.includes("R$") || /^\d{1,3}(\.\d{3})*,\d{2}$/.test(cell) || /^\d+,\d{2}$/.test(cell) || /^\d{4,}(\.\d{1,2})?$/.test(cell)) {
+          const nVal = parseBRL(cell);
+          if (nVal !== 0 || cell.includes(",00") || cell.includes("R$")) nums.push(nVal);
+        }
+      }
+      if (nums.length >= 1) {
+        const previsto = nums[0] || 0;
+        let pago = nums.length >= 3 ? nums[2] : (nums.length === 2 ? nums[1] : nums[0]);
+        // Correção: se houver um valor maior >= 100 na linha e o escolhido for muito baixo (ex.: 2.00 no 02/10), prioriza o valor liquidado maior
+        const maiorValorLinha = Math.max(...nums.filter(v => v > 0), 0);
+        if (maiorValorLinha >= 100 && pago < maiorValorLinha * 0.1) {
+          pago = maiorValorLinha;
+        }
+        if (previsto > 0 || pago > 0) {
+          fechamentos.push({ data: dt, previsto, pago, status: pago > 0 ? "LIQUIDADO" : "PREVISTO" });
+        }
+      }
+    }
+    if (fechamentos.length > 0) DB.fechamentosCaixa = fechamentos;
+    logs.push({ fonte: "Controle Caixa (RELATORIO)", ok: fechamentos.length > 0, aproveitados: DB.fechamentosCaixa.length, msg: `${DB.fechamentosCaixa.length} datas consolidadas` });
+  } catch (e) {
+    logs.push({ fonte: "Controle Caixa (RELATORIO)", ok: false, aproveitados: DB.fechamentosCaixa.length, msg: "Erro: " + e.message });
+  }
+
+  try {
+    const csv = await fetchCsvDireto(CSV_ENDPOINTS.funcionarios);
+    const rows = parseCSVRows(csv);
+    const funcs = [];
+    for (const r of rows) {
+      const temIndice = /^\d+$/.test((r[0] || "").trim());
+      const fazendaRaw = temIndice ? (r[1] || "") : (r[1] || "");
+      const nome = temIndice ? (r[2] || "").trim() : (r[0] || "").trim();
+      const cargo = temIndice ? (r[3] || "").trim() : (r[2] || "").trim();
+      const cc = temIndice ? (r[4] || "").trim() : (r[3] || "").trim();
+
+      const nNorm = normStr(nome);
+      if (!nome || nome.length < 3 || nNorm === "NOME" || nNorm === "FUNCIONARIO" || nNorm === "COLABORADOR" || nNorm.includes("RELACAO DE FUNCIONARIO") || nNorm.includes("TOTAL")) continue;
+      funcs.push({ nome, fazenda: canonFazenda(fazendaRaw), cargo: cargo || "Operacional", cc: cc || "-" });
+    }
+    if (funcs.length > 0) DB.colaboradores = funcs;
+    logs.push({ fonte: "Relação de Funcionários", ok: funcs.length > 0, aproveitados: DB.colaboradores.length, msg: `${DB.colaboradores.length} colaboradores ativos` });
+  } catch (e) {
+    logs.push({ fonte: "Relação de Funcionários", ok: false, aproveitados: DB.colaboradores.length, msg: "Erro: " + e.message });
+  }
+
+  try {
+    const csv = await fetchCsvDireto(CSV_ENDPOINTS.notasFiscais);
+    const rows = parseCSVRows(csv);
+    const nfs = extrairNotasFiscaisDeLinhas(rows);
+    if (nfs.length > 0) DB.notasFiscais = nfs;
+    logs.push({ fonte: "Notas Fiscais", ok: nfs.length > 0, aproveitados: nfs.length, msg: `${nfs.length.toLocaleString("pt-BR")} documentos carregados` });
+  } catch (e) {
+    logs.push({ fonte: "Notas Fiscais", ok: false, aproveitados: 0, msg: "Erro: " + e.message });
+  }
+
+  let todosSuprimentos = [];
+  for (const [label, key] of [["Compras (RESUMO FORMULARIO)", "resumoFormulario"], ["Compras (FORMULARIO)", "formularioCompras"]]) {
+    try {
+      const csv = await fetchCsvDireto(CSV_ENDPOINTS[key]);
+      const rows = parseCSVRows(csv);
+      const itens = extrairComprasFormulario(rows, label.includes("RESUMO") ? "Resumo Consolidado" : "Pedido Formulário");
+      todosSuprimentos = todosSuprimentos.concat(itens);
+      logs.push({ fonte: label, ok: itens.length > 0, aproveitados: itens.length, msg: `${itens.length.toLocaleString("pt-BR")} itens extraídos de ${rows.length} linhas` });
+    } catch (e) {
+      logs.push({ fonte: label, ok: false, aproveitados: 0, msg: "Erro: " + e.message });
+    }
+  }
+  if (todosSuprimentos.length > 0) DB.suprimentos = todosSuprimentos;
+
+  telemetriaAgente = logs;
+  pill.textContent = `${DB.pagamentosIndividuais.length.toLocaleString("pt-BR")} lanç. · ${DB.notasFiscais.length.toLocaleString("pt-BR")} NFs`;
+  atualizarTodaInterface();
+  renderDiagnosticoFontes();
+}
+
+/* 4. FINANCEIRO */
+function renderCalendario() {
+  const grid = document.getElementById("calendario-grid");
+  const countMap = {};
+  DB.pagamentosIndividuais.forEach(p => { countMap[p.data] = (countMap[p.data] || 0) + 1; });
+
+  grid.innerHTML = DB.fechamentosCaixa.map(f => {
+    const active = f.data === dataSelecionada;
+    const regs = countMap[f.data] || 0;
+    return `
+      <button onclick="selecionarDataPagamento('${f.data}')"
+        class="text-left p-4 rounded-xl border transition flex flex-col justify-between min-h-[118px] ${active ? 'bg-[#123524] text-white border-[#B8860B] ring-2 ring-[#B8860B]/40 shadow-md' : 'bg-white hover:bg-emerald-50/40 border-gray-200 text-gray-800'}">
+        <div class="flex items-center justify-between gap-2 w-full">
+          <span class="text-sm font-extrabold">${f.data}</span>
+          <span class="text-[11px] px-2 py-0.5 rounded-full font-semibold ${active ? 'bg-[#B8860B] text-white' : 'bg-gray-100 text-gray-600'}">${regs} reg.</span>
+        </div>
+        <div class="my-1.5">
+          <div class="text-[10px] uppercase ${active ? 'text-emerald-200' : 'text-gray-400'}">Total Pago</div>
+          <div class="text-lg font-extrabold tracking-tight ${active ? 'text-[#E5B94C]' : 'text-[#123524]'}">${fmtBRL(f.pago)}</div>
+        </div>
+        <div class="text-[11px] ${active ? 'text-emerald-100/80' : 'text-gray-500'}">
+          Previsto: <strong>${fmtBRL(f.previsto)}</strong>
+        </div>
+      </button>
+    `;
+  }).join("");
+}
+
+function selecionarDataPagamento(dt) {
+  dataSelecionada = dt;
+  renderCalendario();
+  renderDetalhesDia();
+}
+
+function toggleFazendaAcordeao(fazName) {
+  if (fazendasExpandidas.has(fazName)) fazendasExpandidas.delete(fazName);
+  else fazendasExpandidas.add(fazName);
+  renderDetalhesDia();
+}
+
+function expandirTodasFazendasDia(expandir) {
+  if (!expandir) fazendasExpandidas.clear();
+  else DB.pagamentosIndividuais.forEach(p => fazendasExpandidas.add(p.fazenda));
+  renderDetalhesDia();
+}
+
+function renderDetalhesDia() {
+  const isTodas = dataSelecionada === "TODAS";
+  document.getElementById("dia-selecionado-titulo").textContent = isTodas ? "Todas as Datas (Consolidado)" : dataSelecionada;
+
+  let fechamento = { previsto: 0, pago: 0, status: isTodas ? "GERAL" : "FECHAMENTO" };
+  if (isTodas) {
+    fechamento.previsto = DB.fechamentosCaixa.reduce((s, f) => s + (f.previsto || 0), 0);
+    fechamento.pago = DB.fechamentosCaixa.reduce((s, f) => s + (f.pago || 0), 0);
+  } else {
+    fechamento = DB.fechamentosCaixa.find(f => f.data === dataSelecionada) || fechamento;
+  }
+
+  const fazFiltro = document.getElementById("filtro-dia-fazenda").value;
+  const q = normStr(document.getElementById("filtro-dia-busca").value);
+
+  const doDia = DB.pagamentosIndividuais.filter(p =>
+    (isTodas || p.data === dataSelecionada) &&
+    (!fazFiltro || canonFazenda(p.fazenda) === canonFazenda(fazFiltro)) &&
+    (!q || normStr(p.colaborador + " " + p.atividade + " " + p.obs + " " + p.data).includes(q))
+  );
+
+  let d = 0, dQtd = 0, he = 0, heQtd = 0, prod = 0, desc = 0;
+  doDia.forEach(p => {
+    if (p.tipo.startsWith("1")) { d += p.valor; dQtd += p.qtd; }
+    else if (p.tipo.startsWith("2")) { he += p.valor; heQtd += p.qtd; }
+    else if (p.tipo.startsWith("3")) { prod += p.valor; }
+    else if (p.tipo.startsWith("4")) { desc += p.valor; }
+    else { d += p.valor; }
+  });
+
+  const totDiscriminado = d + he + prod - desc;
+  const valorPagoExibido = (!isTodas && !fazFiltro && !q)
+    ? Math.max(fechamento.pago || 0, totDiscriminado)
+    : (isTodas && !fazFiltro && !q ? Math.max(fechamento.pago || 0, totDiscriminado) : totDiscriminado);
+
+  document.getElementById("dia-status-badge").textContent = fechamento.status;
+  document.getElementById("dia-kpi-caixa").textContent = fmtBRL(valorPagoExibido);
+  document.getElementById("dia-kpi-previsto").textContent = `Previsto: ${fmtBRL(fechamento.previsto)}`;
+  document.getElementById("dia-kpi-diarias").textContent = fmtBRL(d);
+  document.getElementById("dia-kpi-diarias-qtd").textContent = `${dQtd.toFixed(1)} diária(s)`;
+  document.getElementById("dia-kpi-he").textContent = fmtBRL(he);
+  document.getElementById("dia-kpi-he-qtd").textContent = `${heQtd.toFixed(1)} hora(s)`;
+  document.getElementById("dia-kpi-prod").textContent = fmtBRL(prod);
+  document.getElementById("dia-kpi-desc").textContent = fmtBRL(desc);
+  document.getElementById("dia-kpi-regs").textContent = doDia.length.toLocaleString("pt-BR");
+
+  document.getElementById("dia-conciliacao-bar").innerHTML = `
+    <div><strong>Resumo (${isTodas ? "Todas as Datas" : dataSelecionada}):</strong> Total Pago: <strong>${fmtBRL(valorPagoExibido)}</strong> · Lançamentos Individuais: <strong>${fmtBRL(totDiscriminado)}</strong></div>
+    <div class="text-emerald-800 font-semibold">Clique no botão (+) de cada fazenda abaixo para abrir os colaboradores e valores</div>
+  `;
+
+  const container = document.getElementById("acordeao-fazendas-pagamentos");
+  if (!doDia.length) {
+    container.innerHTML = `<div class="py-8 text-center text-gray-500 text-xs border rounded-xl">Nenhum lançamento individual encontrado para o filtro selecionado.</div>`;
+    return;
+  }
+
+  const gruposMap = new Map();
+  doDia.forEach(p => {
+    if (!gruposMap.has(p.fazenda)) gruposMap.set(p.fazenda, []);
+    gruposMap.get(p.fazenda).push(p);
+  });
+
+  const fazendasOrdenadas = Array.from(gruposMap.keys()).sort((a, b) => {
+    const ia = ORDEM_FAZENDAS.indexOf(a);
+    const ib = ORDEM_FAZENDAS.indexOf(b);
+    return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+  });
+
+  container.innerHTML = fazendasOrdenadas.map(fz => {
+    const itens = gruposMap.get(fz);
+    const totalFz = itens.reduce((s, i) => s + (i.tipo.startsWith("4") ? -i.valor : i.valor), 0);
+    const colabsUnicos = new Set(itens.map(i => normStr(i.colaborador))).size;
+    const aberta = fazendasExpandidas.has(fz) || q.length > 0;
+
+    return `
+      <div class="border border-gray-200 rounded-xl overflow-hidden bg-white">
+        <button type="button" onclick="toggleFazendaAcordeao('${fz.replace(/'/g, "\\'")}')"
+          class="w-full px-4 py-3.5 bg-gray-50 hover:bg-emerald-50/70 transition flex flex-wrap items-center justify-between gap-3 text-left">
+          <div class="flex items-center gap-3">
+            <span class="w-7 h-7 rounded-lg bg-[#123524] text-white font-extrabold text-sm flex items-center justify-center shadow-xs">
+              ${aberta ? "−" : "+"}
+            </span>
+            <div>
+              <div class="text-sm font-extrabold text-[#123524]">🌱 ${fz}</div>
+              <div class="text-[11px] text-gray-500">${colabsUnicos} colaborador(es) · ${itens.length} lançamento(s)</div>
+            </div>
+          </div>
+          <div class="text-right">
+            <div class="text-[10px] uppercase text-gray-400 font-semibold">Total da Fazenda</div>
+            <div class="text-base font-extrabold text-[#123524]">${fmtBRL(totalFz)}</div>
+          </div>
+        </button>
+
+        ${aberta ? `
+          <div class="overflow-x-auto border-t border-gray-200">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-gray-200 text-gray-500 uppercase bg-white">
+                  <th class="py-2.5 px-3">Data</th>
+                  <th class="py-2.5 px-3">Colaborador</th>
+                  <th class="py-2.5 px-3">Talhão</th>
+                  <th class="py-2.5 px-3">Tipo</th>
+                  <th class="py-2.5 px-3">Atividade / Cultivo</th>
+                  <th class="py-2.5 px-3">Observação</th>
+                  <th class="py-2.5 px-3 text-right">Qtd × Unit.</th>
+                  <th class="py-2.5 px-3 text-right">Valor Pago</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-100">
+                ${itens.map(p => `
+                  <tr class="hover:bg-gray-50">
+                    <td class="py-2 px-3 text-gray-600">${p.data}</td>
+                    <td class="py-2 px-3 font-bold text-[#123524] cursor-pointer underline" onclick="abrirFichaColaborador('${p.colaborador.replace(/'/g, "\\'")}')">${p.colaborador}</td>
+                    <td class="py-2 px-3">${p.talhao}</td>
+                    <td class="py-2 px-3 font-semibold">${p.tipo}</td>
+                    <td class="py-2 px-3">${p.atividade} · <span class="text-gray-400">${p.cultivo}</span></td>
+                    <td class="py-2 px-3 text-gray-500">${p.obs || "-"}</td>
+                    <td class="py-2 px-3 text-right">${p.qtd} × ${fmtBRL(p.unitario)}</td>
+                    <td class="py-2 px-3 text-right font-extrabold">${fmtBRL(p.valor)}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        ` : ""}
+      </div>
+    `;
+  }).join("");
+}
+
+/* 5. NOTAS FISCAIS */
 function extrairNotasFiscaisDeLinhas(rows) {
   if (!rows || !rows.length) return [];
   let headerIdx = -1;
@@ -1321,7 +1699,7 @@ function extrairNotasFiscaisDeLinhas(rows) {
 
   for (let i = 0; i < Math.min(rows.length, 15); i++) {
     const rNorm = rows[i].map(normStr);
-    const hasFornecedor = rNorm.findIndex(c => c.includes("FORNECEDOR") || c.includes("EMITENTE") || c.includes("RAZAO") || c.includes("EMPRESA"));
+    const hasFornecedor = rNorm.findIndex(c => c.includes("FORNECEDOR") || c.includes("EMITENTE") || c.includes("RAZAO") || c.includes("EMPRESA") || c.includes("FAVORECIDO"));
     const hasValor = rNorm.findIndex(c => c.includes("VALOR") || c.includes("TOTAL") || c.includes("LIQUIDO"));
     const hasData = rNorm.findIndex(c => (c.includes("DATA") || c.includes("EMISSAO")) && !c.includes("VENC"));
     if (hasFornecedor !== -1 || (hasValor !== -1 && hasData !== -1)) {
@@ -1329,7 +1707,7 @@ function extrairNotasFiscaisDeLinhas(rows) {
       colMap.data = hasData;
       colMap.vencimento = rNorm.findIndex(c => c.includes("VENC") || c.includes("PAGAMENTO") || c.includes("PRAZO"));
       colMap.fornecedor = hasFornecedor;
-      colMap.numero = rNorm.findIndex(c => c.includes("NOTA") || c.includes("NF") || c.includes("NUMERO") || c.includes("DOC") || c.includes("BOLETO"));
+      colMap.numero = rNorm.findIndex(c => c.includes("NOTA") || c.includes("NF") || c.includes("NUMERO") || c.includes("DOC") || c.includes("BOLETO") || c.includes("RECIBO"));
       colMap.fazenda = rNorm.findIndex(c => c.includes("FAZENDA") || c.includes("UNIDADE") || c.includes("CENTRO") || c.includes("DESTINO") || c.includes("LOCAL"));
       colMap.descricao = rNorm.findIndex(c => c.includes("DESC") || c.includes("PRODUTO") || c.includes("HIST") || c.includes("CATEGORIA") || c.includes("OBS") || c.includes("ITEM"));
       rNorm.forEach((c, idx) => {
@@ -1351,7 +1729,6 @@ function extrairNotasFiscaisDeLinhas(rows) {
     const joinedNorm = normStr(r.slice(0, 4).join(" "));
     if (joinedNorm.startsWith("TOTAL") || joinedNorm.startsWith("SUBTOTAL") || joinedNorm.startsWith("SOMA")) continue;
 
-    // Captura todas as datas da linha caso não haja coluna explícita de vencimento
     const datasNaLinha = [];
     for (let c = 0; c < r.length; c++) {
       const dTry = normalizeDateBR(r[c]);
@@ -1407,645 +1784,220 @@ function extrairNotasFiscaisDeLinhas(rows) {
   return nfs;
 }
 
-// Parser universal para o Formulário de Compras (respostas do Google Forms)
-function extrairComprasFormulario(rows, origemLabel) {
-  if (!rows || rows.length < 2) return [];
-  const header = rows[0].map(normStr);
-  const idxData = header.findIndex(c => c.includes("CARIMBO") || c.includes("DATA") || c.includes("HORA"));
-  const idxFaz = header.findIndex(c => c.includes("FAZENDA") || c.includes("UNIDADE") || c.includes("SITIO") || c.includes("DESTINO"));
-  const idxSolic = header.findIndex(c => c.includes("SOLICITANTE") || c.includes("NOME") || c.includes("RESPONSAVEL"));
-  const idxObs = header.findIndex(c => c.includes("OBS") || c.includes("JUSTIFICATIVA") || c.includes("URGENCIA"));
+function renderNotasFiscais() {
+  const ano = document.getElementById("nf-filtro-ano").value;
+  const mes = document.getElementById("nf-filtro-mes").value;
+  const faz = document.getElementById("nf-filtro-fazenda").value;
+  const q = normStr(document.getElementById("nf-busca").value);
 
-  // Identifica colunas de itens/quantidades (Google Forms costuma ter várias colunas de produtos ou coluna ITEM + QTD)
-  const idxItemUnico = header.findIndex(c => c === "ITEM" || c === "PRODUTO" || c.includes("DESCRICAO") || c.includes("MATERIAL"));
-  const idxQtdUnica = header.findIndex(c => c === "QTD" || c.includes("QUANTIDADE"));
-
-  const itens = [];
-
-  for (let i = 1; i < rows.length; i++) {
-    const r = rows[i];
-    if (!r || r.length < 2) continue;
-
-    const dt = idxData !== -1 ? (normalizeDateBR(r[idxData]) || r[idxData].split(" ")[0] || `Pedido #${i}`) : `Pedido #${i}`;
-    const fazenda = idxFaz !== -1 ? canonFazenda(r[idxFaz]) : canonFazenda(r[1] || r[0]);
-    const solicitante = idxSolic !== -1 ? (r[idxSolic] || "").trim() : "";
-    const obsBase = idxObs !== -1 ? (r[idxObs] || "").trim() : "";
-    const pedidoId = `${dt} · ${fazenda}${solicitante ? " (" + solicitante + ")" : ""}`;
-
-    // Caso 1: Planilha formato matriz (cada coluna do Forms é um produto e a célula tem a quantidade)
-    if (idxItemUnico === -1) {
-      let achouNaLinha = false;
-      for (let c = 0; c < r.length; c++) {
-        if (c === idxData || c === idxFaz || c === idxSolic || c === idxObs) continue;
-        const nomeCol = (rows[0][c] || "").trim();
-        const valCell = (r[c] || "").trim();
-        if (!nomeCol || !valCell) continue;
-        const qtdNum = parseBRL(valCell);
-        if (qtdNum > 0) {
-          itens.push({
-            pedido: pedidoId,
-            data: dt,
-            fazenda,
-            item: nomeCol,
-            categoria: origemLabel,
-            qtd: qtdNum,
-            obs: [solicitante, obsBase].filter(Boolean).join(" · ") || "Solicitado via Formulário"
-          });
-          achouNaLinha = true;
-        } else if (valCell.length > 2 && !normalizeDateBR(valCell) && c > 1) {
-          // Caso o usuário tenha digitado texto livre de itens em uma pergunta aberta do Forms
-          itens.push({
-            pedido: pedidoId,
-            data: dt,
-            fazenda,
-            item: valCell,
-            categoria: nomeCol || origemLabel,
-            qtd: 1,
-            obs: [solicitante, obsBase].filter(Boolean).join(" · ") || "Solicitado via Formulário"
-          });
-          achouNaLinha = true;
-        }
-      }
-      if (achouNaLinha) continue;
-    }
-
-    // Caso 2: Tabela tradicional (Coluna Item + Coluna Quantidade)
-    const itemNome = idxItemUnico !== -1 ? (r[idxItemUnico] || "").trim() : (r[1] || r[0] || "").trim();
-    const qtdVal = idxQtdUnica !== -1 ? parseBRL(r[idxQtdUnica]) : (parseBRL(r[2]) || 1);
-    if (itemNome && qtdVal > 0 && normStr(itemNome) !== "ITEM" && normStr(itemNome) !== "PRODUTO" && !normStr(itemNome).startsWith("TOTAL")) {
-      itens.push({
-        pedido: pedidoId,
-        data: dt,
-        fazenda,
-        item: itemNome,
-        categoria: origemLabel,
-        qtd: qtdVal,
-        obs: [solicitante, obsBase].filter(Boolean).join(" · ") || "Consolidado"
-      });
-    }
-  }
-  return itens;
-}
-
-// ============================================================================
-// 5. SINCRONIZAÇÃO COMPLETA DAS FONTES
-// ============================================================================
-async function executarAtualizacaoCompleta(manual) {
-  const pill = document.getElementById("live-status-label");
-  pill.textContent = "Carregando bases...";
-  const logs = [];
-
-  // 1. Pagamentos Semanais + Base de Dados
-  let todosPagamentos = [];
-  for (const [label, key] of [["Pagamentos (Aba PAGAMENTOS)", "pagamentos"], ["Pagamentos (BASE DE DADOS)", "baseDadosPagamentos"]]) {
-    try {
-      const csv = await fetchCsvDireto(CSV_ENDPOINTS[key]);
-      const rows = parseCSVRows(csv);
-      const parsed = extrairPagamentosDeLinhas(rows);
-      todosPagamentos = todosPagamentos.concat(parsed);
-      logs.push({
-        fonte: label,
-        ok: parsed.length > 0,
-        aproveitados: parsed.length,
-        msg: `${parsed.length.toLocaleString("pt-BR")} lançamentos extraídos de ${rows.length.toLocaleString("pt-BR")} linhas`
-      });
-    } catch (e) {
-      logs.push({ fonte: label, ok: false, aproveitados: 0, msg: "Erro: " + e.message });
-    }
-  }
-
-  if (todosPagamentos.length > 0) {
-    const seen = new Set();
-    const unicos = [];
-    for (const p of todosPagamentos) {
-      const sig = `${p.data}|${normStr(p.colaborador)}|${p.fazenda}|${p.tipo}|${p.valor.toFixed(2)}|${normStr(p.atividade)}|${normStr(p.talhao)}`;
-      if (!seen.has(sig)) {
-        seen.add(sig);
-        unicos.push(p);
-      }
-    }
-    DB.pagamentosIndividuais = unicos;
-  }
-
-  // 2. Relatório Caixa Geral (Lê Previsto e Pago reais)
-  try {
-    const csv = await fetchCsvDireto(CSV_ENDPOINTS.relatorio);
-    const rows = parseCSVRows(csv);
-    const fechamentos = [];
-    for (const r of rows) {
-      let dt = "", idx = -1;
-      for (let c = 0; c < Math.min(r.length, 6); c++) {
-        const d = normalizeDateBR(r[c]);
-        if (d) { dt = d; idx = c; break; }
-      }
-      if (!dt) continue;
-      const nums = [];
-      for (let c = idx + 1; c < r.length; c++) {
-        const cell = String(r[c] || "").trim();
-        if (cell.includes("R$") || /^\d{1,3}(\.\d{3})*,\d{2}$/.test(cell) || /^\d+,\d{2}$/.test(cell)) {
-          nums.push(parseBRL(cell));
-        }
-      }
-      if (nums.length >= 1) {
-        const previsto = nums[0] || 0;
-        const pago = nums.length >= 3 ? nums[2] : (nums.length === 2 ? nums[1] : nums[0]);
-        if (previsto > 0 || pago > 0) {
-          fechamentos.push({ data: dt, previsto, pago, status: pago > 0 ? "LIQUIDADO" : "PREVISTO" });
-        }
-      }
-    }
-    if (fechamentos.length > 0) DB.fechamentosCaixa = fechamentos;
-    logs.push({ fonte: "Controle Caixa (RELATORIO)", ok: fechamentos.length > 0, aproveitados: DB.fechamentosCaixa.length, msg: `${DB.fechamentosCaixa.length} datas consolidadas` });
-  } catch (e) {
-    logs.push({ fonte: "Controle Caixa (RELATORIO)", ok: false, aproveitados: DB.fechamentosCaixa.length, msg: "Erro: " + e.message });
-  }
-
-  // 3. Relação de Funcionários (Filtra cabeçalho "RELAÇÃO DE FUNCIONARIOS" para não aparecer como colaborador)
-  try {
-    const csv = await fetchCsvDireto(CSV_ENDPOINTS.funcionarios);
-    const rows = parseCSVRows(csv);
-    const funcs = [];
-    for (const r of rows) {
-      const temIndice = /^\d+$/.test((r[0] || "").trim());
-      const fazendaRaw = temIndice ? (r[1] || "") : (r[1] || "");
-      const nome = temIndice ? (r[2] || "").trim() : (r[0] || "").trim();
-      const cargo = temIndice ? (r[3] || "").trim() : (r[2] || "").trim();
-      const cc = temIndice ? (r[4] || "").trim() : (r[3] || "").trim();
-
-      const nNorm = normStr(nome);
-      if (
-        !nome ||
-        nome.length < 3 ||
-        nNorm === "NOME" ||
-        nNorm === "FUNCIONARIO" ||
-        nNorm === "COLABORADOR" ||
-        nNorm.includes("RELACAO DE FUNCIONARIO") ||
-        nNorm.includes("TOTAL")
-      ) continue;
-
-      funcs.push({
-        nome,
-        fazenda: canonFazenda(fazendaRaw),
-        cargo: cargo || "Operacional",
-        cc: cc || "-"
-      });
-    }
-    if (funcs.length > 0) DB.colaboradores = funcs;
-    logs.push({ fonte: "Relação de Funcionários", ok: funcs.length > 0, aproveitados: DB.colaboradores.length, msg: `${DB.colaboradores.length} colaboradores ativos` });
-  } catch (e) {
-    logs.push({ fonte: "Relação de Funcionários", ok: false, aproveitados: DB.colaboradores.length, msg: "Erro: " + e.message });
-  }
-
-  // 4. Notas Fiscais (com vencimento e nº documento)
-  try {
-    const csv = await fetchCsvDireto(CSV_ENDPOINTS.notasFiscais);
-    const rows = parseCSVRows(csv);
-    const nfs = extrairNotasFiscaisDeLinhas(rows);
-    if (nfs.length > 0) DB.notasFiscais = nfs;
-    logs.push({
-      fonte: "Notas Fiscais",
-      ok: nfs.length > 0,
-      aproveitados: nfs.length,
-      msg: `${nfs.length.toLocaleString("pt-BR")} documentos carregados`
-    });
-  } catch (e) {
-    logs.push({ fonte: "Notas Fiscais", ok: false, aproveitados: 0, msg: "Erro: " + e.message });
-  }
-
-  // 5. Suprimentos / Compras (Resumo + Formulário)
-  let todosSuprimentos = [];
-  for (const [label, key] of [["Compras (RESUMO FORMULARIO)", "resumoFormulario"], ["Compras (FORMULARIO)", "formularioCompras"]]) {
-    try {
-      const csv = await fetchCsvDireto(CSV_ENDPOINTS[key]);
-      const rows = parseCSVRows(csv);
-      const itens = extrairComprasFormulario(rows, label.includes("RESUMO") ? "Resumo Consolidado" : "Pedido Formulário");
-      todosSuprimentos = todosSuprimentos.concat(itens);
-      logs.push({
-        fonte: label,
-        ok: itens.length > 0,
-        aproveitados: itens.length,
-        msg: `${itens.length.toLocaleString("pt-BR")} itens extraídos de ${rows.length} linhas`
-      });
-    } catch (e) {
-      logs.push({ fonte: label, ok: false, aproveitados: 0, msg: "Erro: " + e.message });
-    }
-  }
-  if (todosSuprimentos.length > 0) DB.suprimentos = todosSuprimentos;
-
-  telemetriaAgente = logs;
-  pill.textContent = `${DB.pagamentosIndividuais.length.toLocaleString("pt-BR")} lanç. · ${DB.notasFiscais.length.toLocaleString("pt-BR")} NFs`;
-  atualizarTodaInterface();
-  renderDiagnosticoFontes();
-}
-
-// ============================================================================
-// 6. ATUALIZAÇÃO CONSOLIDADA & CORRIGIDA DOS VALORES POR DATA
-// ============================================================================
-function fmtBRL(v) {
-  return (v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-}
-
-function renderControlesPaginacao(containerId, totalItens, paginaAtual, onPageChangeFnName) {
-  const el = document.getElementById(containerId);
-  if (!el) return;
-  const totalPaginas = Math.max(1, Math.ceil(totalItens / PAGE_SIZE));
-  if (totalItens <= PAGE_SIZE) {
-    el.innerHTML = `<span>Exibindo <strong>${totalItens.toLocaleString("pt-BR")}</strong> registro(s).</span>`;
-    return;
-  }
-  const ini = (paginaAtual - 1) * PAGE_SIZE + 1;
-  const fim = Math.min(totalItens, paginaAtual * PAGE_SIZE);
-  el.innerHTML = `
-    <span>Exibindo <strong>${ini.toLocaleString("pt-BR")}</strong> a <strong>${fim.toLocaleString("pt-BR")}</strong> de <strong>${totalItens.toLocaleString("pt-BR")}</strong> registros</span>
-    <div class="flex items-center gap-1.5">
-      <button ${paginaAtual <= 1 ? "disabled" : ""} onclick="${onPageChangeFnName}(1)" class="px-2.5 py-1 rounded border bg-white disabled:opacity-40">« Primeira</button>
-      <button ${paginaAtual <= 1 ? "disabled" : ""} onclick="${onPageChangeFnName}(${paginaAtual - 1})" class="px-2.5 py-1 rounded border bg-white disabled:opacity-40">‹ Anterior</button>
-      <span class="px-2 font-semibold">Página ${paginaAtual} de ${totalPaginas}</span>
-      <button ${paginaAtual >= totalPaginas ? "disabled" : ""} onclick="${onPageChangeFnName}(${paginaAtual + 1})" class="px-2.5 py-1 rounded border bg-white disabled:opacity-40">Próxima ›</button>
-      <button ${paginaAtual >= totalPaginas ? "disabled" : ""} onclick="${onPageChangeFnName}(${totalPaginas})" class="px-2.5 py-1 rounded border bg-white disabled:opacity-40">Última »</button>
-    </div>
-  `;
-}
-
-function setEquipePage(p) { equipePage = p; renderEquipe(); }
-function setNfPage(p) { nfPage = p; renderNotasFiscais(); }
-function setSupPage(p) { supPage = p; renderSuprimentos(); }
-
-const ANO_ATUAL_JRL = String(new Date().getFullYear());
-let vgFiltroAno = ANO_ATUAL_JRL;
-let vgFiltroMes = "ALL";
-
-function passaFiltroPeriodo(dataStr, anoSel, mesSel) {
-  const parts = String(dataStr || "").split("/");
-  if (parts.length < 3) return (anoSel === "ALL" && mesSel === "ALL");
-  const m = parts[1].padStart(2, "0");
-  const a = parts[2];
-  if (anoSel && anoSel !== "ALL" && a !== anoSel) return false;
-  if (mesSel && mesSel !== "ALL" && m !== mesSel) return false;
-  return true;
-}
-
-function sincronizarSelectAnoVG() {
-  const selAno = document.getElementById("vg-filtro-ano");
-  if (!selAno) return;
-  const anosSet = new Set([ANO_ATUAL_JRL]);
-  DB.pagamentosIndividuais.forEach(p => { const dt = (p.data || "").split("/"); if (dt[2] && /^\d{4}$/.test(dt[2])) anosSet.add(dt[2]); });
-  DB.notasFiscais.forEach(n => { const dt = (n.data || "").split("/"); if (dt[2] && /^\d{4}$/.test(dt[2])) anosSet.add(dt[2]); });
-  DB.fechamentosCaixa.forEach(f => { const dt = (f.data || "").split("/"); if (dt[2] && /^\d{4}$/.test(dt[2])) anosSet.add(dt[2]); });
-  const anosOrdenados = Array.from(anosSet).sort().reverse();
-  if (vgFiltroAno !== "ALL" && !anosOrdenados.includes(vgFiltroAno)) {
-    vgFiltroAno = anosOrdenados[0] || ANO_ATUAL_JRL;
-  }
-  selAno.innerHTML = `<option value="ALL">Todos os Anos</option>` + anosOrdenados.map(a => `<option value="${a}">${a}</option>`).join("");
-  selAno.value = vgFiltroAno;
-
-  const selMes = document.getElementById("vg-filtro-mes");
-  if (selMes) selMes.value = vgFiltroMes;
-  const btnAtual = document.getElementById("vg-btn-ano-atual");
-  if (btnAtual) btnAtual.textContent = `Ano Atual (${ANO_ATUAL_JRL})`;
-}
-
-// Garante que o select já abra com o ano atual selecionado, mesmo antes dos dados carregarem
-if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", sincronizarSelectAnoVG);
-else sincronizarSelectAnoVG();
-
-function aplicarFiltroVisaoGeral() {
-  const selAno = document.getElementById("vg-filtro-ano");
-  const selMes = document.getElementById("vg-filtro-mes");
-  vgFiltroAno = selAno ? selAno.value : vgFiltroAno;
-  vgFiltroMes = selMes ? selMes.value : vgFiltroMes;
-  renderVisaoGeralFiltrada();
-}
-
-function resetarFiltroVisaoGeral() {
-  vgFiltroAno = ANO_ATUAL_JRL;
-  vgFiltroMes = "ALL";
-  sincronizarSelectAnoVG();
-  renderVisaoGeralFiltrada();
-}
-
-function renderVisaoGeralFiltrada() {
-  sincronizarSelectAnoVG();
-  const nomesMes = {
-    "01": "Janeiro", "02": "Fevereiro", "03": "Março", "04": "Abril",
-    "05": "Maio", "06": "Junho", "07": "Julho", "08": "Agosto",
-    "09": "Setembro", "10": "Outubro", "11": "Novembro", "12": "Dezembro"
-  };
-  const labelAno = vgFiltroAno === "ALL" ? "Todos os Anos" : vgFiltroAno;
-  const labelMes = vgFiltroMes === "ALL" ? "Todos os Meses" : nomesMes[vgFiltroMes];
-  const resumoEl = document.getElementById("vg-filtro-resumo");
-  if (resumoEl) resumoEl.innerHTML = `Período ativo: <strong>${labelAno} · ${labelMes}</strong>`;
-
-  const pags = DB.pagamentosIndividuais.filter(p => passaFiltroPeriodo(p.data, vgFiltroAno, vgFiltroMes));
-  const nfs = DB.notasFiscais.filter(n => passaFiltroPeriodo(n.data, vgFiltroAno, vgFiltroMes));
-  const dataValidaBR = (d) => /^\d{2}\/\d{2}\/\d{4}$/.test(String(d || ""));
-  const sups = DB.suprimentos.filter(s => !dataValidaBR(s.data) || passaFiltroPeriodo(s.data, vgFiltroAno, vgFiltroMes));
-
-  document.getElementById("kpi-total-colab").textContent = DB.colaboradores.length.toLocaleString("pt-BR");
-  const colabAtivosNoPeriodo = new Set(pags.map(p => normStr(p.colaborador)).filter(Boolean)).size;
-  const colabSubEl = document.getElementById("kpi-colab-filtro-sub");
-  if (colabSubEl) colabSubEl.textContent = `Com lançamento: ${colabAtivosNoPeriodo}`;
-
-  const totPagIndiv = pags.reduce((a, b) => a + (b.tipo.startsWith("4") ? -b.valor : b.valor), 0);
-  document.getElementById("kpi-caixa-pago").textContent = fmtBRL(totPagIndiv);
-  document.getElementById("kpi-caixa-qtd").textContent = `${pags.length.toLocaleString("pt-BR")} lançamentos`;
-
-  const totNF = nfs.reduce((a, b) => a + (b.valor || 0), 0);
-  document.getElementById("kpi-nf-total").textContent = fmtBRL(totNF);
-  document.getElementById("kpi-nf-qtd").textContent = `${nfs.length.toLocaleString("pt-BR")} documentos`;
-
-  const totSup = sups.reduce((a, b) => a + (b.qtd || 0), 0);
-  document.getElementById("kpi-suprimentos").textContent = `${Math.round(totSup).toLocaleString("pt-BR")} itens`;
-  const supSubEl = document.getElementById("kpi-suprimentos-sub");
-  if (supSubEl) supSubEl.textContent = `${sups.length} registro(s) no filtro`;
-
-  renderVisaoGeralUnidades(pags, nfs);
-  renderGraficosVisaoGeral(pags, nfs, sups);
-}
-
-function atualizarTodaInterface() {
-  document.getElementById("badge-equipe-count").textContent = DB.colaboradores.length.toLocaleString("pt-BR");
-  document.getElementById("badge-pag-count").textContent = DB.pagamentosIndividuais.length.toLocaleString("pt-BR");
-  document.getElementById("badge-nf-count").textContent = DB.notasFiscais.length.toLocaleString("pt-BR");
-
-  // Corrige o total de cada data do calendário: usa o MAIOR entre a soma real dos lançamentos individuais daquela data e o consolidado do RELATORIO
-  const mapDatas = new Map();
-  DB.fechamentosCaixa.forEach(f => mapDatas.set(f.data, { ...f }));
-  DB.pagamentosIndividuais.forEach(p => {
-    if (!mapDatas.has(p.data)) {
-      mapDatas.set(p.data, { data: p.data, previsto: 0, pago: 0, status: "LIQUIDADO" });
-    }
-  });
-  for (const [dt, obj] of mapDatas.entries()) {
-    const somaLancamentosDia = DB.pagamentosIndividuais
-      .filter(p => p.data === dt)
-      .reduce((s, p) => s + (p.tipo.startsWith("4") ? -p.valor : p.valor), 0);
-    if (somaLancamentosDia > 0 && (obj.pago < somaLancamentosDia * 0.5 || obj.pago === 0)) {
-      obj.pago = somaLancamentosDia;
-    }
-  }
-  DB.fechamentosCaixa = Array.from(mapDatas.values()).sort((a, b) => {
-    const [da, ma, ya] = a.data.split("/").map(Number);
-    const [db, mb, yb] = b.data.split("/").map(Number);
-    return new Date(yb, mb - 1, db) - new Date(ya, ma - 1, da);
+  const filtradas = DB.notasFiscais.filter(n => {
+    const parts = n.data.split("/");
+    const mNf = parts[1] || "";
+    const aNf = parts[2] || "";
+    if (ano && aNf !== ano) return false;
+    if (mes && mNf !== mes) return false;
+    if (faz && canonFazenda(n.fazenda) !== canonFazenda(faz)) return false;
+    if (q && !normStr(n.fornecedor + " " + n.documento + " " + n.descricao + " " + n.fazenda + " " + n.vencimento).includes(q)) return false;
+    return true;
   });
 
-  popularFiltrosSelect();
-  renderVisaoGeralFiltrada();
-  renderTalhoes();
-  renderEquipe();
-  renderCalendario();
-  renderDetalhesDia();
-  renderNotasFiscais();
-  renderSuprimentos();
-  renderGraficosSuprimentos();
-}
+  const tot = filtradas.reduce((s, n) => s + (n.valor || 0), 0);
+  document.getElementById("nf-kpi-valor").textContent = fmtBRL(tot);
+  document.getElementById("nf-kpi-qtd").textContent = filtradas.length.toLocaleString("pt-BR");
+  document.getElementById("nf-kpi-media").textContent = fmtBRL(filtradas.length ? tot / filtradas.length : 0);
 
-function popularFiltrosSelect() {
-  const fazendas = Array.from(new Set([
-    ...UNIDADES_12.map(u => u.nome),
-    ...DB.colaboradores.map(c => c.fazenda),
-    ...DB.pagamentosIndividuais.map(p => p.fazenda),
-    ...DB.notasFiscais.map(n => n.fazenda)
-  ])).filter(Boolean);
-
-  ["filtro-fazenda-talhao", "filtro-equipe-fazenda", "filtro-dia-fazenda", "nf-filtro-fazenda", "filtro-sup-fazenda"].forEach(id => {
-    const el = document.getElementById(id);
-    if (!el) return;
-    const cur = el.value;
-    el.innerHTML = `<option value="">Todas as Fazendas</option>` + fazendas.map(f => `<option value="${f}">${f}</option>`).join("");
-    el.value = cur;
+  const nomesMeses = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
+  const porMes = Array(12).fill(0);
+  DB.notasFiscais.forEach(n => {
+    const parts = n.data.split("/");
+    if (parts.length < 3) return;
+    if (ano && parts[2] !== ano) return;
+    if (faz && canonFazenda(n.fazenda) !== canonFazenda(faz)) return;
+    const mIdx = parseInt(parts[1], 10) - 1;
+    if (mIdx >= 0 && mIdx < 12) porMes[mIdx] += n.valor;
   });
 
-  const anos = Array.from(new Set(DB.notasFiscais.map(n => (n.data.split("/")[2] || "")).filter(a => a.length === 4))).sort().reverse();
-  const selAno = document.getElementById("nf-filtro-ano");
-  if (selAno) {
-    const curA = selAno.value;
-    selAno.innerHTML = `<option value="">Todos os Anos</option>` + anos.map(a => `<option value="${a}">${a}</option>`).join("");
-    selAno.value = curA;
-  }
-}
-
-// ============================================================================
-// 7. VISÃO GERAL INTERATIVA (12 UNIDADES + GRÁFICOS POR ABA)
-// ============================================================================
-function renderVisaoGeralUnidades(pagsBase, nfsBase) {
-  const grid = document.getElementById("vg-unidades-grid");
-  if (!grid) return;
-  const basePag = Array.isArray(pagsBase) ? pagsBase : DB.pagamentosIndividuais;
-  const baseNf = Array.isArray(nfsBase) ? nfsBase : DB.notasFiscais;
-  grid.innerHTML = UNIDADES_12.map(u => {
-    const canon = canonFazenda(u.nome);
-    const pags = basePag.filter(p => p.fazenda === canon);
-    const totPg = pags.reduce((s, p) => s + (p.tipo.startsWith("4") ? -p.valor : p.valor), 0);
-    const nfs = baseNf.filter(n => n.fazenda === canon);
-    const totNf = nfs.reduce((s, n) => s + n.valor, 0);
+  document.getElementById("nf-resumo-mensal").innerHTML = nomesMeses.map((nm, i) => {
+    const cod = String(i + 1).padStart(2, "0");
+    const sel = mes === cod;
     return `
-      <button onclick="abrirRelatorioUnidade('${u.nome}')"
-        class="text-left p-3 rounded-xl border border-gray-200 bg-white hover:border-[#B8860B] hover:bg-emerald-50/40 transition flex flex-col justify-between min-w-0">
-        <div class="min-w-0">
-          <span class="text-[10px] font-bold uppercase text-[#B8860B] block truncate">${u.tipo}${u.ha > 0 ? " · " + u.ha.toFixed(1) + " ha" : ""}</span>
-          <div class="text-xs font-extrabold text-[#123524] mt-0.5 leading-tight break-words">${u.nome}</div>
-        </div>
-        <div class="mt-2 pt-2 border-t border-gray-100 text-[10px] space-y-0.5 tabular-nums">
-          <div class="flex justify-between gap-1"><span class="text-gray-500 shrink-0">Pagos:</span><strong class="text-emerald-800 truncate">${fmtBRL(totPg)}</strong></div>
-          <div class="flex justify-between gap-1"><span class="text-gray-500 shrink-0">Notas:</span><strong class="text-gray-800 truncate">${fmtBRL(totNf)}</strong></div>
-        </div>
+      <button onclick="document.getElementById('nf-filtro-mes').value='${sel ? "" : cod}'; nfPage=1; renderNotasFiscais();"
+        class="p-2.5 rounded-xl border text-left transition ${sel ? 'bg-[#123524] text-white border-[#B8860B]' : 'bg-white border-gray-200 hover:bg-gray-50'}">
+        <div class="text-[11px] font-bold ${sel ? 'text-amber-300' : 'text-gray-500'}">${nm}${ano ? "/" + ano : ""}</div>
+        <div class="text-xs font-extrabold mt-0.5">${fmtBRL(porMes[i])}</div>
       </button>
     `;
   }).join("");
+
+  const tbody = document.getElementById("tbody-notas-fiscais");
+  if (!filtradas.length) {
+    tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-gray-400">Nenhum documento fiscal encontrado para os filtros selecionados.</td></tr>`;
+    renderControlesPaginacao("paginacao-nf", 0, 1, "setNfPage");
+    return;
+  }
+
+  const start = (nfPage - 1) * PAGE_SIZE;
+  const slice = filtradas.slice(start, start + PAGE_SIZE);
+
+  tbody.innerHTML = slice.map(n => `
+    <tr class="hover:bg-gray-50">
+      <td class="py-2.5 px-3 font-medium">${n.data}</td>
+      <td class="py-2.5 px-3 font-semibold text-amber-800">${n.vencimento}</td>
+      <td class="py-2.5 px-3 font-mono text-gray-700">${n.documento}</td>
+      <td class="py-2.5 px-3 font-bold text-[#123524]">${n.fornecedor}</td>
+      <td class="py-2.5 px-3">${n.fazenda}</td>
+      <td class="py-2.5 px-3 text-gray-600">${n.descricao}</td>
+      <td class="py-2.5 px-3 text-right font-extrabold">${fmtBRL(n.valor)}</td>
+    </tr>
+  `).join("");
+  renderControlesPaginacao("paginacao-nf", filtradas.length, nfPage, "setNfPage");
 }
 
-function abrirRelatorioUnidadesModal() {
-  document.getElementById("unidade-modal-titulo").textContent = "Consolidado das 12 Unidades Fazendas JRL";
-  document.getElementById("unidade-modal-sub").textContent = "Clique em qualquer linha de unidade para inspecionar o relatório detalhado";
-  const rowsHtml = UNIDADES_12.map(u => {
-    const canon = canonFazenda(u.nome);
-    const pags = DB.pagamentosIndividuais.filter(p => p.fazenda === canon);
-    const totPg = pags.reduce((s, p) => s + (p.tipo.startsWith("4") ? -p.valor : p.valor), 0);
-    const nfs = DB.notasFiscais.filter(n => n.fazenda === canon);
-    const totNf = nfs.reduce((s, n) => s + n.valor, 0);
-    const colabs = DB.colaboradores.filter(c => c.fazenda === canon).length;
+/* 6. EQUIPE & RH (COLUNA NOTAS FISCAIS + MODAL COM 2 OPÇÕES) */
+function matchColaboradorPagamento(nomeColab, nomePag) {
+  const a = normStr(nomeColab);
+  const b = normStr(nomePag);
+  if (!a || !b) return false;
+  if (a === b) return true;
+  const pA = a.split(" ")[0];
+  return pA.length >= 4 && (a.startsWith(b) || b.startsWith(a));
+}
+
+function obterNotasDoColaborador(nomeColab) {
+  const nColab = normStr(nomeColab);
+  if (!nColab) return [];
+  const partes = nColab.split(/\s+/).filter(p => p.length >= 3);
+  const primeiroUltimo = partes.length >= 2 ? `${partes[0]} ${partes[partes.length - 1]}` : nColab;
+
+  return DB.notasFiscais.filter(nf => {
+    const alvo = normStr(`${nf.fornecedor} ${nf.descricao} ${nf.documento}`);
+    if (!alvo) return false;
+    if (alvo.includes(nColab) || alvo.includes(primeiroUltimo)) return true;
+    return partes.length >= 2 && partes.every(pt => alvo.includes(pt));
+  });
+}
+
+function renderEquipe() {
+  const faz = document.getElementById("filtro-equipe-fazenda").value;
+  const q = normStr(document.getElementById("busca-equipe").value);
+  const lista = DB.colaboradores.filter(c =>
+    (!faz || canonFazenda(c.fazenda) === canonFazenda(faz)) &&
+    (!q || normStr(c.nome + " " + c.cargo + " " + c.cc).includes(q))
+  );
+
+  const start = (equipePage - 1) * PAGE_SIZE;
+  const slice = lista.slice(start, start + PAGE_SIZE);
+
+  document.getElementById("tbody-equipe").innerHTML = slice.map(c => {
+    const pags = DB.pagamentosIndividuais.filter(p => matchColaboradorPagamento(c.nome, p.colaborador));
+    const nfsColab = obterNotasDoColaborador(c.nome);
+    const total = pags.reduce((s, p) => s + (p.tipo.startsWith("4") ? -p.valor : p.valor), 0);
+    const totalNf = nfsColab.reduce((s, n) => s + (n.valor || 0), 0);
+
     return `
-      <tr class="hover:bg-emerald-50/60 cursor-pointer" onclick="abrirRelatorioUnidade('${u.nome}')">
-        <td class="py-2.5 px-3 font-bold text-[#123524] underline">${u.nome}</td>
-        <td class="py-2.5 px-3">${u.tipo}</td>
-        <td class="py-2.5 px-3 text-right">${u.ha > 0 ? u.ha.toFixed(2) + " ha" : "-"}</td>
-        <td class="py-2.5 px-3 text-center">${colabs}</td>
-        <td class="py-2.5 px-3 text-right font-bold text-emerald-800">${fmtBRL(totPg)}</td>
-        <td class="py-2.5 px-3 text-right font-bold text-gray-800">${fmtBRL(totNf)} (${nfs.length})</td>
+      <tr class="hover:bg-emerald-50/50 cursor-pointer" onclick="abrirFichaColaborador('${c.nome.replace(/'/g, "\\'")}')">
+        <td class="py-2.5 px-3 font-bold text-[#123524] underline decoration-emerald-700/40">${c.nome}</td>
+        <td class="py-2.5 px-3">${c.fazenda}</td>
+        <td class="py-2.5 px-3">${c.cargo}</td>
+        <td class="py-2.5 px-3 text-gray-500">${c.cc}</td>
+        <td class="py-2.5 px-3 text-center"><span class="px-2 py-0.5 rounded-full bg-gray-100 text-gray-700 font-semibold">${pags.length}</span></td>
+        <td class="py-2.5 px-3 text-center">
+          ${nfsColab.length > 0
+            ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-bold" title="${fmtBRL(totalNf)}">${nfsColab.length} NF/AV</span>`
+            : `<span class="text-gray-400">0</span>`}
+        </td>
+        <td class="py-2.5 px-3 text-right font-bold ${total > 0 ? 'text-emerald-800' : 'text-gray-400'}">${fmtBRL(total)}</td>
       </tr>
     `;
   }).join("");
-
-  document.getElementById("unidade-modal-body").innerHTML = `
-    <table class="w-full text-left border-collapse text-xs">
-      <thead>
-        <tr class="border-b border-gray-200 bg-gray-50 text-gray-500 uppercase">
-          <th class="py-2.5 px-3">Unidade</th>
-          <th class="py-2.5 px-3">Tipo</th>
-          <th class="py-2.5 px-3 text-right">Área</th>
-          <th class="py-2.5 px-3 text-center">Equipe</th>
-          <th class="py-2.5 px-3 text-right">Total Pagamentos</th>
-          <th class="py-2.5 px-3 text-right">Total Notas Fiscais</th>
-        </tr>
-      </thead>
-      <tbody class="divide-y divide-gray-100">${rowsHtml}</tbody>
-    </table>
-  `;
-  document.getElementById("unidade-modal").classList.remove("hidden");
+  renderControlesPaginacao("paginacao-equipe", lista.length, equipePage, "setEquipePage");
 }
 
-function abrirRelatorioUnidade(nomeUnidade) {
-  const canon = canonFazenda(nomeUnidade);
-  const pags = DB.pagamentosIndividuais.filter(p => p.fazenda === canon);
-  const nfs = DB.notasFiscais.filter(n => n.fazenda === canon);
-  const colabs = DB.colaboradores.filter(c => c.fazenda === canon);
-  const sups = DB.suprimentos.filter(s => s.fazenda === canon);
+function setModoFichaColaborador(modo) {
+  const painelRec = document.getElementById("ficha-painel-recibos");
+  const painelNf = document.getElementById("ficha-painel-notas");
+  const btnRec = document.getElementById("btn-ficha-recibos");
+  const btnNf = document.getElementById("btn-ficha-notas");
+  const subRec = document.getElementById("ficha-sub-recibos");
+  const subNf = document.getElementById("ficha-sub-notas");
 
-  const totPg = pags.reduce((s, p) => s + (p.tipo.startsWith("4") ? -p.valor : p.valor), 0);
-  const totNf = nfs.reduce((s, n) => s + n.valor, 0);
-
-  document.getElementById("unidade-modal-titulo").textContent = `Relatório da Unidade: ${nomeUnidade}`;
-  document.getElementById("unidade-modal-sub").textContent = `${colabs.length} colaboradores · ${pags.length} pagamentos · ${nfs.length} documentos fiscais · ${sups.length} itens comprados`;
-
-  document.getElementById("unidade-modal-body").innerHTML = `
-    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-      <div class="p-3 rounded-xl bg-[#123524] text-white">
-        <div class="text-[10px] uppercase text-emerald-200">Total Pagamentos</div>
-        <div class="text-base font-extrabold mt-1">${fmtBRL(totPg)}</div>
-      </div>
-      <div class="p-3 rounded-xl border border-gray-200">
-        <div class="text-[10px] uppercase text-gray-500">Total Notas Fiscais</div>
-        <div class="text-base font-extrabold text-[#B8860B] mt-1">${fmtBRL(totNf)}</div>
-      </div>
-      <div class="p-3 rounded-xl border border-gray-200">
-        <div class="text-[10px] uppercase text-gray-500">Colaboradores</div>
-        <div class="text-base font-extrabold text-gray-900 mt-1">${colabs.length}</div>
-      </div>
-      <div class="p-3 rounded-xl border border-gray-200">
-        <div class="text-[10px] uppercase text-gray-500">Itens Solicitados</div>
-        <div class="text-base font-extrabold text-gray-900 mt-1">${sups.reduce((a, b) => a + b.qtd, 0)}</div>
-      </div>
-    </div>
-
-    <div>
-      <h4 class="font-bold text-[#123524] uppercase mb-2">Últimos Pagamentos na Unidade (${pags.length})</h4>
-      <div class="max-h-48 overflow-y-auto border rounded-xl">
-        <table class="w-full text-left border-collapse">
-          <thead class="bg-gray-50 text-gray-500 uppercase sticky top-0">
-            <tr><th class="py-2 px-3">Data</th><th class="py-2 px-3">Colaborador</th><th class="py-2 px-3">Talhão</th><th class="py-2 px-3">Atividade</th><th class="py-2 px-3 text-right">Valor</th></tr>
-          </thead>
-          <tbody class="divide-y divide-gray-100">
-            ${pags.slice(0, 80).map(p => `<tr><td class="py-1.5 px-3">${p.data}</td><td class="py-1.5 px-3 font-semibold">${p.colaborador}</td><td class="py-1.5 px-3">${p.talhao}</td><td class="py-1.5 px-3">${p.atividade}</td><td class="py-1.5 px-3 text-right font-bold">${fmtBRL(p.valor)}</td></tr>`).join("") || '<tr><td colspan="5" class="py-4 text-center text-gray-400">Sem pagamentos registrados</td></tr>'}
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <div>
-      <h4 class="font-bold text-[#123524] uppercase mb-2">Notas Fiscais / Boletos da Unidade (${nfs.length})</h4>
-      <div class="max-h-48 overflow-y-auto border rounded-xl">
-        <table class="w-full text-left border-collapse">
-          <thead class="bg-gray-50 text-gray-500 uppercase sticky top-0">
-            <tr><th class="py-2 px-3">Emissão</th><th class="py-2 px-3">Vencimento</th><th class="py-2 px-3">Documento</th><th class="py-2 px-3">Fornecedor</th><th class="py-2 px-3 text-right">Valor</th></tr>
-          </thead>
-          <tbody class="divide-y divide-gray-100">
-            ${nfs.slice(0, 80).map(n => `<tr><td class="py-1.5 px-3">${n.data}</td><td class="py-1.5 px-3">${n.vencimento}</td><td class="py-1.5 px-3">${n.documento}</td><td class="py-1.5 px-3 font-semibold">${n.fornecedor}</td><td class="py-1.5 px-3 text-right font-bold">${fmtBRL(n.valor)}</td></tr>`).join("") || '<tr><td colspan="5" class="py-4 text-center text-gray-400">Sem notas fiscais vinculadas</td></tr>'}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  `;
-  document.getElementById("unidade-modal").classList.remove("hidden");
-}
-
-function fecharUnidadeModal() {
-  document.getElementById("unidade-modal").classList.add("hidden");
-}
-
-let chartsVG = {};
-function renderGraficosVisaoGeral(pagsFiltrados, nfsFiltradas, supsFiltrados) {
-  const basePag = Array.isArray(pagsFiltrados) ? pagsFiltrados : DB.pagamentosIndividuais;
-  const baseNf = Array.isArray(nfsFiltradas) ? nfsFiltradas : DB.notasFiscais;
-  const baseSup = Array.isArray(supsFiltrados) ? supsFiltrados : DB.suprimentos;
-  const destroyChart = (k) => { if (chartsVG[k]) { chartsVG[k].destroy(); delete chartsVG[k]; } };
-
-  // 1. Fazendas & Talhões (Qtd talhões por fazenda)
-  const c1 = document.getElementById("chart-vg-fazendas");
-  if (c1) {
-    destroyChart("faz");
-    const map = {};
-    DB.talhoes.forEach(t => { map[t.fazenda] = (map[t.fazenda] || 0) + 1; });
-    chartsVG.faz = new Chart(c1, {
-      type: "bar",
-      data: { labels: Object.keys(map), datasets: [{ label: "Talhões", data: Object.values(map), backgroundColor: "#1B4D36", borderRadius: 5 }] },
-      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
-    });
-  }
-
-  // 2. Equipe & RH (Colaboradores por fazenda)
-  const c2 = document.getElementById("chart-vg-equipe");
-  if (c2) {
-    destroyChart("eq");
-    const map = {};
-    DB.colaboradores.forEach(c => { map[c.fazenda] = (map[c.fazenda] || 0) + 1; });
-    chartsVG.eq = new Chart(c2, {
-      type: "bar",
-      data: { labels: Object.keys(map), datasets: [{ label: "Colaboradores", data: Object.values(map), backgroundColor: "#B8860B", borderRadius: 5 }] },
-      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
-    });
-  }
-
-  // 3. Financeiro & Pagamentos (Total pago por fazenda)
-  const c3 = document.getElementById("chart-vg-financeiro");
-  if (c3) {
-    destroyChart("fin");
-    const map = {};
-    basePag.forEach(p => {
-      map[p.fazenda] = (map[p.fazenda] || 0) + (p.tipo.startsWith("4") ? -p.valor : p.valor);
-    });
-    chartsVG.fin = new Chart(c3, {
-      type: "bar",
-      data: { labels: Object.keys(map), datasets: [{ label: "Total Pago (R$)", data: Object.values(map), backgroundColor: "#123524", borderRadius: 5 }] },
-      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
-    });
-  }
-
-  // 4. Notas Fiscais (Total mensal)
-  const c4 = document.getElementById("chart-vg-notas");
-  if (c4) {
-    destroyChart("nf");
-    const meses = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
-    const vals = Array(12).fill(0);
-    baseNf.forEach(n => {
-      const m = parseInt((String(n.data || "").split("/")[1] || "0"), 10) - 1;
-      if (m >= 0 && m < 12) vals[m] += (n.valor || 0);
-    });
-    chartsVG.nf = new Chart(c4, {
-      type: "line",
-      data: { labels: meses, datasets: [{ label: "Notas Fiscais (R$)", data: vals, borderColor: "#B8860B", backgroundColor: "rgba(184,134,11,0.15)", fill: true, tension: 0.3 }] },
-      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
-    });
-  }
-
-  // 5. Suprimentos & Compras (Consumo por fazenda)
-  const c5 = document.getElementById("chart-vg-suprimentos");
-  if (c5) {
-    destroyChart("sup");
-    const map = {};
-    baseSup.forEach(s => { map[s.fazenda] = (map[s.fazenda] || 0) + s.qtd; });
-    chartsVG.sup = new Chart(c5, {
-      type: "bar",
-      data: { labels: Object.keys(map), datasets: [{ label: "Qtd Itens", data: Object.values(map), backgroundColor: "#2E7D32", borderRadius: 5 }] },
-      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
-    });
+  if (modo === "notas") {
+    painelRec.classList.add("hidden");
+    painelNf.classList.remove("hidden");
+    btnNf.className = "p-3 rounded-xl border-2 text-left transition flex items-center justify-between bg-[#123524] text-white border-[#B8860B]";
+    subNf.className = "text-[11px] text-amber-200 font-semibold";
+    btnRec.className = "p-3 rounded-xl border-2 text-left transition flex items-center justify-between bg-white text-[#123524] border-gray-200 hover:border-[#B8860B]";
+    subRec.className = "text-[11px] text-gray-500";
+  } else {
+    painelNf.classList.add("hidden");
+    painelRec.classList.remove("hidden");
+    btnRec.className = "p-3 rounded-xl border-2 text-left transition flex items-center justify-between bg-[#123524] text-white border-[#B8860B]";
+    subRec.className = "text-[11px] text-emerald-200 font-semibold";
+    btnNf.className = "p-3 rounded-xl border-2 text-left transition flex items-center justify-between bg-white text-[#123524] border-gray-200 hover:border-[#B8860B]";
+    subNf.className = "text-[11px] text-gray-500";
   }
 }
 
-// ============================================================================
-// 8. FAZENDAS & TALHÕES (CLICAR NO CÓDIGO DO TALHÃO ABRE PAGAMENTOS DO TALHÃO)
-// ============================================================================
+function abrirFichaColaborador(nome) {
+  const colab = DB.colaboradores.find(c => c.nome === nome) || { nome, fazenda: "-", cargo: "-", cc: "-" };
+  const pags = DB.pagamentosIndividuais.filter(p => matchColaboradorPagamento(nome, p.colaborador));
+  const nfsColab = obterNotasDoColaborador(nome);
+
+  let d = 0, he = 0, prod = 0, desc = 0;
+  pags.forEach(p => {
+    if (p.tipo.startsWith("1")) d += p.valor;
+    else if (p.tipo.startsWith("2")) he += p.valor;
+    else if (p.tipo.startsWith("3")) prod += p.valor;
+    else if (p.tipo.startsWith("4")) desc += p.valor;
+    else d += p.valor;
+  });
+  const liq = d + he + prod - desc;
+  const totNf = nfsColab.reduce((s, n) => s + (n.valor || 0), 0);
+
+  document.getElementById("ficha-nome").textContent = colab.nome;
+  document.getElementById("ficha-meta").textContent = `${colab.fazenda} · ${colab.cargo} · Centro de Custo: ${colab.cc}`;
+  document.getElementById("ficha-sub-recibos").textContent = `${pags.length} lançamento(s) · ${fmtBRL(liq)}`;
+  document.getElementById("ficha-sub-notas").textContent = `${nfsColab.length} nota(s) / recibo AV · ${fmtBRL(totNf)}`;
+
+  document.getElementById("ficha-tot-liquido").textContent = fmtBRL(liq);
+  document.getElementById("ficha-tot-diaria").textContent = fmtBRL(d);
+  document.getElementById("ficha-tot-he").textContent = fmtBRL(he);
+  document.getElementById("ficha-tot-prod").textContent = fmtBRL(prod);
+  document.getElementById("ficha-tot-desc").textContent = fmtBRL(desc);
+
+  document.getElementById("ficha-tbody").innerHTML = pags.length ? pags.map(p => `
+    <tr>
+      <td class="py-2 px-3 font-medium">${p.data}</td>
+      <td class="py-2 px-3">${p.fazenda} (${p.talhao})</td>
+      <td class="py-2 px-3 font-semibold">${p.tipo}</td>
+      <td class="py-2 px-3">${p.atividade}</td>
+      <td class="py-2 px-3 text-right">${p.qtd} × ${fmtBRL(p.unitario)}</td>
+      <td class="py-2 px-3 text-right font-bold">${fmtBRL(p.valor)}</td>
+    </tr>
+  `).join("") : `<tr><td colspan="6" class="py-6 text-center text-gray-400">Nenhum recibo pago registrado para este colaborador.</td></tr>`;
+
+  document.getElementById("ficha-nf-total").textContent = fmtBRL(totNf);
+  document.getElementById("ficha-nf-qtd").textContent = nfsColab.length.toLocaleString("pt-BR");
+  document.getElementById("ficha-nf-tbody").innerHTML = nfsColab.length ? nfsColab.map(n => `
+    <tr>
+      <td class="py-2 px-3 font-medium">${n.data}</td>
+      <td class="py-2 px-3 text-amber-800 font-semibold">${n.vencimento}</td>
+      <td class="py-2 px-3 font-mono">${n.documento}</td>
+      <td class="py-2 px-3">${n.fazenda}</td>
+      <td class="py-2 px-3">${n.descricao} · <span class="text-gray-500">${n.fornecedor}</span></td>
+      <td class="py-2 px-3 text-right font-extrabold">${fmtBRL(n.valor)}</td>
+    </tr>
+  `).join("") : `<tr><td colspan="6" class="py-6 text-center text-gray-400">Nenhuma nota fiscal / recibo AV encontrado para este colaborador.</td></tr>`;
+
+  setModoFichaColaborador("recibos");
+  document.getElementById("ficha-modal").classList.remove("hidden");
+}
+
+function fecharFichaModal() {
+  document.getElementById("ficha-modal").classList.add("hidden");
+}
+
+/* 7. FAZENDAS, TALHÕES & SUPRIMENTOS */
 function renderTalhoes() {
   const faz = document.getElementById("filtro-fazenda-talhao").value;
   const q = normStr(document.getElementById("busca-talhao").value);
@@ -2128,350 +2080,8 @@ function abrirPagamentosTalhao(codigo, nomeTalhao, fazenda) {
   document.getElementById("talhao-modal").classList.remove("hidden");
 }
 
-function fecharTalhaoModal() {
-  document.getElementById("talhao-modal").classList.add("hidden");
-}
+function fecharTalhaoModal() { document.getElementById("talhao-modal").classList.add("hidden"); }
 
-// ============================================================================
-// 9. EQUIPE & RH + FICHA INDIVIDUAL
-// ============================================================================
-function matchColaboradorPagamento(nomeColab, nomePag) {
-  const a = normStr(nomeColab);
-  const b = normStr(nomePag);
-  if (!a || !b) return false;
-  if (a === b) return true;
-  const pA = a.split(" ")[0];
-  const pB = b.split(" ")[0];
-  return pA.length >= 4 && (a.startsWith(b) || b.startsWith(a));
-}
-
-function renderEquipe() {
-  const faz = document.getElementById("filtro-equipe-fazenda").value;
-  const q = normStr(document.getElementById("busca-equipe").value);
-  const lista = DB.colaboradores.filter(c =>
-    (!faz || canonFazenda(c.fazenda) === canonFazenda(faz)) &&
-    (!q || normStr(c.nome + " " + c.cargo + " " + c.cc).includes(q))
-  );
-
-  const start = (equipePage - 1) * PAGE_SIZE;
-  const slice = lista.slice(start, start + PAGE_SIZE);
-
-  document.getElementById("tbody-equipe").innerHTML = slice.map(c => {
-    const pags = DB.pagamentosIndividuais.filter(p => matchColaboradorPagamento(c.nome, p.colaborador));
-    const total = pags.reduce((s, p) => s + (p.tipo.startsWith("4") ? -p.valor : p.valor), 0);
-    return `
-      <tr class="hover:bg-emerald-50/50 cursor-pointer" onclick="abrirFichaColaborador('${c.nome.replace(/'/g, "\\'")}')">
-        <td class="py-2.5 px-3 font-bold text-[#123524] underline decoration-emerald-700/40">${c.nome}</td>
-        <td class="py-2.5 px-3">${c.fazenda}</td>
-        <td class="py-2.5 px-3">${c.cargo}</td>
-        <td class="py-2.5 px-3 text-gray-500">${c.cc}</td>
-        <td class="py-2.5 px-3 text-center"><span class="px-2 py-0.5 rounded-full bg-gray-100 text-gray-700 font-semibold">${pags.length}</span></td>
-        <td class="py-2.5 px-3 text-right font-bold ${total > 0 ? 'text-emerald-800' : 'text-gray-400'}">${fmtBRL(total)}</td>
-      </tr>
-    `;
-  }).join("");
-  renderControlesPaginacao("paginacao-equipe", lista.length, equipePage, "setEquipePage");
-}
-
-function abrirFichaColaborador(nome) {
-  const colab = DB.colaboradores.find(c => c.nome === nome) || { nome, fazenda: "-", cargo: "-", cc: "-" };
-  const pags = DB.pagamentosIndividuais.filter(p => matchColaboradorPagamento(nome, p.colaborador));
-
-  let d = 0, he = 0, prod = 0, desc = 0;
-  pags.forEach(p => {
-    if (p.tipo.startsWith("1")) d += p.valor;
-    else if (p.tipo.startsWith("2")) he += p.valor;
-    else if (p.tipo.startsWith("3")) prod += p.valor;
-    else if (p.tipo.startsWith("4")) desc += p.valor;
-    else d += p.valor;
-  });
-  const liq = d + he + prod - desc;
-
-  document.getElementById("ficha-nome").textContent = colab.nome;
-  document.getElementById("ficha-meta").textContent = `${colab.fazenda} · ${colab.cargo} · Centro de Custo: ${colab.cc}`;
-  document.getElementById("ficha-tot-liquido").textContent = fmtBRL(liq);
-  document.getElementById("ficha-tot-diaria").textContent = fmtBRL(d);
-  document.getElementById("ficha-tot-he").textContent = fmtBRL(he);
-  document.getElementById("ficha-tot-prod").textContent = fmtBRL(prod);
-  document.getElementById("ficha-tot-desc").textContent = fmtBRL(desc);
-
-  document.getElementById("ficha-tbody").innerHTML = pags.length ? pags.map(p => `
-    <tr>
-      <td class="py-2 px-3 font-medium">${p.data}</td>
-      <td class="py-2 px-3">${p.fazenda} (${p.talhao})</td>
-      <td class="py-2 px-3 font-semibold">${p.tipo}</td>
-      <td class="py-2 px-3">${p.atividade}</td>
-      <td class="py-2 px-3 text-right">${p.qtd} × ${fmtBRL(p.unitario)}</td>
-      <td class="py-2 px-3 text-right font-bold">${fmtBRL(p.valor)}</td>
-    </tr>
-  `).join("") : `<tr><td colspan="6" class="py-6 text-center text-gray-400">Nenhum lançamento discriminado registrado para este colaborador.</td></tr>`;
-
-  document.getElementById("ficha-modal").classList.remove("hidden");
-}
-
-function fecharFichaModal() {
-  document.getElementById("ficha-modal").classList.add("hidden");
-}
-
-// ============================================================================
-// 10. FINANCEIRO & PAGAMENTOS (ACORDEÃO MINIMIZADO POR FAZENDA COM BOTÃO +)
-// ============================================================================
-function renderCalendario() {
-  const grid = document.getElementById("calendario-grid");
-  const countMap = {};
-  DB.pagamentosIndividuais.forEach(p => { countMap[p.data] = (countMap[p.data] || 0) + 1; });
-
-  grid.innerHTML = DB.fechamentosCaixa.map(f => {
-    const active = f.data === dataSelecionada;
-    const regs = countMap[f.data] || 0;
-    return `
-      <button onclick="selecionarDataPagamento('${f.data}')"
-        class="text-left p-4 rounded-xl border transition flex flex-col justify-between min-h-[118px] ${active ? 'bg-[#123524] text-white border-[#B8860B] ring-2 ring-[#B8860B]/40 shadow-md' : 'bg-white hover:bg-emerald-50/40 border-gray-200 text-gray-800'}">
-        <div class="flex items-center justify-between gap-2 w-full">
-          <span class="text-sm font-extrabold">${f.data}</span>
-          <span class="text-[11px] px-2 py-0.5 rounded-full font-semibold ${active ? 'bg-[#B8860B] text-white' : 'bg-gray-100 text-gray-600'}">${regs} reg.</span>
-        </div>
-        <div class="my-1.5">
-          <div class="text-[10px] uppercase ${active ? 'text-emerald-200' : 'text-gray-400'}">Total Pago</div>
-          <div class="text-lg font-extrabold tracking-tight ${active ? 'text-[#E5B94C]' : 'text-[#123524]'}">${fmtBRL(f.pago)}</div>
-        </div>
-        <div class="text-[11px] ${active ? 'text-emerald-100/80' : 'text-gray-500'}">
-          Previsto: <strong>${fmtBRL(f.previsto)}</strong>
-        </div>
-      </button>
-    `;
-  }).join("");
-}
-
-function selecionarDataPagamento(dt) {
-  dataSelecionada = dt;
-  renderCalendario();
-  renderDetalhesDia();
-}
-
-function toggleFazendaAcordeao(fazName) {
-  if (fazendasExpandidas.has(fazName)) {
-    fazendasExpandidas.delete(fazName);
-  } else {
-    fazendasExpandidas.add(fazName);
-  }
-  renderDetalhesDia();
-}
-
-function expandirTodasFazendasDia(expandir) {
-  if (!expandir) {
-    fazendasExpandidas.clear();
-  } else {
-    DB.pagamentosIndividuais.forEach(p => fazendasExpandidas.add(p.fazenda));
-  }
-  renderDetalhesDia();
-}
-
-function renderDetalhesDia() {
-  const isTodas = dataSelecionada === "TODAS";
-  document.getElementById("dia-selecionado-titulo").textContent = isTodas ? "Todas as Datas (Consolidado)" : dataSelecionada;
-
-  let fechamento = { previsto: 0, pago: 0, status: isTodas ? "GERAL" : "FECHAMENTO" };
-  if (isTodas) {
-    fechamento.previsto = DB.fechamentosCaixa.reduce((s, f) => s + (f.previsto || 0), 0);
-    fechamento.pago = DB.fechamentosCaixa.reduce((s, f) => s + (f.pago || 0), 0);
-  } else {
-    fechamento = DB.fechamentosCaixa.find(f => f.data === dataSelecionada) || fechamento;
-  }
-
-  document.getElementById("dia-status-badge").textContent = fechamento.status;
-  document.getElementById("dia-kpi-caixa").textContent = fmtBRL(fechamento.pago);
-  document.getElementById("dia-kpi-previsto").textContent = `Previsto: ${fmtBRL(fechamento.previsto)}`;
-
-  const fazFiltro = document.getElementById("filtro-dia-fazenda").value;
-  const q = normStr(document.getElementById("filtro-dia-busca").value);
-
-  const doDia = DB.pagamentosIndividuais.filter(p =>
-    (isTodas || p.data === dataSelecionada) &&
-    (!fazFiltro || canonFazenda(p.fazenda) === canonFazenda(fazFiltro)) &&
-    (!q || normStr(p.colaborador + " " + p.atividade + " " + p.obs + " " + p.data).includes(q))
-  );
-
-  let d = 0, dQtd = 0, he = 0, heQtd = 0, prod = 0, desc = 0;
-  doDia.forEach(p => {
-    if (p.tipo.startsWith("1")) { d += p.valor; dQtd += p.qtd; }
-    else if (p.tipo.startsWith("2")) { he += p.valor; heQtd += p.qtd; }
-    else if (p.tipo.startsWith("3")) { prod += p.valor; }
-    else if (p.tipo.startsWith("4")) { desc += p.valor; }
-    else { d += p.valor; }
-  });
-
-  const totDiscriminado = d + he + prod - desc;
-  document.getElementById("dia-kpi-diarias").textContent = fmtBRL(d);
-  document.getElementById("dia-kpi-diarias-qtd").textContent = `${dQtd.toFixed(1)} diária(s)`;
-  document.getElementById("dia-kpi-he").textContent = fmtBRL(he);
-  document.getElementById("dia-kpi-he-qtd").textContent = `${heQtd.toFixed(1)} hora(s)`;
-  document.getElementById("dia-kpi-prod").textContent = fmtBRL(prod);
-  document.getElementById("dia-kpi-desc").textContent = fmtBRL(desc);
-  document.getElementById("dia-kpi-regs").textContent = doDia.length.toLocaleString("pt-BR");
-
-  document.getElementById("dia-conciliacao-bar").innerHTML = `
-    <div><strong>Resumo (${isTodas ? "Todas as Datas" : dataSelecionada}):</strong> Total Pago: <strong>${fmtBRL(fechamento.pago)}</strong> · Lançamentos Individuais: <strong>${fmtBRL(totDiscriminado)}</strong></div>
-    <div class="text-emerald-800 font-semibold">Clique no botão (+) de cada fazenda abaixo para abrir os colaboradores e valores</div>
-  `;
-
-  const container = document.getElementById("acordeao-fazendas-pagamentos");
-  if (!doDia.length) {
-    container.innerHTML = `<div class="py-8 text-center text-gray-500 text-xs border rounded-xl">Nenhum lançamento individual encontrado para o filtro selecionado.</div>`;
-    return;
-  }
-
-  // Agrupa por Fazenda na ordem oficial
-  const gruposMap = new Map();
-  doDia.forEach(p => {
-    if (!gruposMap.has(p.fazenda)) gruposMap.set(p.fazenda, []);
-    gruposMap.get(p.fazenda).push(p);
-  });
-
-  const fazendasOrdenadas = Array.from(gruposMap.keys()).sort((a, b) => {
-    const ia = ORDEM_FAZENDAS.indexOf(a);
-    const ib = ORDEM_FAZENDAS.indexOf(b);
-    return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
-  });
-
-  container.innerHTML = fazendasOrdenadas.map(fz => {
-    const itens = gruposMap.get(fz);
-    const totalFz = itens.reduce((s, i) => s + (i.tipo.startsWith("4") ? -i.valor : i.valor), 0);
-    const colabsUnicos = new Set(itens.map(i => normStr(i.colaborador))).size;
-    // Se o usuário digitou busca por colaborador, expande automaticamente
-    const aberta = fazendasExpandidas.has(fz) || q.length > 0;
-
-    return `
-      <div class="border border-gray-200 rounded-xl overflow-hidden bg-white">
-        <button type="button" onclick="toggleFazendaAcordeao('${fz.replace(/'/g, "\\'")}')"
-          class="w-full px-4 py-3.5 bg-gray-50 hover:bg-emerald-50/70 transition flex flex-wrap items-center justify-between gap-3 text-left">
-          <div class="flex items-center gap-3">
-            <span class="w-7 h-7 rounded-lg bg-[#123524] text-white font-extrabold text-sm flex items-center justify-center shadow-xs">
-              ${aberta ? "−" : "+"}
-            </span>
-            <div>
-              <div class="text-sm font-extrabold text-[#123524]">🌱 ${fz}</div>
-              <div class="text-[11px] text-gray-500">${colabsUnicos} colaborador(es) · ${itens.length} lançamento(s)</div>
-            </div>
-          </div>
-          <div class="text-right">
-            <div class="text-[10px] uppercase text-gray-400 font-semibold">Total da Fazenda</div>
-            <div class="text-base font-extrabold text-[#123524]">${fmtBRL(totalFz)}</div>
-          </div>
-        </button>
-
-        ${aberta ? `
-          <div class="overflow-x-auto border-t border-gray-200">
-            <table class="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr class="border-b border-gray-200 text-gray-500 uppercase bg-white">
-                  <th class="py-2.5 px-3">Data</th>
-                  <th class="py-2.5 px-3">Colaborador</th>
-                  <th class="py-2.5 px-3">Talhão</th>
-                  <th class="py-2.5 px-3">Tipo</th>
-                  <th class="py-2.5 px-3">Atividade / Cultivo</th>
-                  <th class="py-2.5 px-3">Observação</th>
-                  <th class="py-2.5 px-3 text-right">Qtd × Unit.</th>
-                  <th class="py-2.5 px-3 text-right">Valor Pago</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-gray-100">
-                ${itens.map(p => `
-                  <tr class="hover:bg-gray-50">
-                    <td class="py-2 px-3 text-gray-600">${p.data}</td>
-                    <td class="py-2 px-3 font-bold text-[#123524] cursor-pointer underline" onclick="abrirFichaColaborador('${p.colaborador.replace(/'/g, "\\'")}')">${p.colaborador}</td>
-                    <td class="py-2 px-3">${p.talhao}</td>
-                    <td class="py-2 px-3 font-semibold">${p.tipo}</td>
-                    <td class="py-2 px-3">${p.atividade} · <span class="text-gray-400">${p.cultivo}</span></td>
-                    <td class="py-2 px-3 text-gray-500">${p.obs || "-"}</td>
-                    <td class="py-2 px-3 text-right">${p.qtd} × ${fmtBRL(p.unitario)}</td>
-                    <td class="py-2 px-3 text-right font-extrabold">${fmtBRL(p.valor)}</td>
-                  </tr>
-                `).join("")}
-              </tbody>
-            </table>
-          </div>
-        ` : ""}
-      </div>
-    `;
-  }).join("");
-}
-
-// ============================================================================
-// 11. NOTAS FISCAIS & BOLETOS (COM DATA DE VENCIMENTO E Nº DOCUMENTO)
-// ============================================================================
-function renderNotasFiscais() {
-  const ano = document.getElementById("nf-filtro-ano").value;
-  const mes = document.getElementById("nf-filtro-mes").value;
-  const faz = document.getElementById("nf-filtro-fazenda").value;
-  const q = normStr(document.getElementById("nf-busca").value);
-
-  const filtradas = DB.notasFiscais.filter(n => {
-    const parts = n.data.split("/");
-    const mNf = parts[1] || "";
-    const aNf = parts[2] || "";
-    if (ano && aNf !== ano) return false;
-    if (mes && mNf !== mes) return false;
-    if (faz && canonFazenda(n.fazenda) !== canonFazenda(faz)) return false;
-    if (q && !normStr(n.fornecedor + " " + n.documento + " " + n.descricao + " " + n.fazenda + " " + n.vencimento).includes(q)) return false;
-    return true;
-  });
-
-  const tot = filtradas.reduce((s, n) => s + (n.valor || 0), 0);
-  document.getElementById("nf-kpi-valor").textContent = fmtBRL(tot);
-  document.getElementById("nf-kpi-qtd").textContent = filtradas.length.toLocaleString("pt-BR");
-  document.getElementById("nf-kpi-media").textContent = fmtBRL(filtradas.length ? tot / filtradas.length : 0);
-
-  const nomesMeses = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
-  const porMes = Array(12).fill(0);
-  DB.notasFiscais.forEach(n => {
-    const parts = n.data.split("/");
-    if (parts.length < 3) return;
-    if (ano && parts[2] !== ano) return;
-    if (faz && canonFazenda(n.fazenda) !== canonFazenda(faz)) return;
-    const mIdx = parseInt(parts[1], 10) - 1;
-    if (mIdx >= 0 && mIdx < 12) porMes[mIdx] += n.valor;
-  });
-
-  document.getElementById("nf-resumo-mensal").innerHTML = nomesMeses.map((nm, i) => {
-    const cod = String(i + 1).padStart(2, "0");
-    const sel = mes === cod;
-    return `
-      <button onclick="document.getElementById('nf-filtro-mes').value='${sel ? "" : cod}'; nfPage=1; renderNotasFiscais();"
-        class="p-2.5 rounded-xl border text-left transition ${sel ? 'bg-[#123524] text-white border-[#B8860B]' : 'bg-white border-gray-200 hover:bg-gray-50'}">
-        <div class="text-[11px] font-bold ${sel ? 'text-amber-300' : 'text-gray-500'}">${nm}${ano ? "/" + ano : ""}</div>
-        <div class="text-xs font-extrabold mt-0.5">${fmtBRL(porMes[i])}</div>
-      </button>
-    `;
-  }).join("");
-
-  const tbody = document.getElementById("tbody-notas-fiscais");
-  if (!filtradas.length) {
-    tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-gray-400">Nenhum documento fiscal encontrado para os filtros selecionados.</td></tr>`;
-    renderControlesPaginacao("paginacao-nf", 0, 1, "setNfPage");
-    return;
-  }
-
-  const start = (nfPage - 1) * PAGE_SIZE;
-  const slice = filtradas.slice(start, start + PAGE_SIZE);
-
-  tbody.innerHTML = slice.map(n => `
-    <tr class="hover:bg-gray-50">
-      <td class="py-2.5 px-3 font-medium">${n.data}</td>
-      <td class="py-2.5 px-3 font-semibold text-amber-800">${n.vencimento}</td>
-      <td class="py-2.5 px-3 font-mono text-gray-700">${n.documento}</td>
-      <td class="py-2.5 px-3 font-bold text-[#123524]">${n.fornecedor}</td>
-      <td class="py-2.5 px-3">${n.fazenda}</td>
-      <td class="py-2.5 px-3 text-gray-600">${n.descricao}</td>
-      <td class="py-2.5 px-3 text-right font-extrabold">${fmtBRL(n.valor)}</td>
-    </tr>
-  `).join("");
-  renderControlesPaginacao("paginacao-nf", filtradas.length, nfPage, "setNfPage");
-}
-
-// ============================================================================
-// 12. SUPRIMENTOS & COMPRAS + GRÁFICOS DE CONSUMO + PEDIDOS AGRUPADOS
-// ============================================================================
 let chartSupFz = null, chartSupTop = null;
 function renderGraficosSuprimentos() {
   const c1 = document.getElementById("chart-sup-fazenda");
@@ -2481,10 +2091,7 @@ function renderGraficosSuprimentos() {
     DB.suprimentos.forEach(s => { map[s.fazenda] = (map[s.fazenda] || 0) + s.qtd; });
     chartSupFz = new Chart(c1, {
       type: "bar",
-      data: {
-        labels: Object.keys(map),
-        datasets: [{ label: "Itens Solicitados", data: Object.values(map), backgroundColor: "#123524", borderRadius: 6 }]
-      },
+      data: { labels: Object.keys(map), datasets: [{ label: "Itens Solicitados", data: Object.values(map), backgroundColor: "#123524", borderRadius: 6 }] },
       options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
     });
   }
@@ -2493,17 +2100,11 @@ function renderGraficosSuprimentos() {
   if (c2) {
     if (chartSupTop) chartSupTop.destroy();
     const mapItem = {};
-    DB.suprimentos.forEach(s => {
-      const k = s.item.toUpperCase();
-      mapItem[k] = (mapItem[k] || 0) + s.qtd;
-    });
+    DB.suprimentos.forEach(s => { const k = s.item.toUpperCase(); mapItem[k] = (mapItem[k] || 0) + s.qtd; });
     const top10 = Object.entries(mapItem).sort((a, b) => b[1] - a[1]).slice(0, 10);
     chartSupTop = new Chart(c2, {
       type: "bar",
-      data: {
-        labels: top10.map(x => x[0].slice(0, 24)),
-        datasets: [{ label: "Quantidade", data: top10.map(x => x[1]), backgroundColor: "#B8860B", borderRadius: 6 }]
-      },
+      data: { labels: top10.map(x => x[0].slice(0, 24)), datasets: [{ label: "Quantidade", data: top10.map(x => x[1]), backgroundColor: "#B8860B", borderRadius: 6 }] },
       options: { indexAxis: "y", responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
     });
   }
@@ -2519,7 +2120,6 @@ function renderSuprimentos() {
   const faz = document.getElementById("filtro-sup-fazenda").value;
   const q = normStr(document.getElementById("busca-suprimentos").value);
 
-  // Agrupa pedidos distintos
   const pedidosMap = new Map();
   DB.suprimentos.forEach(s => {
     const pKey = s.pedido || `${s.data || "Geral"} · ${s.fazenda}`;
@@ -2566,11 +2166,7 @@ function renderSuprimentos() {
   renderControlesPaginacao("paginacao-sup", lista.length, supPage, "setSupPage");
 }
 
-// ============================================================================
-// 13. TELA SOLICITAR COMPRA (ASSISTENTE + GOOGLE FORMS)
-// ============================================================================
 let carrinhoCompra = [];
-
 function adicionarItemCarrinhoCompra() {
   const item = document.getElementById("sc-item").value.trim();
   const qtd = parseInt(document.getElementById("sc-qtd").value, 10) || 1;
@@ -2620,107 +2216,111 @@ async function enviarParaGoogleForms() {
   window.open(GOOGLE_FORM_URL, "_blank", "noopener");
 }
 
-// ============================================================================
-// 14. DIAGNÓSTICO, USUÁRIOS (RBAC) & NAVEGAÇÃO
-// ============================================================================
-function renderDiagnosticoFontes() {
-  const el = document.getElementById("monitor-report-list");
-  if (!el) return;
-  const totalOk = telemetriaAgente.filter(l => l.ok).length;
-  document.getElementById("sidebar-health-text").textContent = `${totalOk}/${telemetriaAgente.length} fontes ativas`;
-  document.getElementById("sidebar-health-dot").className = `w-2.5 h-2.5 rounded-full ${totalOk > 0 ? 'bg-emerald-400' : 'bg-amber-400'}`;
-
-  el.innerHTML = telemetriaAgente.map(l => `
-    <div class="p-3 rounded-lg border flex items-center justify-between ${l.ok ? 'bg-emerald-50/60 border-emerald-200' : 'bg-amber-50 border-amber-200'}">
-      <div>
-        <div class="font-bold text-gray-800">${l.fonte}</div>
-        <div class="text-[11px] text-gray-600">${l.msg}</div>
-      </div>
-      <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${l.ok ? 'badge-ok' : 'badge-warn'}">${l.ok ? 'OK (' + l.aproveitados + ')' : 'ATENÇÃO'}</span>
-    </div>
-  `).join("");
+/* 8. VISÃO GERAL, DIAGNÓSTICO & NAVEGAÇÃO */
+function fmtBRL(v) {
+  return (v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 }
 
-document.getElementById("form-novo-usuario").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  if (!currentUser || currentUser.role !== "master") return;
-  const name = document.getElementById("new-user-name").value.trim();
-  const login = document.getElementById("new-user-login").value.trim().toLowerCase();
-  const pass = document.getElementById("new-user-pass").value;
-  const role = document.getElementById("new-user-role").value;
-  const tabs = Array.from(document.querySelectorAll('input[name="perm-tab"]:checked')).map(c => c.value);
-
-  const users = await initAuthStore();
-  if (users.some(u => u.login === login)) {
-    alert("Este nome de usuário já existe.");
+function renderControlesPaginacao(containerId, totalItens, paginaAtual, onPageChangeFnName) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  const totalPaginas = Math.max(1, Math.ceil(totalItens / PAGE_SIZE));
+  if (totalItens <= PAGE_SIZE) {
+    el.innerHTML = `<span>Exibindo <strong>${totalItens.toLocaleString("pt-BR")}</strong> registro(s).</span>`;
     return;
   }
-  const salt = "JRL_" + Math.random().toString(36).slice(2, 10);
-  const hash = await sha256Hex(salt + pass);
-  users.push({ id: "usr_" + Date.now(), name, login, role, salt, hash, tabs });
-  try { localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(users)); } catch (err) {}
-  e.target.reset();
-  renderTabelaUsuarios();
-});
-
-async function removerUsuario(id) {
-  let users = await initAuthStore();
-  users = users.filter(u => u.id !== id || u.role === "master");
-  try { localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(users)); } catch (err) {}
-  renderTabelaUsuarios();
+  const ini = (paginaAtual - 1) * PAGE_SIZE + 1;
+  const fim = Math.min(totalItens, paginaAtual * PAGE_SIZE);
+  el.innerHTML = `
+    <span>Exibindo <strong>${ini.toLocaleString("pt-BR")}</strong> a <strong>${fim.toLocaleString("pt-BR")}</strong> de <strong>${totalItens.toLocaleString("pt-BR")}</strong> registros</span>
+    <div class="flex items-center gap-1.5">
+      <button ${paginaAtual <= 1 ? "disabled" : ""} onclick="${onPageChangeFnName}(1)" class="px-2.5 py-1 rounded border bg-white disabled:opacity-40">« Primeira</button>
+      <button ${paginaAtual <= 1 ? "disabled" : ""} onclick="${onPageChangeFnName}(${paginaAtual - 1})" class="px-2.5 py-1 rounded border bg-white disabled:opacity-40">‹ Anterior</button>
+      <span class="px-2 font-semibold">Página ${paginaAtual} de ${totalPaginas}</span>
+      <button ${paginaAtual >= totalPaginas ? "disabled" : ""} onclick="${onPageChangeFnName}(${paginaAtual + 1})" class="px-2.5 py-1 rounded border bg-white disabled:opacity-40">Próxima ›</button>
+      <button ${paginaAtual >= totalPaginas ? "disabled" : ""} onclick="${onPageChangeFnName}(${totalPaginas})" class="px-2.5 py-1 rounded border bg-white disabled:opacity-40">Última »</button>
+    </div>
+  `;
 }
 
-async function renderTabelaUsuarios() {
-  const users = await initAuthStore();
-  const tbody = document.getElementById("tbody-usuarios");
-  if (!tbody) return;
-  tbody.innerHTML = users.map(u => `
-    <tr>
-      <td class="py-2.5 px-3 font-bold text-[#123524]">${u.name}</td>
-      <td class="py-2.5 px-3 font-mono">${u.login}</td>
-      <td class="py-2.5 px-3 uppercase font-semibold">${u.role}</td>
-      <td class="py-2.5 px-3 text-gray-600">${u.tabs.join(", ")}</td>
-      <td class="py-2.5 px-3 text-right">
-        ${u.role === "master" ? '<span class="text-gray-400">Protegido</span>' : `<button onclick="removerUsuario('${u.id}')" class="text-red-600 hover:underline font-semibold">Remover</button>`}
-      </td>
-    </tr>
-  `).join("");
+function setEquipePage(p) { equipePage = p; renderEquipe(); }
+function setNfPage(p) { nfPage = p; renderNotasFiscais(); }
+function setSupPage(p) { supPage = p; renderSuprimentos(); }
+
+const ANO_ATUAL_JRL = String(new Date().getFullYear());
+let vgFiltroAno = ANO_ATUAL_JRL;
+let vgFiltroMes = "ALL";
+
+function passaFiltroPeriodo(dataStr, anoSel, mesSel) {
+  const parts = String(dataStr || "").split("/");
+  if (parts.length < 3) return (anoSel === "ALL" && mesSel === "ALL");
+  const m = parts[1].padStart(2, "0");
+  const a = parts[2];
+  if (anoSel && anoSel !== "ALL" && a !== anoSel) return false;
+  if (mesSel && mesSel !== "ALL" && m !== mesSel) return false;
+  return true;
 }
 
-const TAB_TITLES = {
-  "visao-geral": ["Visão Geral", "Painel interativo das propriedades, equipe, pagamentos, notas fiscais e suprimentos"],
-  "fazendas": ["Fazendas & Talhões", "Cadastro das propriedades e relação de pagamentos por talhão específico"],
-  "equipe": ["Equipe & RH", "Quadro de colaboradores e extrato individual vinculado ao controle semanal"],
-  "financeiro": ["Financeiro & Pagamentos", "Calendário interativo e detalhamento minimizado por fazenda"],
-  "notas-fiscais": ["Notas Fiscais & Boletos", "Relatório consolidado anual, mensal e vencimentos de documentos"],
-  "suprimentos": ["Suprimentos & Compras", "Gráficos de consumo por fazenda e pesquisa completa de pedidos e itens"],
-  "solicitar-compra": ["Solicitar Compra", "Preenchimento assistido e envio direto no Formulário Oficial Fazendas JRL"],
-  "admin": ["Administração & Diagnóstico", "Diagnóstico de carregamento das fontes e controle de usuários"]
-};
+function sincronizarSelectAnoVG() {
+  const selAno = document.getElementById("vg-filtro-ano");
+  if (!selAno) return;
+  const anosSet = new Set([ANO_ATUAL_JRL]);
+  DB.pagamentosIndividuais.forEach(p => { const dt = (p.data || "").split("/"); if (dt[2] && /^\d{4}$/.test(dt[2])) anosSet.add(dt[2]); });
+  DB.notasFiscais.forEach(n => { const dt = (n.data || "").split("/"); if (dt[2] && /^\d{4}$/.test(dt[2])) anosSet.add(dt[2]); });
+  DB.fechamentosCaixa.forEach(f => { const dt = (f.data || "").split("/"); if (dt[2] && /^\d{4}$/.test(dt[2])) anosSet.add(dt[2]); });
+  const anosOrdenados = Array.from(anosSet).sort().reverse();
+  if (vgFiltroAno !== "ALL" && !anosOrdenados.includes(vgFiltroAno)) vgFiltroAno = anosOrdenados[0] || ANO_ATUAL_JRL;
+  selAno.innerHTML = `<option value="ALL">Todos os Anos</option>` + anosOrdenados.map(a => `<option value="${a}">${a}</option>`).join("");
+  selAno.value = vgFiltroAno;
 
-document.querySelectorAll("#sidebar-nav button[data-tab]").forEach(btn => {
-  btn.addEventListener("click", () => {
-    const tab = btn.getAttribute("data-tab");
-    document.querySelectorAll("#sidebar-nav button").forEach(b => b.classList.remove("active"));
-    btn.classList.add("active");
-    document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
-    document.getElementById("tab-" + tab).classList.remove("hidden");
-    const [t, s] = TAB_TITLES[tab] || ["Fazendas JRL", ""];
-    document.getElementById("page-title").textContent = t;
-    document.getElementById("page-subtitle").textContent = s;
-  });
-});
+  const selMes = document.getElementById("vg-filtro-mes");
+  if (selMes) selMes.value = vgFiltroMes;
+  const btnAtual = document.getElementById("vg-btn-ano-atual");
+  if (btnAtual) btnAtual.textContent = `Ano Atual (${ANO_ATUAL_JRL})`;
+}
 
-window.addEventListener("DOMContentLoaded", async () => {
-  await initAuthStore();
-  renderCarrinhoCompra();
-  let saved = null;
-  try { saved = sessionStorage.getItem(SESSION_STORAGE_KEY); } catch (e) {}
-  if (saved) {
-    currentUser = JSON.parse(saved);
-    entrarNoApp();
-  }
-});
-</script>
-</body>
-</html>
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", sincronizarSelectAnoVG);
+else sincronizarSelectAnoVG();
+
+function aplicarFiltroVisaoGeral() {
+  vgFiltroAno = document.getElementById("vg-filtro-ano")?.value || vgFiltroAno;
+  vgFiltroMes = document.getElementById("vg-filtro-mes")?.value || vgFiltroMes;
+  renderVisaoGeralFiltrada();
+}
+
+function resetarFiltroVisaoGeral() {
+  vgFiltroAno = ANO_ATUAL_JRL;
+  vgFiltroMes = "ALL";
+  sincronizarSelectAnoVG();
+  renderVisaoGeralFiltrada();
+}
+
+function renderVisaoGeralFiltrada() {
+  sincronizarSelectAnoVG();
+  const nomesMes = {
+    "01": "Janeiro", "02": "Fevereiro", "03": "Março", "04": "Abril",
+    "05": "Maio", "06": "Junho", "07": "Julho", "08": "Agosto",
+    "09": "Setembro", "10": "Outubro", "11": "Novembro", "12": "Dezembro"
+  };
+  const resumoEl = document.getElementById("vg-filtro-resumo");
+  if (resumoEl) resumoEl.innerHTML = `Período ativo: <strong>${vgFiltroAno === "ALL" ? "Todos os Anos" : vgFiltroAno} · ${vgFiltroMes === "ALL" ? "Todos os Meses" : nomesMes[vgFiltroMes]}</strong>`;
+
+  const pags = DB.pagamentosIndividuais.filter(p => passaFiltroPeriodo(p.data, vgFiltroAno, vgFiltroMes));
+  const nfs = DB.notasFiscais.filter(n => passaFiltroPeriodo(n.data, vgFiltroAno, vgFiltroMes));
+  const dataValidaBR = (d) => /^\d{2}\/\d{2}\/\d{4}$/.test(String(d || ""));
+  const sups = DB.suprimentos.filter(s => !dataValidaBR(s.data) || passaFiltroPeriodo(s.data, vgFiltroAno, vgFiltroMes));
+
+  document.getElementById("kpi-total-colab").textContent = DB.colaboradores.length.toLocaleString("pt-BR");
+  const colabAtivosNoPeriodo = new Set(pags.map(p => normStr(p.colaborador)).filter(Boolean)).size;
+  const colabSubEl = document.getElementById("kpi-colab-filtro-sub");
+  if (colabSubEl) colabSubEl.textContent = `Com lançamento: ${colabAtivosNoPeriodo}`;
+
+  const totPagIndiv = pags.reduce((a, b) => a + (b.tipo.startsWith("4") ? -b.valor : b.valor), 0);
+  document.getElementById("kpi-caixa-pago").textContent = fmtBRL(totPagIndiv);
+  document.getElementById("kpi-caixa-qtd").textContent = `${pags.length.toLocaleString("pt-BR")} lançamentos`;
+
+  const totNF = nfs.reduce((a, b) => a + (b.valor || 0), 0);
+  document.getElementById("kpi-nf-total").textContent = fmtBRL(totNF);
+  document.getElementById("kpi-nf-qtd").textContent = `${nfs.length.toLocaleString("pt-BR")} documentos`;
+
+  const totSup = sups.reduce((a, b
