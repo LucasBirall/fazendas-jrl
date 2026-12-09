@@ -686,26 +686,66 @@
     <div class="p-4 sm:p-5 overflow-y-auto space-y-4">
       <div id="ficha-painel-recibos" class="space-y-4">
         <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-xs">
-          <div class="p-3 rounded-xl bg-[#123524] text-white col-span-2 sm:col-span-1">
-            <div class="text-[10px] uppercase text-emerald-200">Total Líquido AV</div>
-            <div id="ficha-tot-liquido" class="text-base font-extrabold mt-1">R$ 0,00</div>
+          <button id="ficha-card-liquido" type="button" onclick="filtrarFichaColaboradorPorVerba('ALL')"
+            class="p-3 rounded-xl bg-[#123524] text-white col-span-2 sm:col-span-1 text-left border-2 border-[#B8860B] transition cursor-pointer hover:brightness-105">
+            <div class="text-[10px] uppercase text-emerald-200 font-bold">Total Líquido AV</div>
+            <div id="ficha-tot-liquido" class="text-base font-extrabold mt-1 tabular-nums">R$ 0,00</div>
+            <div id="ficha-sub-liquido" class="text-[10px] text-amber-300 mt-0.5 font-semibold">✓ Todos os lançamentos</div>
+          </button>
+
+          <button id="ficha-card-diaria" type="button" onclick="filtrarFichaColaboradorPorVerba('CAT_1')"
+            class="p-3 rounded-xl border-2 border-gray-200 hover:border-emerald-700 bg-white text-left transition cursor-pointer">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[10px] uppercase text-emerald-800 font-extrabold">1 - Diárias</span>
+              <span id="ficha-qtd-diaria" class="text-[10px] font-bold text-gray-500">0</span>
+            </div>
+            <div id="ficha-tot-diaria" class="text-base font-bold text-emerald-900 mt-1 tabular-nums">R$ 0,00</div>
+            <div class="text-[10px] text-emerald-700 mt-0.5 font-semibold">Clique p/ filtrar</div>
+          </button>
+
+          <button id="ficha-card-he" type="button" onclick="filtrarFichaColaboradorPorVerba('CAT_2')"
+            class="p-3 rounded-xl border-2 border-gray-200 hover:border-amber-700 bg-white text-left transition cursor-pointer">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[10px] uppercase text-amber-800 font-extrabold">2 - Hora Extra</span>
+              <span id="ficha-qtd-he" class="text-[10px] font-bold text-gray-500">0</span>
+            </div>
+            <div id="ficha-tot-he" class="text-base font-bold text-amber-900 mt-1 tabular-nums">R$ 0,00</div>
+            <div class="text-[10px] text-amber-800 mt-0.5 font-semibold">Clique p/ filtrar</div>
+          </button>
+
+          <button id="ficha-card-prod" type="button" onclick="filtrarFichaColaboradorPorVerba('CAT_3')"
+            class="p-3 rounded-xl border-2 border-gray-200 hover:border-blue-800 bg-white text-left transition cursor-pointer">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[10px] uppercase text-blue-900 font-extrabold">3 - Produção</span>
+              <span id="ficha-qtd-prod" class="text-[10px] font-bold text-gray-500">0</span>
+            </div>
+            <div id="ficha-tot-prod" class="text-base font-bold text-blue-950 mt-1 tabular-nums">R$ 0,00</div>
+            <div class="text-[10px] text-blue-800 mt-0.5 font-semibold">Clique p/ ver produção</div>
+          </button>
+
+          <button id="ficha-card-desc" type="button" onclick="filtrarFichaColaboradorPorVerba('CAT_4')"
+            class="p-3 rounded-xl border-2 border-gray-200 hover:border-red-700 bg-white text-left transition cursor-pointer">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[10px] uppercase text-red-800 font-extrabold">4 - Descontos</span>
+              <span id="ficha-qtd-desc" class="text-[10px] font-bold text-gray-500">0</span>
+            </div>
+            <div id="ficha-tot-desc" class="text-base font-bold text-red-700 mt-1 tabular-nums">R$ 0,00</div>
+            <div class="text-[10px] text-red-700 mt-0.5 font-semibold">Clique p/ filtrar</div>
+          </button>
+        </div>
+
+        <!-- Painel Desmembrado dos Tipos de Produção ("3") do Colaborador -->
+        <div id="ficha-producao-desmembrada" class="p-3.5 rounded-xl border border-blue-200/90 bg-blue-50/40 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-[11px] font-extrabold uppercase text-blue-950">
+              🌾 Desmembramento de Produção ("3") Realizada pelo Colaborador <span class="font-semibold text-blue-800">(Clique no tipo para filtrar)</span>
+            </div>
+            <button id="ficha-btn-limpar-filtro" type="button" onclick="filtrarFichaColaboradorPorVerba('ALL')"
+              class="hidden px-2.5 py-1 rounded-lg bg-[#123524] text-white text-[10px] font-bold cursor-pointer">
+              Mostrar Todos os Lançamentos
+            </button>
           </div>
-          <div class="p-3 rounded-xl border border-gray-200">
-            <div class="text-[10px] uppercase text-gray-500">1 - Diárias</div>
-            <div id="ficha-tot-diaria" class="text-base font-bold text-emerald-800 mt-1">R$ 0,00</div>
-          </div>
-          <div class="p-3 rounded-xl border border-gray-200">
-            <div class="text-[10px] uppercase text-gray-500">2 - Hora Extra</div>
-            <div id="ficha-tot-he" class="text-base font-bold text-amber-700 mt-1">R$ 0,00</div>
-          </div>
-          <div class="p-3 rounded-xl border border-gray-200">
-            <div class="text-[10px] uppercase text-gray-500">3 - Produção</div>
-            <div id="ficha-tot-prod" class="text-base font-bold text-blue-800 mt-1">R$ 0,00</div>
-          </div>
-          <div class="p-3 rounded-xl border border-gray-200">
-            <div class="text-[10px] uppercase text-gray-500">4 - Descontos</div>
-            <div id="ficha-tot-desc" class="text-base font-bold text-red-700 mt-1">R$ 0,00</div>
-          </div>
+          <div id="ficha-producao-tipos-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2"></div>
         </div>
 
         <div class="overflow-x-auto">
@@ -906,9 +946,95 @@
 <!-- Input oculto para importar dados-jrl.json manualmente se necessário -->
 <input id="input-import-snapshot-json" type="file" accept=".json,application/json" class="hidden" onchange="processarArquivoSnapshotJsonImportado(event)" />
 
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+import { getFirestore, doc, setDoc, deleteDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+// ============================================================================
+// 0. CONEXÃO EM TEMPO REAL (FIRESTORE) PARA USUÁRIOS E SINCRONIZAÇÃO MULTIUSUÁRIO
+// ============================================================================
+const appId = typeof __app_id !== "undefined" ? __app_id : "fazendas-jrl-app";
+let cloudDb = null;
+let cloudAuth = null;
+let cloudReady = false;
+let cloudUsersList = null;
+
+async function iniciarNuvemTempoReal() {
+  try {
+    if (typeof __firebase_config === "undefined" || !__firebase_config) return;
+    const firebaseConfig = typeof __firebase_config === "string" ? JSON.parse(__firebase_config) : __firebase_config;
+    const app = initializeApp(firebaseConfig);
+    cloudAuth = getAuth(app);
+    cloudDb = getFirestore(app);
+
+    if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+      await signInWithCustomToken(cloudAuth, __initial_auth_token);
+    } else {
+      await signInAnonymously(cloudAuth);
+    }
+    if (!cloudAuth.currentUser) return;
+    cloudReady = true;
+
+    const usersCol = collection(cloudDb, "artifacts", appId, "public", "data", "jrl_users");
+    onSnapshot(usersCol, async (snap) => {
+      const lista = [];
+      snap.forEach(d => {
+        const data = d.data();
+        if (data && data.login) lista.push(data);
+      });
+      if (lista.length > 0) {
+        cloudUsersList = lista;
+        window.salvarUsuariosLocalApenas(lista);
+        if (typeof window.renderTabelaUsuarios === "function") {
+          window.renderTabelaUsuarios();
+        }
+      } else if (typeof window.initAuthStore === "function") {
+        const locais = await window.initAuthStore();
+        for (const u of locais) {
+          await window.gravarUsuarioNuvem(u);
+        }
+      }
+    }, (err) => {
+      console.warn("Monitoramento tempo real usuários:", err);
+    });
+  } catch (e) {
+    console.warn("Modo offline/local ativo:", e);
+  }
+}
+
+window.gravarUsuarioNuvem = async function(userObj) {
+  if (!cloudReady || !cloudDb || !cloudAuth?.currentUser || !userObj?.login) return;
+  try {
+    const docId = "usr_" + userObj.login.toLowerCase().replace(/[^a-z0-9_.-]/g, "_");
+    const ref = doc(cloudDb, "artifacts", appId, "public", "data", "jrl_users", docId);
+    await setDoc(ref, { ...userObj, updatedAt: Date.now() });
+  } catch (e) {
+    console.warn("Erro ao salvar usuário na nuvem:", e);
+  }
+};
+
+window.removerUsuarioNuvem = async function(loginOrId) {
+  if (!cloudReady || !cloudDb || !cloudAuth?.currentUser || !loginOrId) return;
+  try {
+    const docId = loginOrId.startsWith("usr_") && !loginOrId.includes(".")
+      ? loginOrId
+      : "usr_" + loginOrId.toLowerCase().replace(/[^a-z0-9_.-]/g, "_");
+    const ref = doc(cloudDb, "artifacts", appId, "public", "data", "jrl_users", docId);
+    await deleteDoc(ref);
+  } catch (e) {}
+};
+
+window.getCloudUsersCache = function() {
+  return cloudUsersList;
+};
+
+iniciarNuvemTempoReal();
+</script>
+
 <script>
 // ============================================================================
-// 1. AUTENTICAÇÃO SHA-256 + PERSISTÊNCIA TRIPLA + ALTERAÇÃO DE SENHA
+// 1. AUTENTICAÇÃO SHA-256 + PERSISTÊNCIA COMPARTILHADA + ALTERAÇÃO DE SENHA
 // ============================================================================
 const USERS_STORAGE_KEY = "jrl_sec_users_v4";
 const SESSION_STORAGE_KEY = "jrl_sec_session_v4";
@@ -983,12 +1109,20 @@ function readWindowNameUsers() {
   return null;
 }
 
-function salvarUsuariosPersistente(users) {
+function salvarUsuariosLocalApenas(users) {
   memoryUsersCache = users;
   const serialized = JSON.stringify(users);
   try { localStorage.setItem(USERS_STORAGE_KEY, serialized); } catch (e) {}
   try { sessionStorage.setItem(USERS_STORAGE_KEY, serialized); } catch (e) {}
   try { window.name = "JRL_USERS_DB:" + serialized; } catch (e) {}
+}
+window.salvarUsuariosLocalApenas = salvarUsuariosLocalApenas;
+
+function salvarUsuariosPersistente(users) {
+  salvarUsuariosLocalApenas(users);
+  if (typeof window.gravarUsuarioNuvem === "function" && Array.isArray(users)) {
+    users.forEach(u => window.gravarUsuarioNuvem(u));
+  }
 }
 
 async function criarUsuarioMasterPadrao() {
@@ -1007,12 +1141,14 @@ async function criarUsuarioMasterPadrao() {
 
 async function initAuthStore() {
   const master = await criarUsuarioMasterPadrao();
-  let users = null;
+  let users = typeof window.getCloudUsersCache === "function" ? window.getCloudUsersCache() : null;
 
-  try {
-    const rawLocal = localStorage.getItem(USERS_STORAGE_KEY);
-    if (rawLocal) users = JSON.parse(rawLocal);
-  } catch (e) {}
+  if (!Array.isArray(users) || !users.length) {
+    try {
+      const rawLocal = localStorage.getItem(USERS_STORAGE_KEY);
+      if (rawLocal) users = JSON.parse(rawLocal);
+    } catch (e) {}
+  }
 
   if (!Array.isArray(users) || !users.length) {
     try {
@@ -1031,9 +1167,10 @@ async function initAuthStore() {
     users.unshift(master);
   }
 
-  salvarUsuariosPersistente(users);
+  salvarUsuariosLocalApenas(users);
   return users;
 }
+window.initAuthStore = initAuthStore;
 
 let currentUser = null;
 
@@ -1135,11 +1272,14 @@ function entrarNoApp() {
     }
   });
 
-  // Renderiza imediatamente o snapshot embutido / cache local antes mesmo de buscar rede
-  atualizarTodaInterface();
   navegarParaAba("visao-geral");
-  renderTabelaUsuarios();
-  executarAtualizacaoCompleta(false);
+  requestAnimationFrame(() => {
+    atualizarTodaInterface();
+    renderTabelaUsuarios();
+    setTimeout(() => {
+      executarAtualizacaoCompleta(false);
+    }, 150);
+  });
 }
 
 // ============================================================================
@@ -1203,6 +1343,9 @@ async function processarAlteracaoPropriaSenha(e) {
   users[idx].hash = newHash;
 
   salvarUsuariosPersistente(users);
+  if (typeof window.gravarUsuarioNuvem === "function") {
+    await window.gravarUsuarioNuvem(users[idx]);
+  }
   currentUser = users[idx];
   try { sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(currentUser)); } catch (err) {}
 
@@ -1211,7 +1354,7 @@ async function processarAlteracaoPropriaSenha(e) {
 }
 
 // ============================================================================
-// 3. COFRE DE ENDPOINTS, DADOS ESTRUTURAIS & SNAPSHOT EMBUTIDO
+// 3. COFRE DE ENDPOINTS, SNAPSHOT EMBUTIDO & DADOS ESTRUTURAIS
 // ============================================================================
 const CSV_ENDPOINTS = {
   pagamentos: "https://docs.google.com/spreadsheets/d/e/2PACX-1vR4rXRTA5UKp6neA7zcyZwTM_FuhxY5DIywqVaDnUvYYRLadb4DdA-7NUpJWMk5DegTOws3lnzvPlXp/pub?gid=353191515&single=true&output=csv",
@@ -1278,32 +1421,13 @@ const TALHOES_34 = [
   { fazenda: "SÍTIO PRATO QUEBRADO", codigo: "PQ-13", nome: "BOA VISTA", area: 20.8 }
 ];
 
-// Snapshot Inicial Embutido no Código (garante dados instantâneos já no primeiro acesso)
 const EMBEDDED_SNAPSHOT = {
-  generatedAt: "09/12/2026 18:00",
-  origem: "Snapshot Inicial Embutido",
-  colaboradores: [
-    { nome: "FLAVIANO SCHADE", fazenda: "AEROPORTO", cargo: "Encarregado Geral", cc: "CC-01" },
-    { nome: "NITARIO HOFFMAN FILHO", fazenda: "ALVORADA 1", cargo: "Operador Máquinas", cc: "CC-02" },
-    { nome: "ADILSON PEREIRA", fazenda: "FAZENDA CONILON", cargo: "Tratorista", cc: "CC-05" },
-    { nome: "VALDIR DOS SANTOS", fazenda: "SÍTIO PRATO QUEBRADO", cargo: "Irrigação", cc: "CC-07" },
-    { nome: "MARCOS ANTONIO SILVA", fazenda: "SÍTIO ELIANE", cargo: "Serviços Gerais", cc: "CC-06" },
-    { nome: "JOSE CARLOS OLIVEIRA", fazenda: "ALVORADA 3", cargo: "Aplicador Defensivos", cc: "CC-04" }
-  ],
-  fechamentosRelatorio: [
-    { data: "04/12/2026", previsto: 32450.00, pago: 32450.00, status: "LIQUIDADO" },
-    { data: "27/11/2026", previsto: 29800.00, pago: 29800.00, status: "LIQUIDADO" }
-  ],
-  pagamentosIndividuais: [
-    { data: "04/12/2026", colaborador: "FLAVIANO SCHADE", fazenda: "AEROPORTO", talhao: "AERO-01", atividade: "Manejo Lavoura", cultivo: "Café Conilon", qtd: 5, tipo: "1 - DIÁRIA", catCode: "1", unitario: 140, valor: 700, obs: "Semana 01/12" },
-    { data: "04/12/2026", colaborador: "NITARIO HOFFMAN FILHO", fazenda: "ALVORADA 1", talhao: "ALV-01", atividade: "Operação Pivot", cultivo: "Café Conilon", qtd: 5, tipo: "1 - DIÁRIA", catCode: "1", unitario: 150, valor: 750, obs: "Semana 01/12" },
-    { data: "04/12/2026", colaborador: "ADILSON PEREIRA", fazenda: "FAZENDA CONILON", talhao: "CONILON-01", atividade: "Pulverização", cultivo: "Café Conilon", qtd: 6, tipo: "2 - HORA EXTRA", catCode: "2", unitario: 25, valor: 150, obs: "Hora extra" },
-    { data: "04/12/2026", colaborador: "VALDIR DOS SANTOS", fazenda: "SÍTIO PRATO QUEBRADO", talhao: "PQ-01", atividade: "Roçada Empreita", cultivo: "Café Conilon", qtd: 1, tipo: "3 - PRODUÇÃO", catCode: "3", unitario: 850, valor: 850, obs: "Empreita concluída" }
-  ],
-  notasFiscais: [
-    { data: "02/12/2026", vencimento: "15/12/2026", documento: "NF-10482", fornecedor: "AGROINSUMOS VENECIA LTDA", fazenda: "FAZENDA CONILON", descricao: "Fertilizantes e Adubos", valor: 18450.00 },
-    { data: "05/12/2026", vencimento: "20/12/2026", documento: "NF-8841", fornecedor: "IRRIGACAO NORTE ES", fazenda: "ALVORADA 1", descricao: "Manutenção Pivot Central", valor: 6320.00 }
-  ]
+  geradoEm: "2026-12-09T19:00:00-03:00",
+  origem: "Snapshot Inicial Embutido · Fazendas JRL",
+  colaboradores: [],
+  fechamentosRelatorio: [],
+  pagamentosIndividuais: [],
+  notasFiscais: []
 };
 
 let DB = {
@@ -1404,16 +1528,35 @@ function passaFiltroPeriodo(dataStr, anoSel, mesSel) {
 }
 
 function classificarVerbaPagamento(tipoRaw, atividadeRaw = "") {
-  const combinada = `${normStr(tipoRaw)} ${normStr(atividadeRaw)}`.trim();
-  if (combinada.includes("4") || combinada.includes("DESCONTO") || combinada.includes("ADIANT") || combinada.includes("VALE")) {
+  const tipoNorm = normStr(tipoRaw);
+  const ativNorm = normStr(atividadeRaw);
+  const combinada = `${tipoNorm} ${ativNorm}`.trim();
+
+  // Só considera código de verba quando vier explícito no início do tipo (ex: "4 - ...", "3 - ...", "2 - ...", "1 - ...")
+  // Evita que números de valores como "R$ 4.384,20" ou quantidades sejam lidos como código "4"
+  const prefixoMatch = tipoNorm.match(/^([1-4])\s*[-–.:)]/);
+  if (prefixoMatch) {
+    return prefixoMatch[1];
+  }
+
+  if (
+    /\bDESCONTO\b|\bDESCONTOS\b|\bADIANTAMENTO\b|\bVALE\b|\bABATIMENTO\b/.test(combinada)
+  ) {
     return "4";
   }
-  if (combinada.includes("3") || combinada.includes("PRODU") || combinada.includes("CARREIRA") || combinada.includes("EMPREIT") || combinada.includes("HECTARE") || combinada.includes("BOMBA") || combinada.includes("PES") || combinada.includes("SACO") || combinada.includes("METRO")) {
+
+  if (
+    /\bPRODUCAO\b|\bPRODUÇÃO\b|\bCARREIRA\b|\bCARREIRAS\b|\bEMPREITA\b|\bEMPREITADA\b|\bHECTARE\b|\bHECTARES\b|\bBOMBA\b|\bBOMBAS\b|\bPE\b|\bPES\b|\bSACO\b|\bSACOS\b|\bMETRO\b|\bMETROS\b|\bCAPINA\b|\bCOLHEITA\b|\bROÇADA\b|\bROCADAS\b/.test(combinada)
+  ) {
     return "3";
   }
-  if (combinada.includes("2") || combinada.includes("HORA EXTRA") || combinada.includes("EXTRA") || /\bHE\b/.test(combinada)) {
+
+  if (
+    /\bHORA EXTRA\b|\bHORAS EXTRAS\b|\bEXTRA\b|\bHE\b/.test(combinada)
+  ) {
     return "2";
   }
+
   return "1";
 }
 
@@ -1469,7 +1612,133 @@ async function fetchCsvDireto(url) {
 }
 
 // ============================================================================
-// 4. PARSERS DE PLANILHAS
+// 4. SNAPSHOT EMBUTIDO + CACHE LOCAL + EXPORTAÇÃO AUTOMÁTICA DE DADOS-JRL.JSON
+// ============================================================================
+function isAutoDownloadJsonAtivo() {
+  try {
+    const v = localStorage.getItem(AUTO_DOWNLOAD_JSON_PREF_KEY);
+    return v === null ? true : v === "1";
+  } catch (e) {
+    return true;
+  }
+}
+
+function toggleAutoDownloadJsonPref(ativo) {
+  try { localStorage.setItem(AUTO_DOWNLOAD_JSON_PREF_KEY, ativo ? "1" : "0"); } catch (e) {}
+}
+
+function gerarObjetoSnapshotAtual(origemLabel) {
+  return {
+    geradoEm: new Date().toISOString(),
+    origem: origemLabel || "Portal Fazendas JRL",
+    colaboradores: DB.colaboradores || [],
+    fechamentosRelatorio: DB.fechamentosRelatorio || [],
+    pagamentosIndividuais: DB.pagamentosIndividuais || [],
+    notasFiscais: DB.notasFiscais || []
+  };
+}
+
+function salvarSnapshotNoCacheLocal(snap) {
+  try {
+    localStorage.setItem(SNAPSHOT_CACHE_KEY, JSON.stringify(snap));
+  } catch (e) {}
+}
+
+function aplicarSnapshotEmMemoria(snap, fonteTexto) {
+  if (!snap || typeof snap !== "object") return false;
+  let aplicou = false;
+  if (Array.isArray(snap.colaboradores) && snap.colaboradores.length > 0) {
+    DB.colaboradores = snap.colaboradores;
+    aplicou = true;
+  }
+  if (Array.isArray(snap.fechamentosRelatorio) && snap.fechamentosRelatorio.length > 0) {
+    DB.fechamentosRelatorio = snap.fechamentosRelatorio;
+    aplicou = true;
+  }
+  if (Array.isArray(snap.pagamentosIndividuais) && snap.pagamentosIndividuais.length > 0) {
+    DB.pagamentosIndividuais = snap.pagamentosIndividuais;
+    aplicou = true;
+  }
+  if (Array.isArray(snap.notasFiscais) && snap.notasFiscais.length > 0) {
+    DB.notasFiscais = snap.notasFiscais;
+    aplicou = true;
+  }
+  if (aplicou) {
+    DB.fechamentosCaixa = reconstruirCalendarioPagamentos(DB.fechamentosRelatorio, DB.pagamentosIndividuais);
+    const infoEl = document.getElementById("snapshot-status-info");
+    if (infoEl) {
+      const dtFmt = snap.geradoEm ? new Date(snap.geradoEm).toLocaleString("pt-BR") : "agora";
+      infoEl.textContent = `${fonteTexto || snap.origem || "Snapshot ativo"} · Atualizado em ${dtFmt} (${DB.colaboradores.length} colab., ${DB.pagamentosIndividuais.length.toLocaleString("pt-BR")} pgto(s), ${DB.notasFiscais.length.toLocaleString("pt-BR")} NFs).`;
+    }
+  }
+  return aplicou;
+}
+
+function baixarArquivoSnapshotJson(forcarManual) {
+  if (!forcarManual && !isAutoDownloadJsonAtivo()) return;
+  try {
+    const snap = gerarObjetoSnapshotAtual("Exportação Automática · Fazendas JRL");
+    const jsonStr = JSON.stringify(snap);
+    const blob = new Blob([jsonStr], { type: "application/json;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "dados-jrl.json";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  } catch (e) {}
+}
+
+function importarArquivoSnapshotJson() {
+  const inp = document.getElementById("input-import-snapshot-json");
+  if (inp) inp.click();
+}
+
+function processarArquivoSnapshotJsonImportado(event) {
+  const file = event?.target?.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    try {
+      const parsed = JSON.parse(String(ev.target?.result || "{}"));
+      if (aplicarSnapshotEmMemoria(parsed, "Importado de " + file.name)) {
+        salvarSnapshotNoCacheLocal(parsed);
+        atualizarTodaInterface();
+      }
+    } catch (err) {}
+  };
+  reader.readAsText(file);
+  event.target.value = "";
+}
+
+async function inicializarDadosInstantaneos() {
+  aplicarSnapshotEmMemoria(EMBEDDED_SNAPSHOT, "Snapshot Embutido");
+
+  try {
+    const rawCache = localStorage.getItem(SNAPSHOT_CACHE_KEY);
+    if (rawCache) {
+      const cachedSnap = JSON.parse(rawCache);
+      aplicarSnapshotEmMemoria(cachedSnap, "Cache Local Instantâneo");
+    }
+  } catch (e) {}
+
+  try {
+    if (window.location && window.location.protocol.startsWith("http")) {
+      const resp = await fetch("./dados-jrl.json?v=" + Date.now(), { cache: "no-store" });
+      if (resp.ok) {
+        const repoSnap = await resp.json();
+        if (aplicarSnapshotEmMemoria(repoSnap, "Snapshot Repositório (dados-jrl.json)")) {
+          salvarSnapshotNoCacheLocal(repoSnap);
+        }
+      }
+    }
+  } catch (e) {}
+}
+
+// ============================================================================
+// 5. PARSERS DE PLANILHAS
 // ============================================================================
 function extrairPagamentosDeLinhas(rows) {
   if (!rows || !rows.length) return [];
@@ -1494,7 +1763,7 @@ function extrairPagamentosDeLinhas(rows) {
       if (idxCult !== -1) colMap.cultivo = idxCult;
       const idxQtd = rNorm.findIndex(c => c === "QTD" || c.includes("QUANTIDADE") || c.includes("HORAS") || c.includes("DIARIAS"));
       if (idxQtd !== -1) colMap.qtd = idxQtd;
-      const idxTipo = rNorm.findIndex(c => c === "TIPO" || c.includes("TIPO") || c.includes("VERBA"));
+      const idxTipo = rNorm.findIndex(c => c === "TIPO" || c.includes("TIPO") || c.includes("VERBA") || c === "MEDIDA");
       if (idxTipo !== -1) colMap.tipo = idxTipo;
 
       const idxUnit = rNorm.findIndex(c => c.includes("UNIT"));
@@ -1561,15 +1830,24 @@ function extrairPagamentosDeLinhas(rows) {
     if (valor === 0 && !atividadeRaw) continue;
 
     let tipoTexto = (r[colMap.tipo] || "").trim();
-    if (normStr(tipoTexto) === normStr(colab) || !tipoTexto) {
-      const celulaTipo = r.slice(0, 12).find(cell => /^[1-4]\s*[-–]/.test(String(cell || "").trim()));
-      if (celulaTipo) tipoTexto = celulaTipo.trim();
+    const tipoEhValorOuMoeda =
+      !tipoTexto ||
+      /R\$\s*[\d.,]+/i.test(tipoTexto) ||
+      /^-?\d{1,3}(\.\d{3})*,\d{2}$/.test(tipoTexto) ||
+      (valor !== 0 && Math.abs(parseBRL(tipoTexto) - Math.abs(valor)) < 0.02);
+
+    if (tipoEhValorOuMoeda || normStr(tipoTexto) === normStr(colab)) {
+      const celulaTipo = r.slice(0, 14).find(cell => {
+        const txt = String(cell || "").trim();
+        return /^[1-4]\s*[-–]/.test(txt) || /^(DIARIA|DIÁRIA|HORA EXTRA|PRODUCAO|PRODUÇÃO|CARREIRAS|HECTARES|BOMBAS|PES|PÉS|DESCONTO)$/i.test(normStr(txt));
+      });
+      tipoTexto = celulaTipo ? celulaTipo.trim() : "";
     }
 
     const catCode = classificarVerbaPagamento(tipoTexto, atividadeRaw);
     const tipoPadronizado = tipoTexto || (
       catCode === "4" ? "4 - DESCONTO" :
-      catCode === "3" ? "3 - PRODUÇÃO" :
+      catCode === "3" ? (qtd > 100 || /CAPINA|COLHEITA|DESBROTA|ROÇADA|ROÇAR|ADUB/i.test(normStr(atividadeRaw)) ? "3 - PÉS" : "3 - PRODUÇÃO") :
       catCode === "2" ? "2 - HORA EXTRA" : "1 - DIÁRIA"
     );
 
@@ -1735,142 +2013,18 @@ function extrairNotasFiscaisDeLinhas(rows) {
 }
 
 // ============================================================================
-// 5. SISTEMA DE SNAPSHOT EMBUTIDO + CACHE LOCAL + EXPORTAÇÃO AUTOMÁTICA .JSON
+// 6. CARREGAMENTO DIRETO EM SEGUNDO PLANO (SEM LOTES E SEM TRAVAR A TELA)
 // ============================================================================
-function aplicarSnapshotEmMemoria(snap, fonteLabel) {
-  if (!snap || typeof snap !== "object") return false;
-  if (Array.isArray(snap.colaboradores) && snap.colaboradores.length) {
-    DB.colaboradores = snap.colaboradores;
-  }
-  if (Array.isArray(snap.fechamentosRelatorio)) {
-    DB.fechamentosRelatorio = snap.fechamentosRelatorio;
-  }
-  if (Array.isArray(snap.pagamentosIndividuais)) {
-    DB.pagamentosIndividuais = snap.pagamentosIndividuais;
-  }
-  DB.fechamentosCaixa = reconstruirCalendarioPagamentos(DB.fechamentosRelatorio, DB.pagamentosIndividuais);
-  if (Array.isArray(snap.notasFiscais)) {
-    DB.notasFiscais = snap.notasFiscais;
-  }
+let sincronizacaoEmAndamento = false;
+let sincronizacaoInicialConcluida = false;
 
-  const infoEl = document.getElementById("snapshot-status-info");
-  if (infoEl) {
-    infoEl.textContent = `Base ativa (${fonteLabel || snap.origem || "Snapshot"}): ${DB.colaboradores.length} colaboradores · ${DB.pagamentosIndividuais.length.toLocaleString("pt-BR")} pagamentos · ${DB.notasFiscais.length.toLocaleString("pt-BR")} NFs (${snap.generatedAt || "agora"}).`;
-  }
-  return true;
-}
+async function executarAtualizacaoCompleta(manual, forcarReexecucao = false) {
+  if (sincronizacaoEmAndamento) return;
+  if (!manual && !forcarReexecucao && sincronizacaoInicialConcluida) return;
+  sincronizacaoEmAndamento = true;
 
-function gerarObjetoSnapshotAtual(origem = "Atualização Fazendas JRL") {
-  const agora = new Date();
-  const dataHoraBR = agora.toLocaleDateString("pt-BR") + " " + agora.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
-  return {
-    version: "1.0",
-    generatedAt: dataHoraBR,
-    origem,
-    colaboradores: DB.colaboradores,
-    fechamentosRelatorio: DB.fechamentosRelatorio,
-    pagamentosIndividuais: DB.pagamentosIndividuais,
-    notasFiscais: DB.notasFiscais
-  };
-}
-
-function salvarSnapshotNoCacheLocal(snap) {
-  try {
-    localStorage.setItem(SNAPSHOT_CACHE_KEY, JSON.stringify(snap));
-  } catch (e) {}
-}
-
-function isAutoDownloadJsonAtivo() {
-  try {
-    const val = localStorage.getItem(AUTO_DOWNLOAD_JSON_PREF_KEY);
-    return val === null ? true : val === "1";
-  } catch (e) {
-    return true;
-  }
-}
-
-function toggleAutoDownloadJsonPref(checked) {
-  try {
-    localStorage.setItem(AUTO_DOWNLOAD_JSON_PREF_KEY, checked ? "1" : "0");
-  } catch (e) {}
-}
-
-function baixarArquivoSnapshotJson(forcar = false) {
-  if (!forcar && !isAutoDownloadJsonAtivo()) return;
-  try {
-    const snap = gerarObjetoSnapshotAtual("Exportação Automática · Fazendas JRL");
-    const jsonStr = JSON.stringify(snap);
-    const blob = new Blob([jsonStr], { type: "application/json;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "dados-jrl.json";
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-  } catch (e) {}
-}
-
-function importarArquivoSnapshotJson() {
-  const inp = document.getElementById("input-import-snapshot-json");
-  if (inp) inp.click();
-}
-
-function processarArquivoSnapshotJsonImportado(event) {
-  const file = event.target.files && event.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = (ev) => {
-    try {
-      const parsed = JSON.parse(ev.target.result);
-      if (aplicarSnapshotEmMemoria(parsed, "Arquivo dados-jrl.json Importado")) {
-        salvarSnapshotNoCacheLocal(parsed);
-        atualizarTodaInterface();
-      }
-    } catch (e) {}
-  };
-  reader.readAsText(file);
-  event.target.value = "";
-}
-
-async function inicializarDadosInstantaneos() {
-  // 1. Primeiro carrega o Snapshot Inicial Embutido no código (0ms)
-  aplicarSnapshotEmMemoria(EMBEDDED_SNAPSHOT, "Snapshot Embutido");
-
-  // 2. Se houver Cache Local mais recente salvo no navegador, sobrepõe imediatamente (0ms)
-  try {
-    const rawCache = localStorage.getItem(SNAPSHOT_CACHE_KEY);
-    if (rawCache) {
-      const parsedCache = JSON.parse(rawCache);
-      if (parsedCache && (parsedCache.pagamentosIndividuais?.length || parsedCache.notasFiscais?.length)) {
-        aplicarSnapshotEmMemoria(parsedCache, "Cache Local Instantâneo");
-      }
-    }
-  } catch (e) {}
-
-  // 3. Se existir um arquivo ./dados-jrl.json publicado no servidor/GitHub Pages, carrega-o rápido
-  try {
-    if (window.location && window.location.protocol.startsWith("http")) {
-      const resp = await fetch("./dados-jrl.json?v=" + Date.now(), { cache: "no-store" });
-      if (resp.ok) {
-        const remoteJson = await resp.json();
-        if (remoteJson && (remoteJson.pagamentosIndividuais?.length || remoteJson.notasFiscais?.length)) {
-          aplicarSnapshotEmMemoria(remoteJson, "Snapshot dados-jrl.json do Servidor");
-          salvarSnapshotNoCacheLocal(remoteJson);
-          atualizarTodaInterface();
-        }
-      }
-    }
-  } catch (e) {}
-}
-
-// ============================================================================
-// 6. CARREGAMENTO RÁPIDO EM 2 LOTES + GERAÇÃO AUTOMÁTICA DO dados-jrl.json
-// ============================================================================
-async function executarAtualizacaoCompleta(manual) {
   const pill = document.getElementById("live-status-label");
-  if (pill) pill.textContent = "Sincronizando " + ANO_ATUAL_JRL + "...";
+  if (pill) pill.textContent = "Atualizando em segundo plano...";
   const logs = [];
 
   let rawPagamentos = [];
@@ -1878,108 +2032,89 @@ async function executarAtualizacaoCompleta(manual) {
   let rawFuncionarios = [];
   let rawNotas = [];
 
-  await Promise.all([
-    (async () => {
-      try {
-        const csv = await fetchCsvDireto(CSV_ENDPOINTS.pagamentos);
-        const rows = parseCSVRows(csv);
-        rawPagamentos = extrairPagamentosDeLinhas(rows);
-        logs.push({ fonte: "Pagamentos (Aba PAGAMENTOS)", ok: rawPagamentos.length > 0, aproveitados: rawPagamentos.length, msg: `${rawPagamentos.length.toLocaleString("pt-BR")} lançamentos extraídos` });
-      } catch (e) {
-        logs.push({ fonte: "Pagamentos (Aba PAGAMENTOS)", ok: false, aproveitados: 0, msg: "Erro: " + e.message });
-      }
-    })(),
-    (async () => {
-      try {
-        const csv = await fetchCsvDireto(CSV_ENDPOINTS.relatorio);
-        const rows = parseCSVRows(csv);
-        rawRelatorio = extrairFechamentosRelatorio(rows);
-        logs.push({ fonte: "Controle Caixa (RELATORIO)", ok: rawRelatorio.length > 0, aproveitados: rawRelatorio.length, msg: `${rawRelatorio.length} datas consolidadas` });
-      } catch (e) {
-        logs.push({ fonte: "Controle Caixa (RELATORIO)", ok: false, aproveitados: 0, msg: "Erro: " + e.message });
-      }
-    })(),
-    (async () => {
-      try {
-        const csv = await fetchCsvDireto(CSV_ENDPOINTS.funcionarios);
-        const rows = parseCSVRows(csv);
-        for (const r of rows) {
-          const temIndice = /^\d+$/.test((r[0] || "").trim());
-          const fazendaRaw = temIndice ? (r[1] || "") : (r[1] || "");
-          const nome = temIndice ? (r[2] || "").trim() : (r[0] || "").trim();
-          const cargo = temIndice ? (r[3] || "").trim() : (r[2] || "").trim();
-          const cc = temIndice ? (r[4] || "").trim() : (r[3] || "").trim();
-          const nNorm = normStr(nome);
-          if (!nome || nome.length < 3 || nNorm === "NOME" || nNorm === "FUNCIONARIO" || nNorm === "COLABORADOR" || nNorm.includes("RELACAO DE FUNCIONARIO") || nNorm.includes("TOTAL")) continue;
-          rawFuncionarios.push({ nome, fazenda: canonFazenda(fazendaRaw), cargo: cargo || "Operacional", cc: cc || "-" });
+  try {
+    await Promise.all([
+      (async () => {
+        try {
+          const csv = await fetchCsvDireto(CSV_ENDPOINTS.pagamentos);
+          const rows = parseCSVRows(csv);
+          rawPagamentos = extrairPagamentosDeLinhas(rows);
+          logs.push({ fonte: "Pagamentos (Aba PAGAMENTOS)", ok: rawPagamentos.length > 0, aproveitados: rawPagamentos.length, msg: `${rawPagamentos.length.toLocaleString("pt-BR")} lançamentos extraídos` });
+        } catch (e) {
+          logs.push({ fonte: "Pagamentos (Aba PAGAMENTOS)", ok: false, aproveitados: 0, msg: "Erro: " + e.message });
         }
-        logs.push({ fonte: "Relação de Funcionários", ok: rawFuncionarios.length > 0, aproveitados: rawFuncionarios.length, msg: `${rawFuncionarios.length} colaboradores ativos` });
-      } catch (e) {
-        logs.push({ fonte: "Relação de Funcionários", ok: false, aproveitados: 0, msg: "Erro: " + e.message });
-      }
-    })(),
-    (async () => {
-      try {
-        const csv = await fetchCsvDireto(CSV_ENDPOINTS.notasFiscais);
-        const rows = parseCSVRows(csv);
-        rawNotas = extrairNotasFiscaisDeLinhas(rows);
-        logs.push({ fonte: "Notas Fiscais", ok: rawNotas.length > 0, aproveitados: rawNotas.length, msg: `${rawNotas.length.toLocaleString("pt-BR")} documentos carregados` });
-      } catch (e) {
-        logs.push({ fonte: "Notas Fiscais", ok: false, aproveitados: 0, msg: "Erro: " + e.message });
-      }
-    })()
-  ]);
+      })(),
+      (async () => {
+        try {
+          const csv = await fetchCsvDireto(CSV_ENDPOINTS.relatorio);
+          const rows = parseCSVRows(csv);
+          rawRelatorio = extrairFechamentosRelatorio(rows);
+          logs.push({ fonte: "Controle Caixa (RELATORIO)", ok: rawRelatorio.length > 0, aproveitados: rawRelatorio.length, msg: `${rawRelatorio.length} datas consolidadas` });
+        } catch (e) {
+          logs.push({ fonte: "Controle Caixa (RELATORIO)", ok: false, aproveitados: 0, msg: "Erro: " + e.message });
+        }
+      })(),
+      (async () => {
+        try {
+          const csv = await fetchCsvDireto(CSV_ENDPOINTS.funcionarios);
+          const rows = parseCSVRows(csv);
+          for (const r of rows) {
+            const temIndice = /^\d+$/.test((r[0] || "").trim());
+            const fazendaRaw = temIndice ? (r[1] || "") : (r[1] || "");
+            const nome = temIndice ? (r[2] || "").trim() : (r[0] || "").trim();
+            const cargo = temIndice ? (r[3] || "").trim() : (r[2] || "").trim();
+            const cc = temIndice ? (r[4] || "").trim() : (r[3] || "").trim();
+            const nNorm = normStr(nome);
+            if (!nome || nome.length < 3 || nNorm === "NOME" || nNorm === "FUNCIONARIO" || nNorm === "COLABORADOR" || nNorm.includes("RELACAO DE FUNCIONARIO") || nNorm.includes("TOTAL")) continue;
+            rawFuncionarios.push({ nome, fazenda: canonFazenda(fazendaRaw), cargo: cargo || "Operacional", cc: cc || "-" });
+          }
+          logs.push({ fonte: "Relação de Funcionários", ok: rawFuncionarios.length > 0, aproveitados: rawFuncionarios.length, msg: `${rawFuncionarios.length} colaboradores ativos` });
+        } catch (e) {
+          logs.push({ fonte: "Relação de Funcionários", ok: false, aproveitados: 0, msg: "Erro: " + e.message });
+        }
+      })(),
+      (async () => {
+        try {
+          const csv = await fetchCsvDireto(CSV_ENDPOINTS.notasFiscais);
+          const rows = parseCSVRows(csv);
+          rawNotas = extrairNotasFiscaisDeLinhas(rows);
+          logs.push({ fonte: "Notas Fiscais", ok: rawNotas.length > 0, aproveitados: rawNotas.length, msg: `${rawNotas.length.toLocaleString("pt-BR")} documentos carregados` });
+        } catch (e) {
+          logs.push({ fonte: "Notas Fiscais", ok: false, aproveitados: 0, msg: "Erro: " + e.message });
+        }
+      })()
+    ]);
 
-  if (rawFuncionarios.length > 0) DB.colaboradores = rawFuncionarios;
-  telemetriaAgente = logs;
-
-  const isAnoAtual = (dtStr) => {
-    const parts = String(dtStr || "").split("/");
-    return parts.length >= 3 && parts[2] === ANO_ATUAL_JRL;
-  };
-
-  // LOTE 1: SOMENTE ANO ATUAL (2026)
-  if (rawPagamentos.length > 0) {
-    DB.pagamentosIndividuais = rawPagamentos.filter(p => isAnoAtual(p.data));
-  }
-  if (rawRelatorio.length > 0) {
-    DB.fechamentosRelatorio = rawRelatorio.filter(f => isAnoAtual(f.data));
-  }
-  DB.fechamentosCaixa = reconstruirCalendarioPagamentos(DB.fechamentosRelatorio, DB.pagamentosIndividuais);
-  if (rawNotas.length > 0) {
-    DB.notasFiscais = rawNotas.filter(n => isAnoAtual(n.data));
-  }
-
-  atualizarTodaInterface();
-  renderDiagnosticoFontes();
-
-  // LOTE 2: TODOS OS ANOS ANTERIORES CONSOLIDADOS
-  await new Promise(r => setTimeout(r, 40));
-  const pagsAnteriores = rawPagamentos.filter(p => !isAnoAtual(p.data));
-  const relAnteriores = rawRelatorio.filter(f => !isAnoAtual(f.data));
-  const notasAnteriores = rawNotas.filter(n => !isAnoAtual(n.data));
-
-  if (pagsAnteriores.length > 0 || relAnteriores.length > 0 || notasAnteriores.length > 0) {
-    DB.pagamentosIndividuais = DB.pagamentosIndividuais.concat(pagsAnteriores);
-    DB.fechamentosRelatorio = DB.fechamentosRelatorio.concat(relAnteriores);
+    if (rawFuncionarios.length > 0) DB.colaboradores = rawFuncionarios;
+    if (rawPagamentos.length > 0) DB.pagamentosIndividuais = rawPagamentos;
+    if (rawRelatorio.length > 0) DB.fechamentosRelatorio = rawRelatorio;
     DB.fechamentosCaixa = reconstruirCalendarioPagamentos(DB.fechamentosRelatorio, DB.pagamentosIndividuais);
-    DB.notasFiscais = DB.notasFiscais.concat(notasAnteriores);
-    atualizarTodaInterface();
-  }
+    if (rawNotas.length > 0) DB.notasFiscais = rawNotas;
+    telemetriaAgente = logs;
 
-  // Atualiza Cache Local e gera automaticamente o arquivo dados-jrl.json quando houver dados válidos
-  if (rawPagamentos.length > 0 || rawNotas.length > 0 || rawFuncionarios.length > 0) {
-    const novoSnap = gerarObjetoSnapshotAtual("Sincronização Online · Fazendas JRL");
-    salvarSnapshotNoCacheLocal(novoSnap);
-    aplicarSnapshotEmMemoria(novoSnap, "Cache Local Atualizado");
+    await new Promise(resolve => requestAnimationFrame(() => {
+      atualizarTodaInterface();
+      renderDiagnosticoFontes();
+      resolve();
+    }));
 
-    // Sempre que alguém clicar no botão "Atualizar" manualmente, baixa o dados-jrl.json atualizado
-    if (manual) {
-      baixarArquivoSnapshotJson(false);
+    if (rawPagamentos.length > 0 || rawNotas.length > 0 || rawFuncionarios.length > 0) {
+      sincronizacaoInicialConcluida = true;
+      const novoSnap = gerarObjetoSnapshotAtual("Sincronização Online · Fazendas JRL");
+      salvarSnapshotNoCacheLocal(novoSnap);
+      aplicarSnapshotEmMemoria(novoSnap, "Base Sincronizada");
+
+      if (manual) {
+        baixarArquivoSnapshotJson(false);
+      }
+    } else if (!manual) {
+      sincronizacaoInicialConcluida = true;
     }
-  }
 
-  if (pill) pill.textContent = `${DB.pagamentosIndividuais.length.toLocaleString("pt-BR")} lanç. · ${DB.notasFiscais.length.toLocaleString("pt-BR")} NFs`;
+    if (pill) pill.textContent = `${DB.pagamentosIndividuais.length.toLocaleString("pt-BR")} lanç. · ${DB.notasFiscais.length.toLocaleString("pt-BR")} NFs`;
+  } finally {
+    sincronizacaoEmAndamento = false;
+  }
 }
 
 // ============================================================================
@@ -2427,154 +2562,492 @@ function setModoFichaColaborador(modo) {
   const painelNf = document.getElementById("ficha-painel-notas");
   const btnRec = document.getElementById("btn-ficha-recibos");
   const btnNf = document.getElementById("btn-ficha-notas");
-  const subRec = document.getElementById("ficha-sub-recibos");
-  const subNf = document.getElementById("ficha-sub-notas");
+  if (!painelRec || !painelNf || !btnRec || !btnNf) return;
 
   if (modo === "notas") {
     painelRec.classList.add("hidden");
     painelNf.classList.remove("hidden");
     btnNf.className = "p-3 rounded-xl border-2 text-left transition flex items-center justify-between bg-[#123524] text-white border-[#B8860B]";
-    subNf.className = "text-[11px] text-amber-200 font-semibold";
     btnRec.className = "p-3 rounded-xl border-2 text-left transition flex items-center justify-between bg-white text-[#123524] border-gray-200 hover:border-[#B8860B]";
-    subRec.className = "text-[11px] text-gray-500";
   } else {
     painelNf.classList.add("hidden");
     painelRec.classList.remove("hidden");
     btnRec.className = "p-3 rounded-xl border-2 text-left transition flex items-center justify-between bg-[#123524] text-white border-[#B8860B]";
-    subRec.className = "text-[11px] text-emerald-200 font-semibold";
     btnNf.className = "p-3 rounded-xl border-2 text-left transition flex items-center justify-between bg-white text-[#123524] border-gray-200 hover:border-[#B8860B]";
-    subNf.className = "text-[11px] text-gray-500";
   }
 }
 
-function abrirFichaColaborador(nome) {
-  const colab = DB.colaboradores.find(c => c.nome === nome) || { nome, fazenda: "-", cargo: "-", cc: "-" };
-  const pags = DB.pagamentosIndividuais.filter(p => matchColaboradorPagamento(nome, p.colaborador));
-  const nfsColab = obterNotasDoColaborador(nome);
+let fichaColaboradorAtual = null;
+let fichaFiltroVerbaAtual = "ALL";
 
-  let d = 0, he = 0, prod = 0, desc = 0;
+function filtrarFichaColaboradorPorVerba(filtroKey) {
+  fichaFiltroVerbaAtual = filtroKey || "ALL";
+  renderConteudoFichaColaborador();
+}
+
+function renderConteudoFichaColaborador() {
+  if (!fichaColaboradorAtual) return;
+  const { colabObj, pags, nfs } = fichaColaboradorAtual;
+
+  let totDiaria = 0, qtdDiaria = 0, valDiaria = 0;
+  let totHe = 0, qtdHe = 0, valHe = 0;
+  let totProd = 0, qtdProd = 0, valProd = 0;
+  let totDesc = 0, qtdDesc = 0;
+  const prodPorTipoMap = new Map();
+
   pags.forEach(p => {
     const cat = p.catCode || classificarVerbaPagamento(p.tipo, p.atividade);
-    const valAbs = Math.abs(p.valor || 0);
-    if (cat === "4") desc += valAbs;
-    else if (cat === "3") prod += p.valor;
-    else if (cat === "2") he += p.valor;
-    else d += p.valor;
+    const valAbs = Math.abs(Number(p.valor) || 0);
+    const valSigned = Number(p.valor) || 0;
+    const q = Number(p.qtd) || 0;
+
+    if (cat === "4") {
+      totDesc += valAbs;
+      qtdDesc += 1;
+    } else if (cat === "3") {
+      totProd += valSigned;
+      valProd += valSigned;
+      qtdProd += q;
+
+      const rotuloTipo = (p.tipo && p.tipo.trim()) ? p.tipo.trim().toUpperCase() : "3 - PRODUÇÃO";
+      if (!prodPorTipoMap.has(rotuloTipo)) {
+        prodPorTipoMap.set(rotuloTipo, { tipo: rotuloTipo, qtdTotal: 0, valorTotal: 0, lancamentos: 0 });
+      }
+      const itemTipo = prodPorTipoMap.get(rotuloTipo);
+      itemTipo.qtdTotal += q;
+      itemTipo.valorTotal += valSigned;
+      itemTipo.lancamentos += 1;
+    } else if (cat === "2") {
+      totHe += valSigned;
+      valHe += valSigned;
+      qtdHe += q;
+    } else {
+      totDiaria += valSigned;
+      valDiaria += valSigned;
+      qtdDiaria += q;
+    }
   });
-  const liq = d + he + prod - desc;
-  const totNf = nfsColab.reduce((s, n) => s + (n.valor || 0), 0);
 
-  document.getElementById("ficha-nome").textContent = colab.nome;
-  document.getElementById("ficha-meta").textContent = `${colab.fazenda} · ${colab.cargo} · Centro de Custo: ${colab.cc}`;
-  document.getElementById("ficha-sub-recibos").textContent = `${pags.length} lançamento(s) · ${fmtBRL(liq)}`;
-  document.getElementById("ficha-sub-notas").textContent = `${nfsColab.length} nota(s) · ${fmtBRL(totNf)}`;
+  const totLiquido = totDiaria + totHe + totProd - totDesc;
+  const totNf = nfs.reduce((s, n) => s + (n.valor || 0), 0);
 
-  document.getElementById("ficha-tot-liquido").textContent = fmtBRL(liq);
-  document.getElementById("ficha-tot-diaria").textContent = fmtBRL(d);
-  document.getElementById("ficha-tot-he").textContent = fmtBRL(he);
-  document.getElementById("ficha-tot-prod").textContent = fmtBRL(prod);
-  document.getElementById("ficha-tot-desc").textContent = fmtBRL(desc);
+  document.getElementById("ficha-nome").textContent = colabObj.nome;
+  document.getElementById("ficha-meta").textContent = `${colabObj.fazenda} · ${colabObj.cargo} · CC: ${colabObj.cc}`;
+  document.getElementById("ficha-sub-recibos").textContent = `${pags.length} lançamento(s) · ${fmtBRL(totLiquido)}`;
+  document.getElementById("ficha-sub-notas").textContent = `${nfs.length} nota(s) · ${fmtBRL(totNf)}`;
 
-  document.getElementById("ficha-tbody").innerHTML = pags.length ? pags.map(p => {
+  document.getElementById("ficha-tot-liquido").textContent = fmtBRL(totLiquido);
+  document.getElementById("ficha-tot-diaria").textContent = fmtBRL(valDiaria);
+  document.getElementById("ficha-qtd-diaria").textContent = `${qtdDiaria.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} d`;
+  document.getElementById("ficha-tot-he").textContent = fmtBRL(valHe);
+  document.getElementById("ficha-qtd-he").textContent = `${qtdHe.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} h`;
+  document.getElementById("ficha-tot-prod").textContent = fmtBRL(valProd);
+  document.getElementById("ficha-qtd-prod").textContent = `${qtdProd.toLocaleString("pt-BR", { maximumFractionDigits: 2 })} un`;
+  document.getElementById("ficha-tot-desc").textContent = fmtBRL(totDesc);
+  document.getElementById("ficha-qtd-desc").textContent = `${qtdDesc} reg.`;
+
+  // Destaque visual dos cards clicáveis
+  const cLiq = document.getElementById("ficha-card-liquido");
+  const cDia = document.getElementById("ficha-card-diaria");
+  const cHe = document.getElementById("ficha-card-he");
+  const cPr = document.getElementById("ficha-card-prod");
+  const cDe = document.getElementById("ficha-card-desc");
+  const subLiq = document.getElementById("ficha-sub-liquido");
+  const btnLimpar = document.getElementById("ficha-btn-limpar-filtro");
+
+  if (cDia) cDia.className = `p-3 rounded-xl border-2 text-left transition cursor-pointer ${fichaFiltroVerbaAtual === "CAT_1" ? "bg-emerald-50 border-[#123524] ring-2 ring-[#123524]/20" : "bg-white border-gray-200 hover:border-emerald-700"}`;
+  if (cHe) cHe.className = `p-3 rounded-xl border-2 text-left transition cursor-pointer ${fichaFiltroVerbaAtual === "CAT_2" ? "bg-amber-50 border-amber-700 ring-2 ring-amber-700/20" : "bg-white border-gray-200 hover:border-amber-700"}`;
+  if (cPr) cPr.className = `p-3 rounded-xl border-2 text-left transition cursor-pointer ${fichaFiltroVerbaAtual === "CAT_3" ? "bg-blue-50 border-blue-800 ring-2 ring-blue-800/20" : "bg-white border-gray-200 hover:border-blue-800"}`;
+  if (cDe) cDe.className = `p-3 rounded-xl border-2 text-left transition cursor-pointer ${fichaFiltroVerbaAtual === "CAT_4" ? "bg-red-50 border-red-700 ring-2 ring-red-700/20" : "bg-white border-gray-200 hover:border-red-700"}`;
+
+  if (subLiq) {
+    subLiq.textContent = fichaFiltroVerbaAtual === "ALL"
+      ? "✓ Todos os lançamentos"
+      : `Filtro: ${fichaFiltroVerbaAtual.replace(/^CAT_/, "TIPO ")}`;
+  }
+  if (btnLimpar) {
+    if (fichaFiltroVerbaAtual === "ALL") btnLimpar.classList.add("hidden");
+    else btnLimpar.classList.remove("hidden");
+  }
+
+  // Renderiza o desmembramento dos tipos de produção ("3") do colaborador
+  const prodGrid = document.getElementById("ficha-producao-tipos-grid");
+  const prodBox = document.getElementById("ficha-producao-desmembrada");
+  const tiposLista = Array.from(prodPorTipoMap.values());
+  if (prodGrid && prodBox) {
+    if (tiposLista.length > 0) {
+      prodBox.classList.remove("hidden");
+      prodGrid.innerHTML = tiposLista.map(tp => {
+        const keyTipo = "PROD_TIPO::" + tp.tipo;
+        const ativo = fichaFiltroVerbaAtual === keyTipo;
+        const escKey = keyTipo.replace(/'/g, "\\'");
+        return `
+          <button type="button" onclick="filtrarFichaColaboradorPorVerba('${ativo ? "ALL" : escKey}')"
+            class="p-2.5 rounded-lg border text-left transition cursor-pointer ${ativo ? "bg-[#123524] text-white border-[#B8860B] ring-2 ring-[#B8860B]/40" : "bg-white border-blue-200 hover:border-blue-700 hover:bg-blue-50/70"}">
+            <div class="text-[10px] font-extrabold uppercase truncate ${ativo ? "text-amber-300" : "text-blue-950"}" title="${tp.tipo}">${tp.tipo}</div>
+            <div class="flex items-baseline justify-between gap-2 mt-1">
+              <span class="text-sm font-extrabold tabular-nums ${ativo ? "text-white" : "text-[#123524]"}">${fmtBRL(tp.valorTotal)}</span>
+              <span class="text-[10px] font-bold ${ativo ? "text-emerald-200" : "text-blue-800"}">Qtd: ${tp.qtdTotal.toLocaleString("pt-BR", { maximumFractionDigits: 2 })}</span>
+            </div>
+            <div class="text-[10px] mt-0.5 ${ativo ? "text-emerald-100" : "text-gray-500"}">${tp.lancamentos} lançamento(s)</div>
+          </button>
+        `;
+      }).join("");
+    } else {
+      prodBox.classList.remove("hidden");
+      prodGrid.innerHTML = `<div class="col-span-full text-[11px] text-gray-500 py-1">Nenhum lançamento de produção ("3") registrado para este colaborador.</div>`;
+    }
+  }
+
+  // Filtra os lançamentos exibidos na tabela de acordo com o botão clicado
+  const pagsExibidos = pags.filter(p => {
+    if (fichaFiltroVerbaAtual === "ALL") return true;
     const cat = p.catCode || classificarVerbaPagamento(p.tipo, p.atividade);
-    const valExib = cat === "4" ? -Math.abs(p.valor) : p.valor;
+    if (fichaFiltroVerbaAtual === "CAT_1") return cat === "1";
+    if (fichaFiltroVerbaAtual === "CAT_2") return cat === "2";
+    if (fichaFiltroVerbaAtual === "CAT_3") return cat === "3";
+    if (fichaFiltroVerbaAtual === "CAT_4") return cat === "4";
+    if (fichaFiltroVerbaAtual.startsWith("PROD_TIPO::")) {
+      const alvoTipo = fichaFiltroVerbaAtual.slice("PROD_TIPO::".length);
+      const rotuloTipo = (p.tipo && p.tipo.trim()) ? p.tipo.trim().toUpperCase() : "3 - PRODUÇÃO";
+      return cat === "3" && rotuloTipo === alvoTipo;
+    }
+    return true;
+  });
+
+  const tbodyRec = document.getElementById("ficha-tbody");
+  tbodyRec.innerHTML = pagsExibidos.length ? pagsExibidos.map(p => {
+    const cat = p.catCode || classificarVerbaPagamento(p.tipo, p.atividade);
+    const valExib = cat === "4" ? -Math.abs(p.valor || 0) : (p.valor || 0);
     return `
-      <tr>
-        <td class="py-2 px-3 font-medium">${p.data}</td>
-        <td class="py-2 px-3">${p.fazenda} (${p.talhao})</td>
+      <tr class="hover:bg-gray-50">
+        <td class="py-2 px-3">${p.data}</td>
+        <td class="py-2 px-3">${p.fazenda} · <span class="text-gray-500">${p.talhao}</span></td>
         <td class="py-2 px-3 font-semibold">${p.tipo}</td>
-        <td class="py-2 px-3">${p.atividade}</td>
+        <td class="py-2 px-3">${p.atividade} · <span class="text-gray-400">${p.cultivo}</span></td>
         <td class="py-2 px-3 text-right">${p.qtd} × ${fmtBRL(p.unitario)}</td>
-        <td class="py-2 px-3 text-right font-bold ${cat === '4' ? 'text-red-700' : ''}">${fmtBRL(valExib)}</td>
+        <td class="py-2 px-3 text-right font-extrabold ${cat === "4" ? "text-red-700" : ""}">${fmtBRL(valExib)}</td>
       </tr>
     `;
-  }).join("") : `<tr><td colspan="6" class="py-6 text-center text-gray-400">Nenhum pagamento AV registrado para este colaborador.</td></tr>`;
+  }).join("") : `<tr><td colspan="6" class="py-6 text-center text-gray-400">Nenhum lançamento encontrado para este filtro na ficha do colaborador.</td></tr>`;
 
   document.getElementById("ficha-nf-total").textContent = fmtBRL(totNf);
-  document.getElementById("ficha-nf-qtd").textContent = nfsColab.length.toLocaleString("pt-BR");
-  document.getElementById("ficha-nf-tbody").innerHTML = nfsColab.length ? nfsColab.map(n => `
-    <tr>
-      <td class="py-2 px-3 font-medium">${n.data}</td>
+  document.getElementById("ficha-nf-qtd").textContent = nfs.length.toLocaleString("pt-BR");
+
+  const tbodyNf = document.getElementById("ficha-nf-tbody");
+  tbodyNf.innerHTML = nfs.length ? nfs.map(n => `
+    <tr class="hover:bg-gray-50">
+      <td class="py-2 px-3">${n.data}</td>
       <td class="py-2 px-3 text-amber-800 font-semibold">${n.vencimento}</td>
       <td class="py-2 px-3 font-mono">${n.documento}</td>
       <td class="py-2 px-3">${n.fazenda}</td>
-      <td class="py-2 px-3">${n.descricao} · <span class="text-gray-500">${n.fornecedor}</span></td>
+      <td class="py-2 px-3 text-gray-600">${n.descricao}</td>
       <td class="py-2 px-3 text-right font-extrabold">${fmtBRL(n.valor)}</td>
     </tr>
-  `).join("") : `<tr><td colspan="6" class="py-6 text-center text-gray-400">Nenhuma nota fiscal encontrada para este colaborador.</td></tr>`;
+  `).join("") : `<tr><td colspan="6" class="py-6 text-center text-gray-400">Nenhuma nota fiscal vinculada a este colaborador.</td></tr>`;
 
-  setModoFichaColaborador("recibos");
-  document.getElementById("ficha-modal").classList.remove("hidden");
   aplicarOrdenacaoTodasTabelas();
 }
 
-function fecharFichaModal() {
+function abrirFichaColaborador(nomeColab) {
+  const colabObj = DB.colaboradores.find(c => normStr(c.nome) === normStr(nomeColab)) || {
+    nome: nomeColab,
+    fazenda: "NÃO INFORMADA",
+    cargo: "Colaborador",
+    cc: "-"
+  };
+
+  const pags = DB.pagamentosIndividuais
+    .filter(p => matchColaboradorPagamento(colabObj.nome, p.colaborador))
+    .sort((a, b) => dateToSortNum(b.data) - dateToSortNum(a.data));
+
+  const nfs = obterNotasDoColaborador(colabObj.nome)
+    .sort((a, b) => dateToSortNum(b.data) - dateToSortNum(a.data));
+
+  fichaColaboradorAtual = { colabObj, pags, nfs };
+  fichaFiltroVerbaAtual = "ALL";
+  renderConteudoFichaColaborador();
+
+  setModoFichaColaborador("recibos");
+  document.getElementById("ficha-modal").classList.remove("hidden");
+}
+
+function fecharFichaColaborador() {
   document.getElementById("ficha-modal").classList.add("hidden");
 }
 
-// ============================================================================
-// 10. FAZENDAS, TALHÕES & UNIDADES
-// ============================================================================
+function fecharFichaModal() {
+  fecharFichaColaborador();
+}
+
 function renderTalhoes() {
-  const faz = document.getElementById("filtro-fazenda-talhao")?.value || "";
+  const fazFiltro = document.getElementById("filtro-fazenda-talhao")?.value || "";
   const q = normStr(document.getElementById("busca-talhao")?.value || "");
-  const lista = DB.talhoes.filter(t =>
-    (!faz || canonFazenda(t.fazenda) === canonFazenda(faz)) &&
-    (!q || normStr(t.codigo + " " + t.nome + " " + t.fazenda).includes(q))
+  const tbody = document.getElementById("tbody-talhoes");
+  if (!tbody) return;
+
+  const filtrados = DB.talhoes.filter(t =>
+    (!fazFiltro || canonFazenda(t.fazenda) === canonFazenda(fazFiltro)) &&
+    (!q || normStr(t.fazenda + " " + t.codigo + " " + t.nome).includes(q))
   );
 
-  document.getElementById("tbody-talhoes").innerHTML = lista.map(t => {
+  if (!filtrados.length) {
+    tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-gray-400">Nenhum talhão encontrado para o filtro selecionado.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = filtrados.map(t => {
     const codNorm = normStr(t.codigo);
     const nomeNorm = normStr(t.nome);
     const pagsTalhao = DB.pagamentosIndividuais.filter(p => {
       const pt = normStr(p.talhao);
       return pt && pt !== "-" && (pt === codNorm || pt.includes(codNorm) || (nomeNorm.length > 3 && pt.includes(nomeNorm)));
     });
-    const totalTalhao = pagsTalhao.reduce((s, p) => {
+    const totPago = pagsTalhao.reduce((s, p) => {
       const cat = p.catCode || classificarVerbaPagamento(p.tipo, p.atividade);
-      return s + (cat === "4" ? -Math.abs(p.valor) : p.valor);
+      return s + (cat === "4" ? -Math.abs(p.valor || 0) : (p.valor || 0));
     }, 0);
+
+    const escCod = t.codigo.replace(/'/g, "\\'");
+    const escNome = t.nome.replace(/'/g, "\\'");
+    const escFaz = t.fazenda.replace(/'/g, "\\'");
 
     return `
       <tr class="hover:bg-emerald-50/40">
-        <td class="py-2.5 px-3 font-semibold text-[#123524]">${t.fazenda}</td>
+        <td class="py-2.5 px-3 font-semibold">${t.fazenda}</td>
         <td class="py-2.5 px-3">
-          <button onclick="abrirPagamentosTalhao('${t.codigo}', '${t.nome.replace(/'/g, "\\'")}', '${t.fazenda}')"
-            class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-[#123524] text-[#123524] hover:text-white font-mono font-bold border border-emerald-200 transition">
-            ${t.codigo} ↗
+          <button type="button" onclick="abrirPagamentosTalhao('${escCod}', '${escNome}', '${escFaz}')"
+            class="font-mono font-extrabold text-[#123524] hover:text-[#B8860B] underline cursor-pointer">
+            ${t.codigo}
           </button>
         </td>
-        <td class="py-2.5 px-3 font-medium">${t.nome}</td>
-        <td class="py-2.5 px-3 text-center"><span class="px-2 py-0.5 rounded-full bg-gray-100 font-semibold">${pagsTalhao.length}</span></td>
-        <td class="py-2.5 px-3 text-right font-bold ${totalTalhao > 0 ? 'text-emerald-800' : 'text-gray-400'}">${fmtBRL(totalTalhao)}</td>
-        <td class="py-2.5 px-3 text-right font-semibold">${t.area.toFixed(2)} ha</td>
+        <td class="py-2.5 px-3 font-bold text-gray-800">${t.nome}</td>
+        <td class="py-2.5 px-3 text-center"><span class="px-2 py-0.5 rounded-full bg-gray-100 text-gray-700 font-semibold">${pagsTalhao.length}</span></td>
+        <td class="py-2.5 px-3 text-right font-extrabold text-[#123524]">${fmtBRL(totPago)}</td>
+        <td class="py-2.5 px-3 text-right font-semibold text-gray-700">${(t.area || 0).toFixed(2)} ha</td>
       </tr>
     `;
   }).join("");
   aplicarOrdenacaoTodasTabelas();
 }
 
-function abrirPagamentosTalhao(codigo, nomeTalhao, fazenda) {
+function abrirPagamentosTalhao(codigo, nomeTalhao, fazenda, anoOverride, mesOverride, tipoFiltroOverride) {
+  const talhaoObj = DB.talhoes.find(t => normStr(t.codigo) === normStr(codigo));
+  const areaTalhaoHa = talhaoObj ? (talhaoObj.area || 0) : 0;
+
+  const anoSel = anoOverride !== undefined ? anoOverride : vgFiltroAno;
+  const mesSel = mesOverride !== undefined ? mesOverride : vgFiltroMes;
+  const tipoFiltro = tipoFiltroOverride !== undefined ? tipoFiltroOverride : "ALL";
+
   const codNorm = normStr(codigo);
   const nomeNorm = normStr(nomeTalhao);
-  const pags = DB.pagamentosIndividuais.filter(p => {
+
+  const todosPagsTalhao = DB.pagamentosIndividuais.filter(p => {
     const pt = normStr(p.talhao);
     return pt && pt !== "-" && (pt === codNorm || pt.includes(codNorm) || (nomeNorm.length > 3 && pt.includes(nomeNorm)));
   });
 
-  const tot = pags.reduce((s, p) => {
+  const anosDisponiveis = Array.from(new Set([
+    ANO_ATUAL_JRL,
+    ...todosPagsTalhao.map(p => (p.data || "").split("/")[2]).filter(y => y && /^\d{4}$/.test(y))
+  ])).sort().reverse();
+
+  // Base do período (ano + mês) para calcular os painéis de Diárias, Hora Extra e Produção
+  const pagsPeriodo = todosPagsTalhao.filter(p => passaFiltroPeriodo(p.data, anoSel, mesSel));
+
+  let totDiaria = 0, qtdDiaria = 0, valDiaria = 0;
+  let totHe = 0, qtdHe = 0, valHe = 0;
+  let totProd = 0, qtdProd = 0, valProd = 0;
+  let totalHectaresFeitos = 0;
+  const producaoPorTipoMap = new Map();
+
+  pagsPeriodo.forEach(p => {
+    const cat = p.catCode || classificarVerbaPagamento(p.tipo, p.atividade);
+    const val = Number(p.valor) || 0;
+    const q = Number(p.qtd) || 0;
+    const chaveTipo = normStr(p.tipo || "3 - PRODUÇÃO") || "3 - PRODUÇÃO";
+
+    if (cat === "1") {
+      totDiaria += val;
+      qtdDiaria += q;
+      valDiaria += val;
+    } else if (cat === "2") {
+      totHe += val;
+      qtdHe += q;
+      valHe += val;
+    } else if (cat === "3") {
+      totProd += val;
+      qtdProd += q;
+      valProd += val;
+
+      if (!producaoPorTipoMap.has(chaveTipo)) {
+        producaoPorTipoMap.set(chaveTipo, { tipo: chaveTipo, qtdTotal: 0, valorTotal: 0, registros: 0 });
+      }
+      const item = producaoPorTipoMap.get(chaveTipo);
+      item.qtdTotal += q;
+      item.valorTotal += val;
+      item.registros += 1;
+
+      if (chaveTipo.includes("HECTARE") || /\bHA\b/.test(chaveTipo)) {
+        totalHectaresFeitos += q;
+      }
+    }
+  });
+
+  // Filtra a lista exibida na tabela de acordo com o painel ou tipo de produção clicado
+  const pagsTabela = pagsPeriodo.filter(p => {
+    if (!tipoFiltro || tipoFiltro === "ALL") return true;
+    const cat = p.catCode || classificarVerbaPagamento(p.tipo, p.atividade);
+    if (tipoFiltro === "CAT_1") return cat === "1";
+    if (tipoFiltro === "CAT_2") return cat === "2";
+    if (tipoFiltro === "CAT_3") return cat === "3";
+    const chaveTipo = normStr(p.tipo || "3 - PRODUÇÃO") || "3 - PRODUÇÃO";
+    return chaveTipo === tipoFiltro;
+  });
+
+  const tot = pagsTabela.reduce((s, p) => {
     const cat = p.catCode || classificarVerbaPagamento(p.tipo, p.atividade);
     return s + (cat === "4" ? -Math.abs(p.valor) : p.valor);
   }, 0);
 
-  document.getElementById("talhao-modal-titulo").textContent = `${codigo} — ${nomeTalhao} (${fazenda})`;
-  document.getElementById("talhao-modal-sub").textContent = `${pags.length} lançamentos encontrados · Total pago no talhão: ${fmtBRL(tot)}`;
+  const listaProducaoTipos = Array.from(producaoPorTipoMap.values());
+  const faltaHectares = areaTalhaoHa > 0 ? Math.max(0, areaTalhaoHa - totalHectaresFeitos) : 0;
+  const percConcluidoHa = areaTalhaoHa > 0 ? Math.min(100, (totalHectaresFeitos / areaTalhaoHa) * 100) : 0;
 
-  document.getElementById("talhao-modal-body").innerHTML = `
-    <div class="p-3.5 rounded-xl bg-[#123524] text-white flex items-center justify-between">
-      <span>Total Consolidado Investido no Talhão <strong>${codigo}</strong></span>
-      <span class="text-lg font-extrabold text-[#E5B94C]">${fmtBRL(tot)}</span>
+  const nomesMeses = {
+    "ALL": "Todos os Meses",
+    "01": "Janeiro", "02": "Fevereiro", "03": "Março", "04": "Abril",
+    "05": "Maio", "06": "Junho", "07": "Julho", "08": "Agosto",
+    "09": "Setembro", "10": "Outubro", "11": "Novembro", "12": "Dezembro"
+  };
+
+  document.getElementById("talhao-modal-titulo").textContent = `${codigo} — ${nomeTalhao} (${fazenda})`;
+  document.getElementById("talhao-modal-sub").textContent = `Área cadastrada: ${areaTalhaoHa.toFixed(2)} ha · ${pagsTabela.length} lançamento(s) exibido(s) · Total: ${fmtBRL(tot)}`;
+
+  const escCod = codigo.replace(/'/g, "\\'");
+  const escNome = nomeTalhao.replace(/'/g, "\\'");
+  const escFaz = fazenda.replace(/'/g, "\\'");
+
+  // Renderização rápida do corpo do modal em um único passo sem bloqueio
+  const bodyEl = document.getElementById("talhao-modal-body");
+  bodyEl.innerHTML = `
+    <!-- Filtro de Período do Talhão -->
+    <div class="p-3 rounded-xl bg-gray-50 border border-gray-200 flex flex-wrap items-center justify-between gap-2 no-print">
+      <div class="text-[11px] font-bold text-[#123524] uppercase">
+        Período de Análise: <span class="text-[#B8860B]">${mesesLabelTalhao(anoSel, mesSel, nomesMeses)}</span>
+        ${tipoFiltro !== "ALL" ? `<span class="ml-2 px-2 py-0.5 rounded-full bg-[#123524] text-white text-[10px]">Filtro: ${tipoFiltro.replace(/^CAT_/, "TIPO ")}</span>` : ""}
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <select id="talhao-modal-ano" onchange="abrirPagamentosTalhao('${escCod}', '${escNome}', '${escFaz}', this.value, document.getElementById('talhao-modal-mes').value, '${tipoFiltro.replace(/'/g, "\\'")}')"
+          class="px-2.5 py-1.5 rounded-lg border border-gray-300 text-xs font-bold text-[#123524] bg-white">
+          <option value="ALL" ${anoSel === "ALL" ? "selected" : ""}>Todos os Anos</option>
+          ${anosDisponiveis.map(a => `<option value="${a}" ${anoSel === a ? "selected" : ""}>${a}</option>`).join("")}
+        </select>
+        <select id="talhao-modal-mes" onchange="abrirPagamentosTalhao('${escCod}', '${escNome}', '${escFaz}', document.getElementById('talhao-modal-ano').value, this.value, '${tipoFiltro.replace(/'/g, "\\'")}')"
+          class="px-2.5 py-1.5 rounded-lg border border-gray-300 text-xs font-bold text-[#123524] bg-white">
+          ${Object.entries(nomesMeses).map(([k, v]) => `<option value="${k}" ${mesSel === k ? "selected" : ""}>${v}</option>`).join("")}
+        </select>
+        <button type="button" onclick="abrirPagamentosTalhao('${escCod}', '${escNome}', '${escFaz}', 'ALL', 'ALL', 'ALL')"
+          class="px-2.5 py-1.5 rounded-lg border border-[#B8860B]/40 bg-[#FBF6E9] text-[#9A7009] text-xs font-bold hover:bg-[#F5EBC8] cursor-pointer">
+          Ver Histórico Completo
+        </button>
+        ${tipoFiltro !== "ALL" ? `
+          <button type="button" onclick="abrirPagamentosTalhao('${escCod}', '${escNome}', '${escFaz}', '${anoSel}', '${mesSel}', 'ALL')"
+            class="px-2.5 py-1.5 rounded-lg bg-gray-200 hover:bg-gray-300 text-gray-800 text-xs font-bold cursor-pointer">
+            Limpar Tipo
+          </button>
+        ` : ""}
+      </div>
     </div>
+
+    <!-- Painéis Clicáveis de Diárias, Hora Extra e Produção -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <button type="button" onclick="abrirPagamentosTalhao('${escCod}', '${escNome}', '${escFaz}', '${anoSel}', '${mesSel}', '${tipoFiltro === "CAT_1" ? "ALL" : "CAT_1"}')"
+        class="p-3.5 rounded-xl border-2 text-left transition cursor-pointer ${tipoFiltro === "CAT_1" ? "bg-emerald-50 border-[#123524] ring-2 ring-[#123524]/20" : "bg-white border-gray-200 hover:border-[#123524]"}">
+        <div class="flex items-center justify-between">
+          <span class="text-[10px] font-extrabold uppercase text-emerald-800">1 - Diárias</span>
+          <span class="text-[10px] font-bold text-gray-500">${qtdDiaria.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} diária(s)</span>
+        </div>
+        <div class="text-lg font-extrabold text-[#123524] mt-1 tabular-nums">${fmtBRL(valDiaria)}</div>
+        <div class="text-[10px] text-emerald-700 mt-0.5 font-semibold">${tipoFiltro === "CAT_1" ? "✓ Filtrando Diárias (clique p/ limpar)" : "Clique para filtrar Diárias"}</div>
+      </button>
+
+      <button type="button" onclick="abrirPagamentosTalhao('${escCod}', '${escNome}', '${escFaz}', '${anoSel}', '${mesSel}', '${tipoFiltro === "CAT_2" ? "ALL" : "CAT_2"}')"
+        class="p-3.5 rounded-xl border-2 text-left transition cursor-pointer ${tipoFiltro === "CAT_2" ? "bg-amber-50 border-amber-700 ring-2 ring-amber-700/20" : "bg-white border-gray-200 hover:border-amber-700"}">
+        <div class="flex items-center justify-between">
+          <span class="text-[10px] font-extrabold uppercase text-amber-800">2 - Hora Extra</span>
+          <span class="text-[10px] font-bold text-gray-500">${qtdHe.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} hora(s)</span>
+        </div>
+        <div class="text-lg font-extrabold text-amber-900 mt-1 tabular-nums">${fmtBRL(valHe)}</div>
+        <div class="text-[10px] text-amber-800 mt-0.5 font-semibold">${tipoFiltro === "CAT_2" ? "✓ Filtrando Hora Extra (clique p/ limpar)" : "Clique para filtrar Hora Extra"}</div>
+      </button>
+
+      <button type="button" onclick="abrirPagamentosTalhao('${escCod}', '${escNome}', '${escFaz}', '${anoSel}', '${mesSel}', '${tipoFiltro === "CAT_3" ? "ALL" : "CAT_3"}')"
+        class="p-3.5 rounded-xl border-2 text-left transition cursor-pointer ${tipoFiltro === "CAT_3" ? "bg-blue-50 border-blue-800 ring-2 ring-blue-800/20" : "bg-white border-gray-200 hover:border-blue-800"}">
+        <div class="flex items-center justify-between">
+          <span class="text-[10px] font-extrabold uppercase text-blue-900">3 - Produção</span>
+          <span class="text-[10px] font-bold text-gray-500">${qtdProd.toLocaleString("pt-BR", { maximumFractionDigits: 2 })} unid.</span>
+        </div>
+        <div class="text-lg font-extrabold text-blue-950 mt-1 tabular-nums">${fmtBRL(valProd)}</div>
+        <div class="text-[10px] text-blue-800 mt-0.5 font-semibold">${tipoFiltro === "CAT_3" ? "✓ Filtrando toda Produção (clique p/ limpar)" : "Clique para filtrar toda Produção"}</div>
+      </button>
+    </div>
+
+    <!-- Resumo Financeiro + Quantidades Produzidas por Tipo "3" (Clicáveis para Filtrar) -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+      <div class="p-4 rounded-xl bg-[#123524] text-white flex flex-col justify-between">
+        <div>
+          <div class="text-[10px] uppercase text-emerald-200 font-bold">Total ${tipoFiltro === "ALL" ? "Consolidado Investido" : "Filtrado"} no Talhão ${codigo}</div>
+          <div class="text-2xl font-extrabold text-[#E5B94C] mt-1 tabular-nums">${fmtBRL(tot)}</div>
+        </div>
+        ${areaTalhaoHa > 0 ? `
+          <div class="mt-3 pt-2.5 border-t border-white/15 text-[11px] space-y-1">
+            <div class="flex justify-between">
+              <span class="text-emerald-200">Área Total do Talhão:</span>
+              <strong>${areaTalhaoHa.toFixed(2)} ha</strong>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-emerald-200">Executado em Hectares (Tipo 3):</span>
+              <strong class="text-amber-300">${totalHectaresFeitos.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ha (${percConcluidoHa.toFixed(0)}%)</strong>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-emerald-200">Saldo Restante Estimado:</span>
+              <strong class="${faltaHectares === 0 && totalHectaresFeitos > 0 ? 'text-emerald-300' : 'text-white'}">${faltaHectares.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ha</strong>
+            </div>
+          </div>
+        ` : ""}
+      </div>
+
+      <div class="p-4 rounded-xl border border-gray-200 bg-white space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-extrabold uppercase text-[#123524]">Quantidade Feita por Tipo de Produção ("3") · Clique p/ Filtrar</span>
+          <span class="text-[10px] px-2 py-0.5 rounded-full bg-blue-50 text-blue-800 font-bold">${listaProducaoTipos.length} tipo(s)</span>
+        </div>
+        ${listaProducaoTipos.length ? `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            ${listaProducaoTipos.map(tp => {
+              const ativo = tipoFiltro === tp.tipo;
+              const escTp = tp.tipo.replace(/'/g, "\\'");
+              return `
+                <button type="button" onclick="abrirPagamentosTalhao('${escCod}', '${escNome}', '${escFaz}', '${anoSel}', '${mesSel}', '${ativo ? "ALL" : escTp}')"
+                  class="p-2.5 rounded-lg border text-left transition cursor-pointer ${ativo ? "bg-[#123524] text-white border-[#B8860B] ring-2 ring-[#B8860B]/40" : "bg-blue-50/60 border-blue-200/80 hover:border-blue-700 hover:bg-blue-100/60"}">
+                  <div class="text-[10px] font-bold uppercase truncate ${ativo ? "text-amber-300" : "text-blue-900"}" title="${tp.tipo}">${tp.tipo}</div>
+                  <div class="text-base font-extrabold mt-0.5 tabular-nums ${ativo ? "text-white" : "text-[#123524]"}">
+                    ${tp.qtdTotal.toLocaleString("pt-BR", { minimumFractionDigits: 0, maximumFractionDigits: 2 })}
+                  </div>
+                  <div class="text-[10px] ${ativo ? "text-emerald-100" : "text-gray-600"}">${tp.registros} lanç. · ${fmtBRL(tp.valorTotal)}</div>
+                </button>
+              `;
+            }).join("")}
+          </div>
+        ` : `
+          <div class="py-4 text-center text-xs text-gray-400 border border-dashed rounded-lg">
+            Nenhum lançamento de produção (Tipo "3") registrado neste talhão no período selecionado.
+          </div>
+        `}
+      </div>
+    </div>
+
     <div class="overflow-x-auto border rounded-xl">
       <table class="w-full text-left border-collapse text-xs min-w-[600px]">
         <thead class="bg-gray-50 text-gray-500 uppercase">
@@ -2588,22 +3061,28 @@ function abrirPagamentosTalhao(codigo, nomeTalhao, fazenda) {
           </tr>
         </thead>
         <tbody class="divide-y divide-gray-100">
-          ${pags.length ? pags.map(p => `
+          ${pagsTabela.length ? pagsTabela.map(p => `
             <tr class="hover:bg-gray-50">
               <td class="py-2 px-3">${p.data}</td>
               <td class="py-2 px-3 font-bold text-[#123524] cursor-pointer underline" onclick="abrirFichaColaborador('${p.colaborador.replace(/'/g, "\\'")}')">${p.colaborador}</td>
-              <td class="py-2 px-3">${p.tipo}</td>
+              <td class="py-2 px-3 font-semibold">${p.tipo}</td>
               <td class="py-2 px-3">${p.atividade} · ${p.cultivo}</td>
               <td class="py-2 px-3 text-right">${p.qtd} × ${fmtBRL(p.unitario)}</td>
               <td class="py-2 px-3 text-right font-extrabold">${fmtBRL(p.valor)}</td>
             </tr>
-          `).join("") : `<tr><td colspan="6" class="py-6 text-center text-gray-400">Nenhum pagamento registrado especificamente com o código ${codigo}.</td></tr>`}
+          `).join("") : `<tr><td colspan="6" class="py-6 text-center text-gray-400">Nenhum pagamento encontrado para o filtro selecionado neste talhão.</td></tr>`}
         </tbody>
       </table>
     </div>
   `;
   document.getElementById("talhao-modal").classList.remove("hidden");
   aplicarOrdenacaoTodasTabelas();
+}
+
+function mesesLabelTalhao(anoSel, mesSel, nomesMeses) {
+  const mTxt = nomesMeses[mesSel] || mesSel;
+  const aTxt = anoSel === "ALL" ? "Todos os Anos" : anoSel;
+  return `${mTxt} / ${aTxt}`;
 }
 
 function fecharTalhaoModal() { document.getElementById("talhao-modal").classList.add("hidden"); }
@@ -2977,14 +3456,21 @@ async function processarNovoUsuario(e) {
 
   const salt = "JRL_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8);
   const hash = await sha256Hex(salt + pass);
-  users.push({ id: "usr_" + Date.now(), name, login, role, salt, hash, tabs });
+  const novoUsuarioObj = { id: "usr_" + Date.now(), name, login, role, salt, hash, tabs };
+  users.push(novoUsuarioObj);
   salvarUsuariosPersistente(users);
+  if (typeof window.gravarUsuarioNuvem === "function") {
+    await window.gravarUsuarioNuvem(novoUsuarioObj);
+  }
+
+  // Importa/sincroniza dados do banco de dados quando um novo usuário é criado
+  await executarAtualizacaoCompleta(false, true);
 
   e.target.reset();
   await renderTabelaUsuarios();
 
   if (fb) {
-    fb.textContent = `Usuário "${name}" (${login}) cadastrado e salvo com sucesso!`;
+    fb.textContent = `Usuário "${name}" (${login}) cadastrado, salvo na nuvem e base sincronizada com sucesso!`;
     fb.className = "sm:col-span-2 md:col-span-4 text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg p-2.5";
     fb.classList.remove("hidden");
   }
@@ -2992,8 +3478,12 @@ async function processarNovoUsuario(e) {
 
 async function removerUsuario(id) {
   let users = await initAuthStore();
+  const alvo = users.find(u => u.id === id);
   users = users.filter(u => u.id !== id || u.role === "master");
   salvarUsuariosPersistente(users);
+  if (alvo && typeof window.removerUsuarioNuvem === "function") {
+    await window.removerUsuarioNuvem(alvo.login);
+  }
   renderTabelaUsuarios();
 }
 
@@ -3040,7 +3530,7 @@ async function renderTabelaUsuarios() {
   `).join("");
   aplicarOrdenacaoTodasTabelas();
 }
-
+window.renderTabelaUsuarios = renderTabelaUsuarios;
 // ============================================================================
 // 12. ORDENAÇÃO UNIVERSAL CLICÁVEL EM TODOS OS TÍTULOS DE COLUNA (MAIOR <-> MENOR)
 // ============================================================================
@@ -3247,6 +3737,3 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
   } catch (e) {}
 });
-</script>
-</body>
-</html>
