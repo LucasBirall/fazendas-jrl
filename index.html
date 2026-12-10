@@ -761,7 +761,7 @@
       </div>
     </div>
 
-    <div class="p-3 sm:p-4 bg-gray-50 border-b border-gray-200 grid grid-cols-1 sm:grid-cols-2 gap-2 no-print">
+    <div class="p-3 sm:p-4 bg-gray-50 border-b border-gray-200 grid grid-cols-1 sm:grid-cols-3 gap-2 no-print">
       <button id="btn-ficha-recibos" type="button" onclick="setModoFichaColaborador('recibos')"
         class="p-2.5 sm:p-3 rounded-xl border-2 text-left transition flex items-center justify-between gap-2 bg-[#123524] text-white border-[#B8860B]">
         <div class="min-w-0">
@@ -780,7 +780,16 @@
         <span class="text-[10px] sm:text-xs font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-900 shrink-0">Notas Fiscais</span>
       </button>
 
-      <div class="sm:col-span-2 rounded-xl bg-gradient-to-r from-[#123524] via-[#18442E] to-[#123524] text-white px-3.5 py-2.5 border border-[#B8860B]/70 flex flex-wrap items-center justify-between gap-2 shadow-xs">
+      <button id="btn-ficha-salario" type="button" onclick="setModoFichaColaborador('salario')"
+        class="p-2.5 sm:p-3 rounded-xl border-2 text-left transition flex items-center justify-between gap-2 bg-white text-[#123524] border-gray-200 hover:border-[#B8860B]">
+        <div class="min-w-0">
+          <div class="text-xs font-extrabold">3. Salário & Holerite</div>
+          <div id="ficha-sub-salario" class="text-[11px] text-gray-500 truncate">Bruto / INSS / FGTS / Líquido</div>
+        </div>
+        <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-900 shrink-0">Folha</span>
+      </button>
+
+      <div class="sm:col-span-3 rounded-xl bg-gradient-to-r from-[#123524] via-[#18442E] to-[#123524] text-white px-3.5 py-2.5 border border-[#B8860B]/70 flex flex-wrap items-center justify-between gap-2 shadow-xs">
         <div class="min-w-0">
           <div class="text-[10px] uppercase tracking-wider font-extrabold text-amber-300">Soma Total Consolidada (Recibos AV + Notas Fiscais)</div>
           <div id="ficha-soma-geral-formula" class="text-[11px] text-emerald-100/90 truncate">Pagamentos AV (R$ 0,00) + Notas Fiscais (R$ 0,00)</div>
@@ -903,6 +912,11 @@
             <tbody id="ficha-nf-tbody" class="divide-y divide-gray-100"></tbody>
           </table>
         </div>
+      </div>
+
+      <!-- PAINEL 3: SALÁRIO & HOLERITE -->
+      <div id="ficha-painel-salario" class="hidden space-y-4">
+        <div id="ficha-holerite-container"></div>
       </div>
     </div>
   </div>
@@ -1768,9 +1782,382 @@ async function processarAlteracaoPropriaSenha(e) {
 const CSV_ENDPOINTS = {
   pagamentos: "https://docs.google.com/spreadsheets/d/e/2PACX-1vR4rXRTA5UKp6neA7zcyZwTM_FuhxY5DIywqVaDnUvYYRLadb4DdA-7NUpJWMk5DegTOws3lnzvPlXp/pub?gid=353191515&single=true&output=csv",
   relatorio: "https://docs.google.com/spreadsheets/d/e/2PACX-1vR4rXRTA5UKp6neA7zcyZwTM_FuhxY5DIywqVaDnUvYYRLadb4DdA-7NUpJWMk5DegTOws3lnzvPlXp/pub?gid=980808116&single=true&output=csv",
-  funcionarios: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQhJUd8sd-EL0H89VM5oHA8Pm0oGt3XhFiAcw1LjFAuOpZ6_aVImKeuYiZMBU74RmQKQhkAMZnQDlQb/pub?gid=0&single=true&output=csv",
+  funcionarios: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQ3aX2MfJf65DwxTVWY0lrEEKbKiOqgW7FM07ngIMm2IwxI3V71DnRLEyfs09uuAptaAo95s4Ik9ghe/pub?gid=2074699085&single=true&output=csv",
+  funcionariosFallback: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQ3aX2MfJf65DwxTVWY0lrEEKbKiOqgW7FM07ngIMm2IwxI3V71DnRLEyfs09uuAptaAo95s4Ik9ghe/pub?gid=1001&single=true&output=csv",
   notasFiscais: "https://docs.google.com/spreadsheets/d/e/2PACX-1vSGuRQOCNeDjJw4tzSw68xuM7ro0e66wOJmwPoaeY-t1z-TtMgAkeBN6c-ehHLMQQ/pub?gid=1785971113&single=true&output=csv"
 };
+
+function extrairFuncionariosBaseTratada(rows) {
+  if (!rows || !rows.length) return [];
+  let headerIdx = -1;
+  let colMap = {
+    nome: -1, nomeCorreto: -1, apelido: -1, fazenda: -1, cargo: -1, cc: -1, status: -1,
+    salarioBase: -1, salarioBruto: -1, inss: -1, fgts: -1, irrf: -1, descontos: -1,
+    salarioLiquido: -1, adiantamento: -1, admissao: -1, cpf: -1
+  };
+
+  for (let i = 0; i < Math.min(rows.length, 15); i++) {
+    const rNorm = rows[i].map(normStr);
+    const idxNome = rNorm.findIndex(c =>
+      c === "NOME" || c === "COLABORADOR" || c === "FUNCIONARIO" ||
+      c.includes("NOME COMPLETO") || c.includes("NOME DO FUNCIONARIO") || c.includes("NOME DO COLABORADOR") ||
+      c.includes("NOME ORIGINAL") || c.includes("NOME PLANILHA")
+    );
+    const idxNomeCorreto = rNorm.findIndex(c =>
+      c.includes("NOME CORRETO") || c.includes("CORRIGIDO") || c.includes("OFICIAL") || c.includes("PARA") || c.includes("PADRAO")
+    );
+    if (idxNome !== -1 || idxNomeCorreto !== -1) {
+      headerIdx = i;
+      colMap.nome = idxNome !== -1 ? idxNome : idxNomeCorreto;
+      colMap.nomeCorreto = idxNomeCorreto;
+      colMap.apelido = rNorm.findIndex(c => c.includes("APELIDO") || c.includes("ALIAS") || c.includes("DE"));
+      colMap.fazenda = rNorm.findIndex(c => c.includes("FAZENDA") || c.includes("UNIDADE") || c.includes("SITIO") || c.includes("LOCAL"));
+      colMap.cargo = rNorm.findIndex(c => c.includes("CARGO") || c.includes("FUNCAO") || c.includes("ATIVIDADE"));
+      colMap.cc = rNorm.findIndex(c => c === "CC" || c.includes("CENTRO DE CUSTO") || c === "COD");
+      colMap.status = rNorm.findIndex(c => c.includes("STATUS") || c.includes("SITUACAO"));
+      colMap.salarioBase = rNorm.findIndex(c => c.includes("SALARIO BASE") || c === "BASE" || c === "SALARIO");
+      colMap.salarioBruto = rNorm.findIndex(c => c.includes("BRUTO") || c.includes("PROVENTOS") || c.includes("TOTAL VENCIMENTOS"));
+      colMap.inss = rNorm.findIndex(c => c.includes("INSS"));
+      colMap.fgts = rNorm.findIndex(c => c.includes("FGTS"));
+      colMap.irrf = rNorm.findIndex(c => c.includes("IRRF") || c.includes("IMPOSTO DE RENDA"));
+      colMap.adiantamento = rNorm.findIndex(c => c.includes("ADIANT") || c.includes("VALE"));
+      colMap.descontos = rNorm.findIndex(c => c.includes("OUTROS DESC") || c.includes("TOTAL DESC") || c === "DESCONTOS");
+      colMap.salarioLiquido = rNorm.findIndex(c => c.includes("LIQUIDO") || c.includes("A RECEBER"));
+      colMap.admissao = rNorm.findIndex(c => c.includes("ADMISSAO") || c.includes("DATA ADM"));
+      colMap.cpf = rNorm.findIndex(c => c.includes("CPF") || c.includes("MATRICULA"));
+      break;
+    }
+  }
+
+  const startRow = headerIdx === -1 ? 0 : headerIdx + 1;
+  const mapaUnificado = new Map();
+
+  for (let i = startRow; i < rows.length; i++) {
+    const r = rows[i];
+    if (!r || !r.length) continue;
+
+    let nomeBruto = "";
+    let nomeCorrigido = "";
+    let apelidoExtra = "";
+    let fazendaRaw = "";
+    let cargo = "";
+    let cc = "";
+
+    if (colMap.nome !== -1) {
+      nomeBruto = (r[colMap.nome] || "").trim();
+      nomeCorrigido = colMap.nomeCorreto !== -1 ? (r[colMap.nomeCorreto] || "").trim() : "";
+      apelidoExtra = colMap.apelido !== -1 ? (r[colMap.apelido] || "").trim() : "";
+      fazendaRaw = colMap.fazenda !== -1 ? (r[colMap.fazenda] || "") : "";
+      cargo = colMap.cargo !== -1 ? (r[colMap.cargo] || "").trim() : "";
+      cc = colMap.cc !== -1 ? (r[colMap.cc] || "").trim() : "";
+      if (colMap.status !== -1) {
+        const stNorm = normStr(r[colMap.status]);
+        if (stNorm === "INATIVO" || stNorm === "DEMITIDO" || stNorm === "DESLIGADO") continue;
+      }
+    } else {
+      const temIndice = /^\d+$/.test((r[0] || "").trim());
+      fazendaRaw = r[1] || "";
+      nomeBruto = temIndice ? (r[2] || "").trim() : (r[0] || "").trim();
+      cargo = temIndice ? (r[3] || "").trim() : (r[2] || "").trim();
+      cc = temIndice ? (r[4] || "").trim() : (r[3] || "").trim();
+    }
+
+    const nomeFinal = nomeCorrigido || nomeBruto;
+    const nNorm = normStr(nomeFinal);
+    if (
+      !nomeFinal || nomeFinal.length < 3 ||
+      nNorm === "NOME" || nNorm === "FUNCIONARIO" || nNorm === "COLABORADOR" ||
+      nNorm.includes("RELACAO DE FUNCIONARIO") || nNorm.includes("BASE TRATADA") ||
+      nNorm.startsWith("TOTAL") || nNorm.startsWith("SUBTOTAL")
+    ) continue;
+
+    const salBase = colMap.salarioBase !== -1 ? parseBRL(r[colMap.salarioBase]) : 0;
+    const salBruto = colMap.salarioBruto !== -1 ? parseBRL(r[colMap.salarioBruto]) : salBase;
+    const inssVal = colMap.inss !== -1 ? Math.abs(parseBRL(r[colMap.inss])) : 0;
+    const fgtsVal = colMap.fgts !== -1 ? Math.abs(parseBRL(r[colMap.fgts])) : 0;
+    const irrfVal = colMap.irrf !== -1 ? Math.abs(parseBRL(r[colMap.irrf])) : 0;
+    const adiantVal = colMap.adiantamento !== -1 ? Math.abs(parseBRL(r[colMap.adiantamento])) : 0;
+    const outrosDescVal = colMap.descontos !== -1 ? Math.abs(parseBRL(r[colMap.descontos])) : 0;
+    const salLiquido = colMap.salarioLiquido !== -1 ? parseBRL(r[colMap.salarioLiquido]) : 0;
+    const admissao = colMap.admissao !== -1 ? (r[colMap.admissao] || "").trim() : "";
+    const cpf = colMap.cpf !== -1 ? (r[colMap.cpf] || "").trim() : "";
+
+    const fazCan = canonFazenda(fazendaRaw);
+    const aliasesSet = new Set([nNorm]);
+    if (normStr(nomeBruto) && normStr(nomeBruto) !== nNorm) aliasesSet.add(normStr(nomeBruto));
+    if (normStr(apelidoExtra)) aliasesSet.add(normStr(apelidoExtra));
+
+    // Unifica por nome normalizado para não duplicar o mesmo colaborador (ex: 3 registros de Luciano)
+    if (!mapaUnificado.has(nNorm)) {
+      mapaUnificado.set(nNorm, {
+        nome: nomeFinal,
+        aliases: Array.from(aliasesSet),
+        fazenda: fazCan,
+        fazendas: fazCan && fazCan !== "OUTROS PAGAMENTOS" ? [fazCan] : [],
+        cargo: cargo || "Operacional",
+        cc: cc || "-",
+        admissao: admissao || "-",
+        cpf: cpf || "-",
+        salarioBase: salBase || salBruto,
+        salarioBruto: salBruto || salBase,
+        inss: inssVal,
+        fgts: fgtsVal,
+        irrf: irrfVal,
+        adiantamento: adiantVal,
+        outrosDescontos: outrosDescVal,
+        salarioLiquido: salLiquido
+      });
+    } else {
+      const existente = mapaUnificado.get(nNorm);
+      aliasesSet.forEach(al => {
+        if (!existente.aliases.includes(al)) existente.aliases.push(al);
+      });
+      if (fazCan && fazCan !== "OUTROS PAGAMENTOS" && !existente.fazendas.includes(fazCan)) {
+        existente.fazendas.push(fazCan);
+        existente.fazenda = existente.fazendas.join(" / ");
+      }
+      if (existente.cargo === "Operacional" && cargo) existente.cargo = cargo;
+      if (existente.cc === "-" && cc && cc !== "-") existente.cc = cc;
+      if (existente.admissao === "-" && admissao) existente.admissao = admissao;
+      if (existente.cpf === "-" && cpf) existente.cpf = cpf;
+      if (salBase > existente.salarioBase) existente.salarioBase = salBase;
+      if (salBruto > existente.salarioBruto) existente.salarioBruto = salBruto;
+      if (inssVal > existente.inss) existente.inss = inssVal;
+      if (fgtsVal > existente.fgts) existente.fgts = fgtsVal;
+      if (irrfVal > existente.irrf) existente.irrf = irrfVal;
+      if (adiantVal > existente.adiantamento) existente.adiantamento = adiantVal;
+      if (outrosDescVal > existente.outrosDescontos) existente.outrosDescontos = outrosDescVal;
+      if (salLiquido > existente.salarioLiquido) existente.salarioLiquido = salLiquido;
+    }
+  }
+
+  return Array.from(mapaUnificado.values()).sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
+}
+
+function normalizarNomesPagamentosComBaseFuncionarios(pagamentos, colaboradores) {
+  if (!Array.isArray(pagamentos) || !Array.isArray(colaboradores) || !colaboradores.length) return pagamentos;
+
+  const mapaDePara = new Map();
+  colaboradores.forEach(c => {
+    const oficial = c.nome;
+    mapaDePara.set(normStr(oficial), oficial);
+    (c.aliases || []).forEach(al => {
+      if (al && al.length >= 3) mapaDePara.set(normStr(al), oficial);
+    });
+  });
+
+  return pagamentos.map(p => {
+    const nPag = normStr(p.colaborador);
+    if (mapaDePara.has(nPag)) {
+      return { ...p, colaborador: mapaDePara.get(nPag) };
+    }
+    // Verifica correspondência por prefixo único (ex: "LUCIANO" quando só há um Luciano oficial)
+    const candidatos = colaboradores.filter(c => {
+      const nOf = normStr(c.nome);
+      return nPag.length >= 5 && (nOf.startsWith(nPag) || nPag.startsWith(nOf));
+    });
+    if (candidatos.length === 1) {
+      return { ...p, colaborador: candidatos[0].nome };
+    }
+    return p;
+  });
+}
+
+function calcularInssProgressivoTabela(baseCalculo) {
+  const b = Math.max(0, Number(baseCalculo) || 0);
+  if (b <= 0) return 0;
+  // Tabela progressiva INSS vigente (faixas 7,5%, 9%, 12%, 14%)
+  const faixas = [
+    { limite: 1518.00, aliq: 0.075 },
+    { limite: 2793.88, aliq: 0.09 },
+    { limite: 4190.83, aliq: 0.12 },
+    { limite: 8157.41, aliq: 0.14 }
+  ];
+  let imposto = 0;
+  let anterior = 0;
+  for (const f of faixas) {
+    if (b > anterior) {
+      const tributavel = Math.min(b, f.limite) - anterior;
+      imposto += tributavel * f.aliq;
+      anterior = f.limite;
+    }
+  }
+  return Math.round(imposto * 100) / 100;
+}
+
+function renderHoleriteColaborador(colab, resumoPeriodo) {
+  const box = document.getElementById("ficha-holerite-container");
+  const subBtn = document.getElementById("ficha-sub-salario");
+  if (!box) return;
+
+  const ccInfo = obterCentroCustoSalarioCargo(colab.cargo, colab.cc);
+  const temPlanilhaFolha = (colab.salarioBruto || 0) > 0 || (colab.salarioBase || 0) > 0;
+
+  const salarioBase = colab.salarioBase || colab.salarioBruto || 0;
+  const proventosAv = (resumoPeriodo.diarias || 0) + (resumoPeriodo.he || 0) + (resumoPeriodo.prod || 0);
+  const brutoTotal = temPlanilhaFolha
+    ? (colab.salarioBruto || salarioBase)
+    : (proventosAv + (resumoPeriodo.totNf || 0));
+
+  const inssOficial = colab.inss > 0 ? colab.inss : calcularInssProgressivoTabela(brutoTotal);
+  const fgtsOficial = colab.fgts > 0 ? colab.fgts : Math.round(brutoTotal * 0.08 * 100) / 100;
+  const irrfOficial = colab.irrf || 0;
+  const adiantOficial = colab.adiantamento || 0;
+  const outrosDescOficial = colab.outrosDescontos || 0;
+  const descAvPeriodo = resumoPeriodo.descAv || 0;
+
+  const totalDescontos = inssOficial + irrfOficial + adiantOficial + outrosDescOficial + (temPlanilhaFolha ? 0 : descAvPeriodo);
+  const salarioLiquido = colab.salarioLiquido > 0
+    ? colab.salarioLiquido
+    : Math.max(0, brutoTotal - totalDescontos);
+
+  if (subBtn) {
+    subBtn.textContent = `Líq: ${fmtBRL(salarioLiquido)} · FGTS: ${fmtBRL(fgtsOficial)}`;
+  }
+
+  const eventosHolerite = [];
+  if (temPlanilhaFolha) {
+    eventosHolerite.push({ cod: "001", desc: "SALÁRIO BASE / CONTRATUAL", ref: "30 dias", prov: salarioBase, descVal: 0 });
+    if ((colab.salarioBruto || 0) > salarioBase) {
+      eventosHolerite.push({ cod: "002", desc: "ADICIONAIS / HORAS EXTRAS / PRODUÇÃO FOLHA", ref: "-", prov: colab.salarioBruto - salarioBase, descVal: 0 });
+    }
+  } else {
+    if (resumoPeriodo.diarias > 0) eventosHolerite.push({ cod: "101", desc: "1 - DIÁRIAS TRABALHADAS (AV)", ref: resumoPeriodo.labelEscopo, prov: resumoPeriodo.diarias, descVal: 0 });
+    if (resumoPeriodo.he > 0) eventosHolerite.push({ cod: "102", desc: "2 - HORAS EXTRAS EXECUTADAS (AV)", ref: resumoPeriodo.labelEscopo, prov: resumoPeriodo.he, descVal: 0 });
+    if (resumoPeriodo.prod > 0) eventosHolerite.push({ cod: "103", desc: "3 - PRODUÇÃO / EMPREITADA (AV)", ref: resumoPeriodo.labelEscopo, prov: resumoPeriodo.prod, descVal: 0 });
+    if (resumoPeriodo.totNf > 0) eventosHolerite.push({ cod: "104", desc: "NOTAS FISCAIS / RECIBOS VINCULADOS", ref: resumoPeriodo.labelEscopo, prov: resumoPeriodo.totNf, descVal: 0 });
+  }
+
+  if (inssOficial > 0) eventosHolerite.push({ cod: "901", desc: "INSS PREVIDÊNCIA SOCIAL", ref: brutoTotal > 0 ? `${((inssOficial / brutoTotal) * 100).toFixed(1)}%` : "-", prov: 0, descVal: inssOficial });
+  if (irrfOficial > 0) eventosHolerite.push({ cod: "902", desc: "IRRF - IMPOSTO DE RENDA RETIDO", ref: "-", prov: 0, descVal: irrfOficial });
+  if (adiantOficial > 0) eventosHolerite.push({ cod: "903", desc: "ADIANTAMENTO SALARIAL / VALE", ref: "-", prov: 0, descVal: adiantOficial });
+  if (outrosDescOficial > 0) eventosHolerite.push({ cod: "904", desc: "OUTROS DESCONTOS EM FOLHA", ref: "-", prov: 0, descVal: outrosDescOficial });
+  if (!temPlanilhaFolha && descAvPeriodo > 0) eventosHolerite.push({ cod: "905", desc: "4 - DESCONTOS / ABATIMENTOS (AV)", ref: resumoPeriodo.labelEscopo, prov: 0, descVal: descAvPeriodo });
+
+  box.innerHTML = `
+    <div class="border-2 border-[#123524] rounded-2xl overflow-hidden bg-white shadow-sm">
+      <!-- Cabeçalho estilo Recibo de Pagamento / Holerite -->
+      <div class="bg-[#FBF6E9] border-b border-[#123524]/25 p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="text-[11px] font-extrabold uppercase tracking-wider text-[#B8860B]">Demonstrativo de Pagamento de Salário · Holerite</div>
+          <div class="text-sm font-extrabold text-[#123524] mt-0.5">FAZENDAS JRL · GESTÃO AGROPECUÁRIA</div>
+        </div>
+        <div class="text-right text-[11px]">
+          <span class="px-2.5 py-1 rounded-lg font-bold ${temPlanilhaFolha ? 'bg-emerald-100 text-emerald-900' : 'bg-amber-100 text-amber-900'}">
+            ${temPlanilhaFolha ? '✓ Dados Oficiais da Folha (CSV)' : 'Estimativa Calculada sobre Lançamentos do Escopo'}
+          </span>
+        </div>
+      </div>
+
+      <!-- Identificação do Colaborador no Holerite -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 p-3.5 sm:p-4 bg-gray-50/70 border-b border-gray-200 text-xs">
+        <div>
+          <span class="text-[10px] uppercase font-bold text-gray-400 block">Colaborador</span>
+          <strong class="text-[#123524]">${colab.nome}</strong>
+        </div>
+        <div>
+          <span class="text-[10px] uppercase font-bold text-gray-400 block">Unidade / Fazenda</span>
+          <strong class="text-gray-800">${colab.fazenda}</strong>
+        </div>
+        <div>
+          <span class="text-[10px] uppercase font-bold text-gray-400 block">Cargo / Função</span>
+          <strong class="text-gray-800">${colab.cargo}</strong>
+        </div>
+        <div>
+          <span class="text-[10px] uppercase font-bold text-gray-400 block">Centro de Custo</span>
+          <strong class="text-gray-800">${ccInfo.codigo} · ${ccInfo.descricao}</strong>
+        </div>
+      </div>
+
+      <!-- Cards Resumo: Salário Bruto, INSS, FGTS, Descontos e Salário Líquido -->
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 p-3.5 sm:p-4 border-b border-gray-200">
+        <div class="p-3 rounded-xl border border-emerald-200 bg-emerald-50/50">
+          <div class="text-[10px] uppercase font-extrabold text-emerald-800">Salário Bruto</div>
+          <div class="text-sm sm:text-base font-extrabold text-[#123524] mt-1 tabular-nums">${fmtBRL(brutoTotal)}</div>
+        </div>
+        <div class="p-3 rounded-xl border border-red-200 bg-red-50/40">
+          <div class="text-[10px] uppercase font-extrabold text-red-800">Desconto INSS</div>
+          <div class="text-sm sm:text-base font-extrabold text-red-700 mt-1 tabular-nums">-${fmtBRL(inssOficial)}</div>
+        </div>
+        <div class="p-3 rounded-xl border border-amber-200 bg-amber-50/50">
+          <div class="text-[10px] uppercase font-extrabold text-amber-800">FGTS (8% Depósito)</div>
+          <div class="text-sm sm:text-base font-extrabold text-amber-900 mt-1 tabular-nums">${fmtBRL(fgtsOficial)}</div>
+        </div>
+        <div class="p-3 rounded-xl border border-gray-200 bg-gray-50">
+          <div class="text-[10px] uppercase font-extrabold text-gray-600">Total Descontos</div>
+          <div class="text-sm sm:text-base font-extrabold text-red-700 mt-1 tabular-nums">-${fmtBRL(totalDescontos)}</div>
+        </div>
+        <div class="p-3 rounded-xl bg-[#123524] text-white col-span-2 sm:col-span-1">
+          <div class="text-[10px] uppercase font-extrabold text-amber-300">Salário Líquido</div>
+          <div class="text-base sm:text-lg font-extrabold text-[#E5B94C] mt-1 tabular-nums">${fmtBRL(salarioLiquido)}</div>
+        </div>
+      </div>
+
+      <!-- Grade de Proventos e Descontos estilo Holerite -->
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs min-w-[560px]">
+          <thead>
+            <tr class="bg-gray-100 border-b border-gray-200 text-gray-600 uppercase text-[11px]">
+              <th class="py-2.5 px-3 w-16">Cód.</th>
+              <th class="py-2.5 px-3">Descrição do Evento</th>
+              <th class="py-2.5 px-3">Referência</th>
+              <th class="py-2.5 px-3 text-right text-emerald-900">Proventos (R$)</th>
+              <th class="py-2.5 px-3 text-right text-red-800">Descontos (R$)</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-100">
+            ${eventosHolerite.length ? eventosHolerite.map(ev => `
+              <tr class="hover:bg-gray-50">
+                <td class="py-2 px-3 font-mono text-gray-500">${ev.cod}</td>
+                <td class="py-2 px-3 font-semibold text-gray-800">${ev.desc}</td>
+                <td class="py-2 px-3 text-gray-500">${ev.ref}</td>
+                <td class="py-2 px-3 text-right font-bold text-emerald-900 tabular-nums">${ev.prov > 0 ? fmtBRL(ev.prov) : ""}</td>
+                <td class="py-2 px-3 text-right font-bold text-red-700 tabular-nums">${ev.descVal > 0 ? fmtBRL(ev.descVal) : ""}</td>
+              </tr>
+            `).join("") : `<tr><td colspan="5" class="py-5 text-center text-gray-400">Nenhum evento salarial lançado neste escopo.</td></tr>`}
+          </tbody>
+          <tfoot class="bg-gray-50 border-t-2 border-gray-300 font-extrabold text-xs">
+            <tr>
+              <td colspan="3" class="py-2.5 px-3 text-right uppercase text-gray-600">Totais do Demonstrativo:</td>
+              <td class="py-2.5 px-3 text-right text-[#123524] tabular-nums">${fmtBRL(brutoTotal)}</td>
+              <td class="py-2.5 px-3 text-right text-red-700 tabular-nums">${fmtBRL(totalDescontos)}</td>
+            </tr>
+            <tr class="bg-[#123524] text-white">
+              <td colspan="3" class="py-3 px-3 text-right uppercase tracking-wide text-amber-300">Valor Líquido a Receber:</td>
+              <td colspan="2" class="py-3 px-3 text-right text-base text-[#E5B94C] tabular-nums">${fmtBRL(salarioLiquido)}</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+
+      <!-- Rodapé Base de Cálculo Previdenciária e FGTS -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 p-3.5 bg-gray-50 border-t border-gray-200 text-[11px] text-gray-700">
+        <div>
+          <span class="text-gray-400 block uppercase text-[10px] font-bold">Salário Base</span>
+          <strong>${fmtBRL(salarioBase)}</strong>
+        </div>
+        <div>
+          <span class="text-gray-400 block uppercase text-[10px] font-bold">Base Cálc. INSS</span>
+          <strong>${fmtBRL(brutoTotal)}</strong>
+        </div>
+        <div>
+          <span class="text-gray-400 block uppercase text-[10px] font-bold">Base Cálc. FGTS</span>
+          <strong>${fmtBRL(brutoTotal)}</strong>
+        </div>
+        <div>
+          <span class="text-gray-400 block uppercase text-[10px] font-bold">FGTS do Mês (8%)</span>
+          <strong class="text-amber-900">${fmtBRL(fgtsOficial)}</strong>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function obterCentroCustoSalarioCargo(cargo, cc) {
+  const codigo = (cc && cc !== "-") ? cc : "-";
+  const descricao = (cargo && String(cargo).trim()) ? String(cargo).trim() : "Operacional";
+  return { codigo, descricao };
+}
 
 const TALHOES_CANONICOS = [
   { fazenda: "AEROPORTO", codigo: "AERO-01", nome: "MATA-BURRO", area: 36.0 },
@@ -2528,21 +2915,18 @@ async function executarAtualizacaoCompleta(manual, forcarReexecucao = false) {
       })(),
       (async () => {
         try {
-          const csv = await fetchCsvDireto(CSV_ENDPOINTS.funcionarios);
-          const rows = parseCSVRows(csv);
-          for (const r of rows) {
-            const temIndice = /^\d+$/.test((r[0] || "").trim());
-            const fazendaRaw = temIndice ? (r[1] || "") : (r[1] || "");
-            const nome = temIndice ? (r[2] || "").trim() : (r[0] || "").trim();
-            const cargo = temIndice ? (r[3] || "").trim() : (r[2] || "").trim();
-            const cc = temIndice ? (r[4] || "").trim() : (r[3] || "").trim();
-            const nNorm = normStr(nome);
-            if (!nome || nome.length < 3 || nNorm === "NOME" || nNorm === "FUNCIONARIO" || nNorm === "COLABORADOR" || nNorm.includes("RELACAO DE FUNCIONARIO") || nNorm.includes("TOTAL")) continue;
-            rawFuncionarios.push({ nome, fazenda: canonFazenda(fazendaRaw), cargo: cargo || "Operacional", cc: cc || "-" });
+          let rows = [];
+          try {
+            const csv = await fetchCsvDireto(CSV_ENDPOINTS.funcionarios);
+            rows = parseCSVRows(csv);
+          } catch (errPrimario) {
+            const csvFb = await fetchCsvDireto(CSV_ENDPOINTS.funcionariosFallback);
+            rows = parseCSVRows(csvFb);
           }
-          logs.push({ fonte: "Relação de Funcionários", ok: rawFuncionarios.length > 0, aproveitados: rawFuncionarios.length, msg: `${rawFuncionarios.length} colaboradores ativos` });
+          rawFuncionarios = extrairFuncionariosBaseTratada(rows);
+          logs.push({ fonte: "Base Tratada · Funcionários (gid=2074699085)", ok: rawFuncionarios.length > 0, aproveitados: rawFuncionarios.length, msg: `${rawFuncionarios.length} colaboradores únicos ativos` });
         } catch (e) {
-          logs.push({ fonte: "Relação de Funcionários", ok: false, aproveitados: 0, msg: "Erro: " + e.message });
+          logs.push({ fonte: "Base Tratada · Funcionários (gid=2074699085)", ok: false, aproveitados: 0, msg: "Erro: " + e.message });
         }
       })(),
       (async () => {
@@ -2558,7 +2942,11 @@ async function executarAtualizacaoCompleta(manual, forcarReexecucao = false) {
     ]);
 
     if (rawFuncionarios.length > 0) DB.colaboradores = rawFuncionarios;
-    if (rawPagamentos.length > 0) DB.pagamentosIndividuais = rawPagamentos;
+    if (rawPagamentos.length > 0) {
+      DB.pagamentosIndividuais = normalizarNomesPagamentosComBaseFuncionarios(rawPagamentos, DB.colaboradores);
+    } else if (DB.colaboradores.length > 0 && DB.pagamentosIndividuais.length > 0) {
+      DB.pagamentosIndividuais = normalizarNomesPagamentosComBaseFuncionarios(DB.pagamentosIndividuais, DB.colaboradores);
+    }
     if (rawRelatorio.length > 0) DB.fechamentosRelatorio = rawRelatorio;
     DB.fechamentosCaixa = reconstruirCalendarioPagamentos(DB.fechamentosRelatorio, DB.pagamentosIndividuais);
     if (rawNotas.length > 0) DB.notasFiscais = rawNotas;
@@ -3764,20 +4152,31 @@ function exportarEquipeCSV() {
 function setModoFichaColaborador(modo) {
   const painelRec = document.getElementById("ficha-painel-recibos");
   const painelNf = document.getElementById("ficha-painel-notas");
+  const painelSal = document.getElementById("ficha-painel-salario");
   const btnRec = document.getElementById("btn-ficha-recibos");
   const btnNf = document.getElementById("btn-ficha-notas");
-  if (!painelRec || !painelNf || !btnRec || !btnNf) return;
+  const btnSal = document.getElementById("btn-ficha-salario");
+  if (!painelRec || !painelNf || !painelSal || !btnRec || !btnNf || !btnSal) return;
+
+  const clsAtivo = "p-2.5 sm:p-3 rounded-xl border-2 text-left transition flex items-center justify-between gap-2 bg-[#123524] text-white border-[#B8860B]";
+  const clsInativo = "p-2.5 sm:p-3 rounded-xl border-2 text-left transition flex items-center justify-between gap-2 bg-white text-[#123524] border-gray-200 hover:border-[#B8860B]";
+
+  painelRec.classList.add("hidden");
+  painelNf.classList.add("hidden");
+  painelSal.classList.add("hidden");
+  btnRec.className = clsInativo;
+  btnNf.className = clsInativo;
+  btnSal.className = clsInativo;
 
   if (modo === "notas") {
-    painelRec.classList.add("hidden");
     painelNf.classList.remove("hidden");
-    btnNf.className = "p-2.5 sm:p-3 rounded-xl border-2 text-left transition flex items-center justify-between gap-2 bg-[#123524] text-white border-[#B8860B]";
-    btnRec.className = "p-2.5 sm:p-3 rounded-xl border-2 text-left transition flex items-center justify-between gap-2 bg-white text-[#123524] border-gray-200 hover:border-[#B8860B]";
+    btnNf.className = clsAtivo;
+  } else if (modo === "salario") {
+    painelSal.classList.remove("hidden");
+    btnSal.className = clsAtivo;
   } else {
-    painelNf.classList.add("hidden");
     painelRec.classList.remove("hidden");
-    btnRec.className = "p-2.5 sm:p-3 rounded-xl border-2 text-left transition flex items-center justify-between gap-2 bg-[#123524] text-white border-[#B8860B]";
-    btnNf.className = "p-2.5 sm:p-3 rounded-xl border-2 text-left transition flex items-center justify-between gap-2 bg-white text-[#123524] border-gray-200 hover:border-[#B8860B]";
+    btnRec.className = clsAtivo;
   }
 }
 
@@ -4118,6 +4517,16 @@ function renderConteudoFichaColaborador() {
         </tr>
       `).join("")
     : `<tr><td colspan="6" class="py-6 text-center text-gray-400">Nenhuma nota fiscal gerada para este colaborador no escopo selecionado.</td></tr>`;
+
+  renderHoleriteColaborador(fichaColaboradorAtual.colab, {
+    diarias: d,
+    he: he,
+    prod: prod,
+    descAv: desc,
+    totAv: totLiq,
+    totNf: totNf,
+    labelEscopo
+  });
 
   aplicarOrdenacaoTodasTabelas();
 }
