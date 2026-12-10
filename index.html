@@ -401,6 +401,19 @@
             </div>
           </div>
 
+          <div class="md:hidden flex items-center justify-between gap-2 bg-gray-50 p-2.5 rounded-xl border border-gray-200 text-xs">
+            <select id="equipe-mobile-sort-campo" aria-label="Ordenar equipe por" onchange="equipePage=1; renderEquipe()" class="flex-1 px-2.5 py-1.5 rounded-lg border border-gray-300 bg-white font-semibold text-[#123524]">
+              <option value="totalSoma">Ordenar: Total Geral</option>
+              <option value="totalAV">Ordenar: Pagamentos AV</option>
+              <option value="totalNF">Ordenar: Notas Fiscais</option>
+              <option value="qtdLanc">Ordenar: Qtd. Lançamentos</option>
+              <option value="nome">Ordenar: Nome (A–Z)</option>
+            </select>
+            <button type="button" id="equipe-mobile-sort-dir" onclick="alternarOrdemMobile('equipe')" class="px-3 py-1.5 rounded-lg bg-[#123524] text-white font-bold shrink-0">
+              ↓ Maior → Menor
+            </button>
+          </div>
+
           <div id="cards-equipe-mobile" class="md:hidden space-y-2.5"></div>
 
           <div class="hidden md:block overflow-x-auto">
@@ -557,6 +570,18 @@
           <div>
             <h4 class="text-xs font-bold uppercase text-gray-600 mb-2">Resumo Consolidado por Mês (Clique no mês para filtrar)</h4>
             <div id="nf-resumo-mensal" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-2.5"></div>
+          </div>
+
+          <div class="md:hidden flex items-center justify-between gap-2 bg-gray-50 p-2.5 rounded-xl border border-gray-200 text-xs">
+            <select id="nf-mobile-sort-campo" aria-label="Ordenar notas fiscais por" onchange="nfPage=1; renderNotasFiscais()" class="flex-1 px-2.5 py-1.5 rounded-lg border border-gray-300 bg-white font-semibold text-[#123524]">
+              <option value="valor">Ordenar: Valor (R$)</option>
+              <option value="data">Ordenar: Data Emissão</option>
+              <option value="vencimento">Ordenar: Data Vencimento</option>
+              <option value="fornecedor">Ordenar: Fornecedor</option>
+            </select>
+            <button type="button" id="nf-mobile-sort-dir" onclick="alternarOrdemMobile('nf')" class="px-3 py-1.5 rounded-lg bg-[#123524] text-white font-bold shrink-0">
+              ↓ Maior → Menor
+            </button>
           </div>
 
           <div id="cards-notas-mobile" class="md:hidden space-y-2.5"></div>
@@ -1659,6 +1684,21 @@ let ultimosTalhoesFiltrados = [];
 let ultimasLinhasEquipeFiltradas = [];
 let ultimosPagamentosFiltrados = [];
 let ultimasNotasFiltradas = [];
+let mobileSortState = {
+  equipe: { campo: "totalSoma", desc: true },
+  nf: { campo: "valor", desc: true },
+  fin: { campo: "valor", desc: true }
+};
+
+function alternarOrdemMobile(sec) {
+  if (!mobileSortState[sec]) return;
+  mobileSortState[sec].desc = !mobileSortState[sec].desc;
+  const btn = document.getElementById(`${sec}-mobile-sort-dir`);
+  if (btn) btn.textContent = mobileSortState[sec].desc ? "↓ Maior → Menor" : "↑ Menor → Maior";
+  if (sec === "equipe") { equipePage = 1; renderEquipe(); }
+  else if (sec === "nf") { nfPage = 1; renderNotasFiscais(); }
+  else if (sec === "fin") { renderDetalhesDia(); }
+}
 
 function normStr(s) {
   return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toUpperCase();
@@ -2584,9 +2624,28 @@ function renderDetalhesDia() {
 
         ${aberta ? `
           <div class="border-t border-gray-200">
+            <!-- Barra de ordenação mobile -->
+            <div class="md:hidden flex items-center justify-between gap-2 bg-gray-50 p-2.5 border-b border-gray-200 text-xs">
+              <select aria-label="Ordenar pagamentos por" onchange="mobileSortState.fin.campo=this.value; renderDetalhesDia()" class="flex-1 px-2.5 py-1.5 rounded-lg border border-gray-300 bg-white font-semibold text-[#123524]">
+                <option value="valor" ${mobileSortState.fin.campo === "valor" ? "selected" : ""}>Ordenar: Valor Pago</option>
+                <option value="data" ${mobileSortState.fin.campo === "data" ? "selected" : ""}>Ordenar: Data</option>
+                <option value="colaborador" ${mobileSortState.fin.campo === "colaborador" ? "selected" : ""}>Ordenar: Colaborador</option>
+              </select>
+              <button type="button" onclick="alternarOrdemMobile('fin')" class="px-3 py-1.5 rounded-lg bg-[#123524] text-white font-bold shrink-0">
+                ${mobileSortState.fin.desc ? "↓ Maior → Menor" : "↑ Menor → Maior"}
+              </button>
+            </div>
             <!-- Cartões mobile -->
             <div class="md:hidden divide-y divide-gray-100">
-              ${itens.map(p => {
+              ${[...itens].sort((a, b) => {
+                const dir = mobileSortState.fin.desc ? -1 : 1;
+                const campo = mobileSortState.fin.campo;
+                if (campo === "data") return (dateToSortNum(a.data) - dateToSortNum(b.data)) * dir;
+                if (campo === "colaborador") return a.colaborador.localeCompare(b.colaborador, "pt-BR") * dir;
+                const va = (a.catCode === "4" ? -Math.abs(a.valor) : a.valor);
+                const vb = (b.catCode === "4" ? -Math.abs(b.valor) : b.valor);
+                return (va - vb) * dir;
+              }).map(p => {
                 const cat = p.catCode || classificarVerbaPagamento(p.tipo, p.atividade);
                 const valExib = cat === "4" ? -Math.abs(p.valor) : p.valor;
                 const semColab = p.colaborador.startsWith("[Sem Colaborador");
@@ -2690,6 +2749,17 @@ function renderNotasFiscais() {
     if (q && !normStr(n.fornecedor + " " + n.documento + " " + n.descricao + " " + n.fazenda + " " + n.vencimento).includes(q)) return false;
     return true;
   });
+
+  const campoSortNf = document.getElementById("nf-mobile-sort-campo")?.value || mobileSortState.nf.campo;
+  mobileSortState.nf.campo = campoSortNf;
+  const dirNf = mobileSortState.nf.desc ? -1 : 1;
+  filtradas.sort((a, b) => {
+    if (campoSortNf === "data") return (dateToSortNum(a.data) - dateToSortNum(b.data)) * dirNf;
+    if (campoSortNf === "vencimento") return (dateToSortNum(a.vencimento) - dateToSortNum(b.vencimento)) * dirNf;
+    if (campoSortNf === "fornecedor") return a.fornecedor.localeCompare(b.fornecedor, "pt-BR") * dirNf;
+    return ((a.valor || 0) - (b.valor || 0)) * dirNf;
+  });
+
   ultimasNotasFiltradas = filtradas;
 
   const tot = filtradas.reduce((s, n) => s + (n.valor || 0), 0);
@@ -2972,6 +3042,15 @@ function renderEquipe() {
 
     return { c, qtdLanc: pags.length, qtdNf: nfsColab.length, totalAV, totalNF, totalSoma };
   });
+
+  const campoSortEq = document.getElementById("equipe-mobile-sort-campo")?.value || mobileSortState.equipe.campo;
+  mobileSortState.equipe.campo = campoSortEq;
+  const dirEq = mobileSortState.equipe.desc ? -1 : 1;
+  linhasCalculadas.sort((a, b) => {
+    if (campoSortEq === "nome") return a.c.nome.localeCompare(b.c.nome, "pt-BR") * dirEq;
+    return ((a[campoSortEq] || 0) - (b[campoSortEq] || 0)) * dirEq;
+  });
+
   ultimasLinhasEquipeFiltradas = linhasCalculadas;
 
   document.getElementById("equipe-kpi-av").textContent = fmtBRL(somaGeralAV);
