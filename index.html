@@ -5294,54 +5294,86 @@ function renderEquipe() {
   const faz = document.getElementById("filtro-equipe-fazenda")?.value || "";
   const busca = normStr(document.getElementById("busca-equipe")?.value || "");
 
-  const mapColab = new Map();
-  DB.colaboradores.forEach(c => {
-    mapColab.set(normStr(c.nome), {
-      ...c,
-      qtdLanc: 0,
-      totalAV: 0,
-      totalNF: 0,
-      totalSoma: 0
-    });
-  });
+  // Identifica a data mais recente de pagamento para sinalizar quem participou do último fechamento
+  let ultimaDataPgto = "";
+  let maxSortDt = 0;
+  for (let i = 0; i < DB.pagamentosIndividuais.length; i++) {
+    const dt = DB.pagamentosIndividuais[i].data;
+    const s = dateToSortNum(dt);
+    if (s > maxSortDt) {
+      maxSortDt = s;
+      ultimaDataPgto = dt;
+    }
+  }
+
+  // Pré-agrupa pagamentos AV e Notas Fiscais por colaborador normalizado (ignorando "[Sem Colaborador...]")
+  const avPorColab = new Map();
+  const qtdPorColab = new Map();
+  const fazPorColab = new Map();
+  const noUltimoPgtoSet = new Set();
 
   const pagsPeriodo = filtrarPagamentosRapido(anoEq, mesEq);
   pagsPeriodo.forEach(p => {
     const k = normStr(p.colaborador);
-    if (!mapColab.has(k)) {
-      mapColab.set(k, {
-        nome: p.colaborador,
-        status: "ATIVO",
-        ultimaCompetencia: "-",
-        fazenda: canonFazenda(p.fazenda),
-        fazendas: [canonFazenda(p.fazenda)],
-        cargo: p.atividade !== "-" ? p.atividade : "Operacional",
-        cc: "-",
-        folhaMeses: [],
-        qtdLanc: 0,
-        totalAV: 0,
-        totalNF: 0,
-        totalSoma: 0
-      });
+    if (!k || k.startsWith("[SEM COLABORADOR")) return;
+    const cat = p.catCode || classificarVerbaPagamento(p.tipo, p.atividade);
+    const val = cat === "4" ? -Math.abs(p.valor) : p.valor;
+    avPorColab.set(k, (avPorColab.get(k) || 0) + val);
+    qtdPorColab.set(k, (qtdPorColab.get(k) || 0) + 1);
+    if (ultimaDataPgto && p.data === ultimaDataPgto) noUltimoPgtoSet.add(k);
+    const fz = p._fazCanon || canonFazenda(p.fazenda);
+    if (fz && fz !== "OUTROS PAGAMENTOS") {
+      if (!fazPorColab.has(k)) fazPorColab.set(k, new Set());
+      fazPorColab.get(k).add(fz);
     }
-    const item = mapColab.get(k);
-    const val = p.catCode === "4" ? -Math.abs(p.valor) : p.valor;
-    item.qtdLanc += 1;
-    item.totalAV += val;
   });
 
+  if (ultimaDataPgto) {
+    DB.pagamentosIndividuais.forEach(p => {
+      if (p.data === ultimaDataPgto) {
+        const k = normStr(p.colaborador);
+        if (k && !k.startsWith("[SEM COLABORADOR")) noUltimoPgtoSet.add(k);
+      }
+    });
+  }
+
+  const nfPorColab = new Map();
   const nfsPeriodo = filtrarNotasRapido(anoEq, mesEq);
   nfsPeriodo.forEach(n => {
     const fornNorm = normStr(n.fornecedor);
-    if (mapColab.has(fornNorm)) {
-      mapColab.get(fornNorm).totalNF += n.valor;
-    }
+    if (!fornNorm) return;
+    nfPorColab.set(fornNorm, (nfPorColab.get(fornNorm) || 0) + n.valor);
   });
 
-  let linhas = Array.from(mapColab.values()).map(c => ({
-    ...c,
-    totalSoma: c.totalAV + c.totalNF
-  }));
+  // Base estrita: apenas colaboradores oficiais cadastrados no RH (DB.colaboradores), nunca lançamentos avulsos ou "[Sem Colaborador]"
+  let linhas = DB.colaboradores.map(c => {
+    const k = normStr(c.nome);
+    const aliases = Array.from(new Set([k, ...(c.aliases || []).map(normStr)])).filter(Boolean);
+    let qtdLanc = 0, totalAV = 0, totalNF = 0, participouUltimoPgto = false;
+    const fazSet = new Set(Array.isArray(c.fazendas) ? c.fazendas : []);
+
+    aliases.forEach(al => {
+      qtdLanc += qtdPorColab.get(al) || 0;
+      totalAV += avPorColab.get(al) || 0;
+      totalNF += nfPorColab.get(al) || 0;
+      if (noUltimoPgtoSet.has(al)) participouUltimoPgto = true;
+      if (fazPorColab.has(al)) {
+        fazPorColab.get(al).forEach(fz => fazSet.add(fz));
+      }
+    });
+
+    const fazendaExibicao = fazSet.size ? Array.from(fazSet).join(" / ") : (c.fazenda || "OUTROS PAGAMENTOS");
+    return {
+      ...c,
+      fazenda: fazendaExibicao,
+      fazendasSet: fazSet,
+      participouUltimoPgto,
+      qtdLanc,
+      totalAV,
+      totalNF,
+      totalSoma: totalAV + totalNF
+    };
+  });
 
   linhas = linhas.filter(c => {
     const stNorm = normStr(c.status || "ATIVO");
@@ -5355,7 +5387,7 @@ function renderEquipe() {
     if (faz) {
       const fzCan = canonFazenda(faz);
       const matchFazPrincipal = canonFazenda(c.fazenda) === fzCan;
-      const matchFazLista = Array.isArray(c.fazendas) && c.fazendas.includes(fzCan);
+      const matchFazLista = c.fazendasSet && c.fazendasSet.has(fzCan);
       if (!matchFazPrincipal && !matchFazLista) return false;
     }
     if (busca && !normStr(`${c.nome} ${c.fazenda} ${c.cargo} ${c.cc} ${c.status}`).includes(busca)) return false;
