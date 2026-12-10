@@ -1697,17 +1697,22 @@ function entrarNoApp() {
   });
 
   navegarParaAba("visao-geral");
-  requestAnimationFrame(() => {
-    atualizarTodaInterface();
-    renderTabelaUsuarios();
-    if (currentUser.role === "master" && typeof window.iniciarMonitorSolicitacoes === "function") {
-      window.iniciarMonitorSolicitacoes();
-      renderSolicitacoes();
-    }
-    setTimeout(() => {
-      executarAtualizacaoCompleta(false, false);
-    }, 150);
-  });
+  atualizarTodaInterface();
+  renderTabelaUsuarios();
+
+  if (currentUser.role === "master" && typeof window.iniciarMonitorSolicitacoes === "function") {
+    Promise.resolve(window.iniciarMonitorSolicitacoes())
+      .then(() => renderSolicitacoes())
+      .catch(() => renderSolicitacoes());
+  }
+
+  setTimeout(() => {
+    Promise.resolve(executarAtualizacaoCompleta(false, false)).catch((err) => {
+      console.warn("Sincronização inicial em segundo plano:", err);
+      const pill = document.getElementById("live-status-label");
+      if (pill) pill.textContent = `${DB.pagamentosIndividuais.length.toLocaleString("pt-BR")} lanç. · ${DB.notasFiscais.length.toLocaleString("pt-BR")} NFs`;
+    });
+  }, 150);
 }
 
 // ============================================================================
@@ -2415,6 +2420,120 @@ let ultimasLinhasEquipeFiltradas = [];
 let ultimosPagamentosFiltrados = [];
 let ultimosRecibosConsolidados = [];
 let ultimasNotasFiltradas = [];
+
+// Índices pré-calculados em memória para filtragem instantânea em grandes volumes
+let INDICE_DADOS = {
+  ready: false,
+  pagamentosPorPeriodo: new Map(),
+  notasPorPeriodo: new Map(),
+  pagamentosPorFazendaPeriodo: new Map(),
+  notasPorFazendaPeriodo: new Map()
+};
+
+function obterChavePeriodo(dataStr) {
+  const parts = String(dataStr || "").split("/");
+  if (parts.length < 3) return "SEM_DATA";
+  const m = parts[1].padStart(2, "0");
+  const a = parts[2];
+  return `${a}-${m}`;
+}
+
+function reconstruirIndicesDados() {
+  const pagPeriodo = new Map();
+  const nfPeriodo = new Map();
+  const pagFazPeriodo = new Map();
+  const nfFazPeriodo = new Map();
+
+  for (let i = 0; i < DB.pagamentosIndividuais.length; i++) {
+    const p = DB.pagamentosIndividuais[i];
+    const pk = obterChavePeriodo(p.data);
+    const fz = p._fazCanon || (p._fazCanon = canonFazenda(p.fazenda));
+    if (!p._normBusca) p._normBusca = normStr(`${p.colaborador} ${p.atividade} ${p.obs} ${p.data} ${p.tipo} ${p.talhao}`);
+    if (!p._servBase) p._servBase = extrairNomeServicoBase(p.atividade);
+
+    let arrP = pagPeriodo.get(pk);
+    if (!arrP) { arrP = []; pagPeriodo.set(pk, arrP); }
+    arrP.push(p);
+
+    const fpk = `${pk}::${fz}`;
+    let arrFP = pagFazPeriodo.get(fpk);
+    if (!arrFP) { arrFP = []; pagFazPeriodo.set(fpk, arrFP); }
+    arrFP.push(p);
+  }
+
+  for (let i = 0; i < DB.notasFiscais.length; i++) {
+    const n = DB.notasFiscais[i];
+    const pk = obterChavePeriodo(n.data);
+    const fz = n._fazCanon || (n._fazCanon = canonFazenda(n.fazenda));
+    if (!n._normBusca) n._normBusca = normStr(`${n.fornecedor} ${n.documento} ${n.descricao} ${n.fazenda}`);
+
+    let arrN = nfPeriodo.get(pk);
+    if (!arrN) { arrN = []; nfPeriodo.set(pk, arrN); }
+    arrN.push(n);
+
+    const fpk = `${pk}::${fz}`;
+    let arrFN = nfFazPeriodo.get(fpk);
+    if (!arrFN) { arrFN = []; nfFazPeriodo.set(fpk, arrFN); }
+    arrFN.push(n);
+  }
+
+  INDICE_DADOS = {
+    ready: true,
+    pagamentosPorPeriodo: pagPeriodo,
+    notasPorPeriodo: nfPeriodo,
+    pagamentosPorFazendaPeriodo: pagFazPeriodo,
+    notasPorFazendaPeriodo: nfFazPeriodo
+  };
+}
+
+function filtrarPagamentosRapido(anoSel, mesSel, fazFiltro = "") {
+  if (!INDICE_DADOS.ready) reconstruirIndicesDados();
+  const fzCanon = fazFiltro ? canonFazenda(fazFiltro) : "";
+
+  if (anoSel !== "ALL" && mesSel !== "ALL") {
+    const pk = `${anoSel}-${mesSel.padStart(2, "0")}`;
+    if (fzCanon) return INDICE_DADOS.pagamentosPorFazendaPeriodo.get(`${pk}::${fzCanon}`) || [];
+    return INDICE_DADOS.pagamentosPorPeriodo.get(pk) || [];
+  }
+
+  const out = [];
+  for (let i = 0; i < DB.pagamentosIndividuais.length; i++) {
+    const p = DB.pagamentosIndividuais[i];
+    if (fzCanon && (p._fazCanon || canonFazenda(p.fazenda)) !== fzCanon) continue;
+    if (passaFiltroPeriodo(p.data, anoSel, mesSel)) out.push(p);
+  }
+  return out;
+}
+
+function filtrarNotasRapido(anoSel, mesSel, fazFiltro = "") {
+  if (!INDICE_DADOS.ready) reconstruirIndicesDados();
+  const fzCanon = fazFiltro ? canonFazenda(fazFiltro) : "";
+
+  if (anoSel !== "ALL" && mesSel !== "ALL") {
+    const pk = `${anoSel}-${mesSel.padStart(2, "0")}`;
+    if (fzCanon) return INDICE_DADOS.notasPorFazendaPeriodo.get(`${pk}::${fzCanon}`) || [];
+    return INDICE_DADOS.notasPorPeriodo.get(pk) || [];
+  }
+
+  const out = [];
+  for (let i = 0; i < DB.notasFiscais.length; i++) {
+    const n = DB.notasFiscais[i];
+    if (fzCanon && (n._fazCanon || canonFazenda(n.fazenda)) !== fzCanon) continue;
+    if (passaFiltroPeriodo(n.data, anoSel, mesSel)) out.push(n);
+  }
+  return out;
+}
+
+const _filterTimers = new Map();
+function agendarFiltro(chave, fn, delayMs = 60) {
+  const prev = _filterTimers.get(chave);
+  if (prev) clearTimeout(prev);
+  const id = setTimeout(() => {
+    _filterTimers.delete(chave);
+    fn();
+  }, delayMs);
+  _filterTimers.set(chave, id);
+}
 let mobileSortState = {
   equipe: { campo: "totalSoma", desc: true },
   nf: { campo: "valor", desc: true },
@@ -2675,6 +2794,7 @@ function aplicarSnapshotEmMemoria(snap, fonteTexto) {
   }
   if (aplicou) {
     DB.fechamentosCaixa = reconstruirCalendarioPagamentos(DB.fechamentosRelatorio, DB.pagamentosIndividuais);
+    reconstruirIndicesDados();
     const infoEl = document.getElementById("snapshot-status-info");
     if (infoEl) {
       const dtFmt = snap.geradoEm ? new Date(snap.geradoEm).toLocaleString("pt-BR") : "agora";
@@ -3112,13 +3232,11 @@ async function executarAtualizacaoCompleta(manual, forcarReexecucao = false) {
     if (rawRelatorio.length > 0) DB.fechamentosRelatorio = rawRelatorio;
     DB.fechamentosCaixa = reconstruirCalendarioPagamentos(DB.fechamentosRelatorio, DB.pagamentosIndividuais);
     if (rawNotas.length > 0) DB.notasFiscais = rawNotas;
+    reconstruirIndicesDados();
     telemetriaAgente = logs;
 
-    await new Promise(resolve => requestAnimationFrame(() => {
-      atualizarTodaInterface();
-      renderDiagnosticoFontes();
-      resolve();
-    }));
+    atualizarTodaInterface();
+    renderDiagnosticoFontes();
 
     if (rawPagamentos.length > 0 || rawNotas.length > 0 || rawStatusFuncionarios.length > 0 || rawBaseTratada.length > 0) {
       sincronizacaoInicialConcluida = true;
@@ -3618,14 +3736,16 @@ function renderDetalhesDia() {
   const servFiltro = document.getElementById("filtro-dia-servico")?.value || "";
   const q = normStr(document.getElementById("filtro-dia-busca")?.value || "");
 
-  const basePeriodo = DB.pagamentosIndividuais.filter(p =>
-    (isTodas ? passaFiltroPeriodo(p.data, anoFin, mesFin) : p.data === dataSelecionada) &&
-    (!fazFiltro || canonFazenda(p.fazenda) === canonFazenda(fazFiltro))
-  );
+  const basePeriodo = isTodas
+    ? filtrarPagamentosRapido(anoFin, mesFin, fazFiltro)
+    : DB.pagamentosIndividuais.filter(p =>
+        p.data === dataSelecionada &&
+        (!fazFiltro || (p._fazCanon || canonFazenda(p.fazenda)) === canonFazenda(fazFiltro))
+      );
 
   const selServ = document.getElementById("filtro-dia-servico");
   if (selServ) {
-    const servicosUnicos = Array.from(new Set(basePeriodo.map(p => extrairNomeServicoBase(p.atividade)))).sort();
+    const servicosUnicos = Array.from(new Set(basePeriodo.map(p => p._servBase || extrairNomeServicoBase(p.atividade)))).sort();
     selServ.innerHTML = `<option value="">Todos os Serviços (${servicosUnicos.length})</option>` +
       servicosUnicos.map(s => `<option value="${s.replace(/"/g, "&quot;")}">${s}</option>`).join("");
     if (servFiltro && servicosUnicos.includes(servFiltro)) selServ.value = servFiltro;
@@ -3633,10 +3753,15 @@ function renderDetalhesDia() {
 
   renderRelatorioServicosPeriodo(basePeriodo);
 
-  const doDia = basePeriodo.filter(p =>
-    (!servFiltro || extrairNomeServicoBase(p.atividade) === servFiltro) &&
-    (!q || normStr(p.colaborador + " " + p.atividade + " " + p.obs + " " + p.data + " " + p.tipo + " " + p.talhao).includes(q))
-  );
+  const doDia = basePeriodo.filter(p => {
+    const sv = p._servBase || extrairNomeServicoBase(p.atividade);
+    if (servFiltro && sv !== servFiltro) return false;
+    if (q) {
+      const alvo = p._normBusca || normStr(p.colaborador + " " + p.atividade + " " + p.obs + " " + p.data + " " + p.tipo + " " + p.talhao);
+      if (!alvo.includes(q)) return false;
+    }
+    return true;
+  });
   ultimosPagamentosFiltrados = doDia;
 
   const recibosDoDia = agruparPagamentosPorRecibo(doDia);
@@ -3943,16 +4068,13 @@ function renderNotasFiscais() {
   const fazFiltro = document.getElementById("nf-filtro-fazenda")?.value || "";
   const busca = normStr(document.getElementById("nf-busca")?.value || "");
 
-  const filtradas = DB.notasFiscais.filter(n => {
-    const parts = n.data.split("/");
-    const mes = parts[1] || "";
-    const ano = parts[2] || "";
-    const okAno = anoFiltro === "ALL" || ano === anoFiltro;
-    const okMes = mesFiltro === "ALL" || mes === mesFiltro;
-    const okFaz = !fazFiltro || canonFazenda(n.fazenda) === canonFazenda(fazFiltro);
-    const okBusca = !busca || normStr(n.fornecedor + " " + n.documento + " " + n.descricao + " " + n.fazenda).includes(busca);
-    return okAno && okMes && okFaz && okBusca;
-  });
+  const baseNf = filtrarNotasRapido(anoFiltro, mesFiltro, fazFiltro);
+  const filtradas = !busca
+    ? baseNf
+    : baseNf.filter(n => {
+        const alvo = n._normBusca || normStr(n.fornecedor + " " + n.documento + " " + n.descricao + " " + n.fazenda);
+        return alvo.includes(busca);
+      });
 
   const dirNf = mobileSortState.nf.desc ? -1 : 1;
   const campoNf = mobileSortState.nf.campo;
@@ -4210,8 +4332,8 @@ function renderVisaoGeral() {
     btnMesAtual.textContent = `Mês Atual (${MESES_NOMES_PT[MES_ATUAL_JRL]}/${ANO_ATUAL_JRL})`;
   }
 
-  const pagsPeriodo = DB.pagamentosIndividuais.filter(p => passaFiltroPeriodo(p.data, vgFiltroAno, vgFiltroMes));
-  const nfsPeriodo = DB.notasFiscais.filter(n => passaFiltroPeriodo(n.data, vgFiltroAno, vgFiltroMes));
+  const pagsPeriodo = filtrarPagamentosRapido(vgFiltroAno, vgFiltroMes, "");
+  const nfsPeriodo = filtrarNotasRapido(vgFiltroAno, vgFiltroMes, "");
 
   const colabComPgtoSet = new Set(pagsPeriodo.map(p => normStr(p.colaborador)));
   const totalColabAtivos = DB.colaboradores.filter(c => (c.status || "ATIVO") === "ATIVO").length || DB.colaboradores.length || colabComPgtoSet.size;
@@ -4497,7 +4619,7 @@ function renderTalhoes() {
   const faz = document.getElementById("filtro-fazenda-talhao")?.value || "";
   const q = normStr(document.getElementById("busca-talhao")?.value || "");
 
-  const pagsPeriodo = DB.pagamentosIndividuais.filter(p => passaFiltroPeriodo(p.data, anoFiltro, mesFiltro));
+  const pagsPeriodo = filtrarPagamentosRapido(anoFiltro, mesFiltro, faz);
 
   const list = DB.talhoes.filter(t => {
     const okFaz = !faz || canonFazenda(t.fazenda) === canonFazenda(faz);
@@ -4659,8 +4781,8 @@ function renderEquipe() {
   const faz = document.getElementById("filtro-equipe-fazenda")?.value || "";
   const q = normStr(document.getElementById("busca-equipe")?.value || "");
 
-  const pagsPeriodo = DB.pagamentosIndividuais.filter(p => passaFiltroPeriodo(p.data, anoFiltro, mesFiltro));
-  const nfsPeriodo = DB.notasFiscais.filter(n => passaFiltroPeriodo(n.data, anoFiltro, mesFiltro));
+  const pagsPeriodo = filtrarPagamentosRapido(anoFiltro, mesFiltro, faz);
+  const nfsPeriodo = filtrarNotasRapido(anoFiltro, mesFiltro, "");
 
   const linhas = DB.colaboradores.filter(c => {
     const stColab = normStr(c.status || "ATIVO");
@@ -4880,17 +5002,23 @@ function abrirFichaColaborador(nome, contexto) {
     .sort((a, b) => dateToSortNum(b) - dateToSortNum(a));
   const duasUltimasDatas = datasUnicas.slice(0, 2);
 
-  let refAno = ctx.ano || "ALL";
-  let refMes = ctx.mes || "ALL";
+  let refAno = ctx.ano && ctx.ano !== "ALL" ? ctx.ano : "";
+  let refMes = ctx.mes && ctx.mes !== "ALL" ? ctx.mes : "";
   if (ctx.data && ctx.data.includes("/")) {
     const parts = ctx.data.split("/");
-    refMes = parts[1] || "ALL";
-    refAno = parts[2] || "ALL";
-  } else if (refAno === "ALL" && refMes === "ALL" && datasUnicas.length > 0) {
-    const parts = datasUnicas[0].split("/");
-    refMes = parts[1] || "ALL";
-    refAno = parts[2] || "ALL";
+    if (parts[1]) refMes = parts[1].padStart(2, "0");
+    if (parts[2]) refAno = parts[2];
   }
+  if (!refAno || !refMes) {
+    const fonteData = ctx.data || datasUnicas[0] || (todasNotas[0] && todasNotas[0].data) || "";
+    if (fonteData && fonteData.includes("/")) {
+      const p = fonteData.split("/");
+      if (!refMes && p[1]) refMes = p[1].padStart(2, "0");
+      if (!refAno && p[2]) refAno = p[2];
+    }
+  }
+  if (!refAno) refAno = ANO_ATUAL_JRL;
+  if (!refMes) refMes = MES_ATUAL_JRL;
 
   let escopoInicial = "TODOS";
   if (ctx.modoRecibo && ctx.data) {
@@ -4902,7 +5030,7 @@ function abrirFichaColaborador(nome, contexto) {
   }
 
   const ccInfo = obterCentroCustoSalarioCargo(colab.cargo, colab.cc);
-  const compAtual = `${refMes !== "ALL" ? refMes : MES_ATUAL_JRL}/${refAno !== "ALL" ? refAno : ANO_ATUAL_JRL}`;
+  const compAtual = `${refMes}/${refAno}`;
   holeriteCompetenciaSelecionada = compAtual;
 
   fichaColaboradorAtual = {
@@ -4967,14 +5095,17 @@ function renderConteudoFichaColaborador() {
     notasEscopo = todasNotas.filter(n => passaFiltroPeriodo(n.data, refAno, refMes));
     labelEscopo = `Recibo: ${dataRecibo}${fazendaRecibo ? " · " + fazendaRecibo : ""}`;
   } else if (escopo === "2_QUINZENAS") {
-    recsEscopo = duasUltimasDatas.length ? todosRecs.filter(r => duasUltimasDatas.includes(r.data)) : todosRecs;
-    notasEscopo = todasNotas.filter(n => passaFiltroPeriodo(n.data, refAno, refMes));
-    labelEscopo = duasUltimasDatas.length ? `2 Últimas Quinzenas (${duasUltimasDatas.join(" e ")})` : "2 Últimas Quinzenas";
+    const datasQuinz = duasUltimasDatas.length ? duasUltimasDatas : datasUnicas.slice(0, 2);
+    recsEscopo = datasQuinz.length ? todosRecs.filter(r => datasQuinz.includes(r.data)) : todosRecs;
+    notasEscopo = datasQuinz.length
+      ? todasNotas.filter(n => datasQuinz.includes(n.data) || passaFiltroPeriodo(n.data, refAno, refMes))
+      : todasNotas;
+    labelEscopo = datasQuinz.length ? `2 Últimas Quinzenas (${datasQuinz.join(" e ")})` : "2 Últimas Quinzenas";
   } else if (escopo === "MES_TODO") {
     recsEscopo = todosRecs.filter(r => passaFiltroPeriodo(r.data, refAno, refMes));
     notasEscopo = todasNotas.filter(n => passaFiltroPeriodo(n.data, refAno, refMes));
-    const mNome = refMes !== "ALL" ? (MESES_NOMES_PT[refMes] || refMes) : "Todos os Meses";
-    labelEscopo = `Mês Todo (${mNome}/${refAno === "ALL" ? "Todos" : refAno})`;
+    const mNome = MESES_NOMES_PT[refMes] || refMes;
+    labelEscopo = `Mês Todo (${mNome}/${refAno})`;
   }
 
   if (badgePeriodo) badgePeriodo.textContent = labelEscopo;
@@ -5373,6 +5504,7 @@ function renderPaginacao(containerId, totalItems, currentPage, onPageChange) {
 }
 
 function popularFiltrosFazenda() {
+  if (!INDICE_DADOS.ready) reconstruirIndicesDados();
   const setFz = new Set(ORDEM_FAZENDAS.filter(f => f !== "OUTROS PAGAMENTOS"));
   DB.talhoes.forEach(t => setFz.add(canonFazenda(t.fazenda)));
   DB.colaboradores.forEach(c => {
@@ -5381,8 +5513,14 @@ function popularFiltrosFazenda() {
       if (f && f !== "OUTROS PAGAMENTOS") setFz.add(canonFazenda(f));
     });
   });
-  DB.pagamentosIndividuais.forEach(p => setFz.add(canonFazenda(p.fazenda)));
-  DB.notasFiscais.forEach(n => { if (n.fazenda && n.fazenda !== "GERAL") setFz.add(canonFazenda(n.fazenda)); });
+  INDICE_DADOS.pagamentosPorFazendaPeriodo.forEach((_, key) => {
+    const fz = key.split("::")[1];
+    if (fz && fz !== "OUTROS PAGAMENTOS") setFz.add(fz);
+  });
+  INDICE_DADOS.notasPorFazendaPeriodo.forEach((_, key) => {
+    const fz = key.split("::")[1];
+    if (fz && fz !== "GERAL") setFz.add(fz);
+  });
 
   const sorted = Array.from(setFz).filter(Boolean).sort();
   ["filtro-fazenda-talhao", "filtro-equipe-fazenda", "filtro-dia-fazenda", "nf-filtro-fazenda"].forEach(id => {
@@ -5394,13 +5532,13 @@ function popularFiltrosFazenda() {
   });
 
   const anosSet = new Set([ANO_ATUAL_JRL]);
-  DB.notasFiscais.forEach(n => {
-    const p = n.data.split("/");
-    if (p.length >= 3 && p[2].length === 4) anosSet.add(p[2]);
+  INDICE_DADOS.notasPorPeriodo.forEach((_, pk) => {
+    const ano = pk.split("-")[0];
+    if (ano && ano.length === 4) anosSet.add(ano);
   });
-  DB.pagamentosIndividuais.forEach(p => {
-    const pts = p.data.split("/");
-    if (pts.length >= 3 && pts[2].length === 4) anosSet.add(pts[2]);
+  INDICE_DADOS.pagamentosPorPeriodo.forEach((_, pk) => {
+    const ano = pk.split("-")[0];
+    if (ano && ano.length === 4) anosSet.add(ano);
   });
   const anosOrdenados = Array.from(anosSet).sort().reverse();
 
@@ -5418,6 +5556,7 @@ function popularFiltrosFazenda() {
 }
 
 function atualizarTodaInterface() {
+  if (!INDICE_DADOS.ready) reconstruirIndicesDados();
   popularFiltrosFazenda();
   document.getElementById("badge-talhao-count").textContent = DB.talhoes.length;
   const totalAtivos = DB.colaboradores.filter(c => (c.status || "ATIVO") === "ATIVO").length || DB.colaboradores.length;
@@ -5447,87 +5586,142 @@ function navegarParaAba(tabId) {
     p.classList.toggle("hidden", p.id !== "tab-" + tabId);
   });
 
-  const titulos = {
-    "visao-geral": ["Visão Geral", "Painel interativo das 12 unidades, equipe, pagamentos e notas fiscais"],
-    "fazendas": ["Fazendas & Talhões", "Cadastro oficial, custo por hectare e execução em cada talhão"],
-    "equipe": ["Equipe & RH", "Quadro de colaboradores, status, folha oficial e recibos"],
-    "financeiro": ["Financeiro & Pagamentos", "Calendário de pagamentos, recibos consolidados e relatório de serviços"],
-    "notas-fiscais": ["Notas Fiscais", "Relatório fiscal por fornecedor, fazenda, emissão e vencimento"],
-    "admin": ["Administração & Diagnóstico", "Gestão de usuários, snapshot JSON e monitoramento das planilhas"]
-  };
-  if (titulos[tabId]) {
-    document.getElementById("page-title").textContent = titulos[tabId][0];
-    document.getElementById("page-subtitle").textContent = titulos[tabId][1];
-  }
+  if (tabId === "visao-geral") renderVisaoGeral();
+  else if (tabId === "fazendas") renderTalhoes();
+  else if (tabId === "equipe") renderEquipe();
+  else if (tabId === "financeiro") { renderCalendario(); renderDetalhesDia(); }
+  else if (tabId === "notas-fiscais") renderNotasFiscais();
+  else if (tabId === "admin") { renderDiagnosticoFontes(); renderTabelaUsuarios(); renderSolicitacoes(); }
+  aplicarOrdenacaoTodasTabelas();
 }
+
+let solicitacoesNuvemCache = null;
+
+function setSolicitacoesNuvem(lista) {
+  solicitacoesNuvemCache = Array.isArray(lista) ? lista : null;
+  renderSolicitacoes();
+}
+window.setSolicitacoesNuvem = setSolicitacoesNuvem;
 
 function renderDiagnosticoFontes() {
   const el = document.getElementById("monitor-report-list");
+  const dot = document.getElementById("sidebar-health-dot");
+  const txt = document.getElementById("sidebar-health-text");
   if (!el) return;
-  el.innerHTML = telemetriaAgente.map(t => `
-    <div class="p-3 rounded-xl border ${t.ok ? 'border-emerald-200 bg-emerald-50/40' : 'border-red-200 bg-red-50/40'} flex items-center justify-between gap-2">
-      <div>
-        <div class="font-bold text-gray-800">${t.fonte}</div>
-        <div class="text-[11px] text-gray-600">${t.msg}</div>
+
+  if (!telemetriaAgente.length) {
+    el.innerHTML = `<div class="col-span-full p-3 rounded-xl border border-gray-200 bg-gray-50 text-gray-500">Nenhuma leitura de fonte executada ainda. Clique em <strong>Testar Fontes Agora</strong> ou <strong>Atualizar</strong>.</div>`;
+    return;
+  }
+
+  const okCount = telemetriaAgente.filter(t => t.ok).length;
+  if (dot) dot.className = `w-2.5 h-2.5 rounded-full ${okCount === telemetriaAgente.length ? "bg-emerald-400" : "bg-amber-400"}`;
+  if (txt) txt.textContent = `${okCount}/${telemetriaAgente.length} fontes ativas · ${DB.pagamentosIndividuais.length.toLocaleString("pt-BR")} pgto(s)`;
+
+  el.innerHTML = telemetriaAgente.map(item => `
+    <div class="p-3 rounded-xl border ${item.ok ? "border-emerald-200 bg-emerald-50/40" : "border-red-200 bg-red-50/40"} flex items-start justify-between gap-2">
+      <div class="min-w-0">
+        <div class="font-bold ${item.ok ? "text-[#123524]" : "text-red-800"} truncate">${item.fonte}</div>
+        <div class="text-[11px] text-gray-600 mt-0.5">${item.msg}</div>
       </div>
-      <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${t.ok ? 'badge-ok' : 'badge-err'}">${t.ok ? 'OK' : 'FALHA'}</span>
+      <span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${item.ok ? "badge-ok" : "badge-err"}">${item.ok ? "OK" : "FALHA"}</span>
     </div>
   `).join("");
-  const healthText = document.getElementById("sidebar-health-text");
-  if (healthText) healthText.textContent = `${DB.pagamentosIndividuais.length.toLocaleString("pt-BR")} pgtos · ${DB.notasFiscais.length.toLocaleString("pt-BR")} NFs`;
 }
 
-// ============================================================================
-// 14. SOLICITAÇÃO DE ACESSO E AUTORIZAÇÃO PELO ADMINISTRADOR
-// ============================================================================
-const SOLIC_STORAGE_KEY = "jrl_access_requests_v1";
-let solicitacoesNuvemCache = null;
+async function renderTabelaUsuarios() {
+  const tbody = document.getElementById("tbody-usuarios");
+  if (!tbody) return;
+  const users = await initAuthStore();
+  tbody.innerHTML = users.map(u => {
+    const isMaster = u.role === "master" || u.login === "lucasb";
+    const modulos = isMaster
+      ? "Todos os módulos (Master)"
+      : ((u.tabs && u.tabs.length) ? u.tabs.join(", ") : "Nenhum módulo");
+    const escId = String(u.id || "").replace(/'/g, "\\'");
+    const escLogin = String(u.login || "").replace(/'/g, "\\'");
+    const escUid = String(u.uid || "").replace(/'/g, "\\'");
+    return `
+      <tr class="hover:bg-gray-50">
+        <td class="py-2.5 px-3 font-bold text-[#123524]">${u.name || u.login}</td>
+        <td class="py-2.5 px-3 font-mono text-gray-700">${u.login}</td>
+        <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isMaster ? "bg-[#FBF6E9] text-[#9A7009] border border-[#B8860B]/40" : "bg-emerald-50 text-emerald-900"}">${(u.role || "visualizador").toUpperCase()}</span></td>
+        <td class="py-2.5 px-3 text-gray-600">${modulos}</td>
+        <td class="py-2.5 px-3 text-right">
+          ${isMaster
+            ? `<span class="text-[11px] text-gray-400">Protegido</span>`
+            : `<button type="button" onclick="excluirUsuario('${escId}', '${escLogin}', '${escUid}')" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 font-semibold border border-red-200">Excluir</button>`}
+        </td>
+      </tr>
+    `;
+  }).join("") || `<tr><td colspan="5" class="py-6 text-center text-gray-400">Nenhum usuário cadastrado.</td></tr>`;
+}
 
 function lerSolicitacoesLocais() {
   try {
-    const raw = localStorage.getItem(SOLIC_STORAGE_KEY);
-    if (raw) {
-      const arr = JSON.parse(raw);
-      if (Array.isArray(arr)) return arr;
-    }
-  } catch (e) {}
-  return [];
+    const raw = localStorage.getItem("jrl_sec_requests_v1");
+    const arr = raw ? JSON.parse(raw) : [];
+    return Array.isArray(arr) ? arr : [];
+  } catch (e) {
+    return [];
+  }
 }
 
-function salvarSolicitacoesLocais(arr) {
-  try { localStorage.setItem(SOLIC_STORAGE_KEY, JSON.stringify(arr)); } catch (e) {}
+function salvarSolicitacoesLocais(lista) {
+  try { localStorage.setItem("jrl_sec_requests_v1", JSON.stringify(lista)); } catch (e) {}
 }
 
-function listarSolicitacoesPendentes() {
-  const mapa = new Map();
-  lerSolicitacoesLocais().forEach(s => { if (s && s.id) mapa.set(s.id, s); });
-  if (Array.isArray(solicitacoesNuvemCache)) {
-    solicitacoesNuvemCache.forEach(s => { if (s && s.id) mapa.set(s.id, s); });
-  }
-  return Array.from(mapa.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-}
+function renderSolicitacoes() {
+  const lista = Array.isArray(solicitacoesNuvemCache) ? solicitacoesNuvemCache : lerSolicitacoesLocais();
+  const countEl = document.getElementById("solic-count");
+  const badgeEl = document.getElementById("badge-solicitacoes");
+  const cloudStatusEl = document.getElementById("solic-cloud-status");
+  const container = document.getElementById("lista-solicitacoes");
 
-window.setSolicitacoesNuvem = function(lista) {
-  if (Array.isArray(lista)) {
-    solicitacoesNuvemCache = lista;
-    salvarSolicitacoesLocais(lista);
+  if (countEl) countEl.textContent = String(lista.length);
+  if (badgeEl) {
+    badgeEl.textContent = String(lista.length);
+    if (lista.length > 0) badgeEl.classList.remove("hidden");
+    else badgeEl.classList.add("hidden");
   }
-  const st = document.getElementById("solic-cloud-status");
-  if (st) {
-    const ok = typeof window.nuvemAtiva === "function" && window.nuvemAtiva();
-    st.textContent = ok ? "Sincronizado em tempo real" : "Modo offline (use o código se necessário)";
-    st.className = "text-[11px] font-semibold " + (ok ? "text-emerald-700" : "text-amber-700");
+  if (cloudStatusEl) {
+    cloudStatusEl.textContent = (typeof window.nuvemAtiva === "function" && window.nuvemAtiva())
+      ? "● Sincronizado na nuvem"
+      : "○ Modo local";
   }
-  renderSolicitacoes();
-};
+  if (!container) return;
+
+  if (!lista.length) {
+    container.innerHTML = `<div class="p-3 rounded-xl bg-white border border-amber-200/80 text-xs text-gray-500">Nenhuma solicitação de acesso pendente no momento.</div>`;
+    return;
+  }
+
+  container.innerHTML = lista.map(req => {
+    const escId = String(req.id || "").replace(/'/g, "\\'");
+    const escNome = String(req.name || req.login || "").replace(/'/g, "\\'");
+    const escLogin = String(req.login || "").replace(/'/g, "\\'");
+    return `
+      <div class="p-3 rounded-xl bg-white border border-amber-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div>
+          <strong class="text-[#123524]">${req.name || req.login}</strong>
+          <span class="font-mono text-gray-500 ml-1">(@${req.login})</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button type="button" onclick="abrirModalAutorizar('${escId}', '${escNome}', '${escLogin}')" class="px-3 py-1.5 rounded-lg bg-[#123524] hover:bg-[#1B4D36] text-white font-bold">Autorizar</button>
+          <button type="button" onclick="abrirModalConfirmarRecusa('${escId}', '${escNome}')" class="px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 font-bold border border-red-200">Recusar</button>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
 
 function abrirModalSolicitarAcesso() {
-  const form = document.getElementById("form-solicitar-acesso");
-  if (form) form.reset();
-  const fb = document.getElementById("rq-feedback");
-  if (fb) fb.classList.add("hidden");
-  const cb = document.getElementById("rq-code-box");
-  if (cb) cb.classList.add("hidden");
+  document.getElementById("rq-name").value = "";
+  document.getElementById("rq-login").value = "";
+  document.getElementById("rq-pass").value = "";
+  document.getElementById("rq-pass2").value = "";
+  document.getElementById("rq-feedback").classList.add("hidden");
+  document.getElementById("rq-code-box").classList.add("hidden");
   document.getElementById("request-access-modal").classList.remove("hidden");
 }
 
@@ -5535,156 +5729,92 @@ function fecharModalSolicitarAcesso() {
   document.getElementById("request-access-modal").classList.add("hidden");
 }
 
+async function enviarSolicitacaoAcesso(e) {
+  if (e && e.preventDefault) e.preventDefault();
+  const name = document.getElementById("rq-name").value.trim();
+  const login = document.getElementById("rq-login").value.trim().toLowerCase().replace(/[^a-z0-9_.-]/g, "");
+  const pass = document.getElementById("rq-pass").value;
+  const pass2 = document.getElementById("rq-pass2").value;
+  const fb = document.getElementById("rq-feedback");
+  const codeBox = document.getElementById("rq-code-box");
+  const codeArea = document.getElementById("rq-code");
+
+  const mostrarMsg = (msg, ok) => {
+    fb.textContent = msg;
+    fb.className = ok
+      ? "font-semibold rounded-lg p-2.5 text-emerald-800 bg-emerald-50 border border-emerald-200"
+      : "font-semibold rounded-lg p-2.5 text-red-700 bg-red-50 border border-red-200";
+    fb.classList.remove("hidden");
+  };
+
+  if (!name || !login) {
+    mostrarMsg("Preencha seu nome e um usuário válido.", false);
+    return;
+  }
+  if (pass.length < 4 || pass !== pass2) {
+    mostrarMsg("As senhas devem ter pelo menos 4 caracteres e ser iguais.", false);
+    return;
+  }
+
+  const salt = "JRL_REQ_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
+  const hash = await sha256Hex(salt + pass);
+  const reqObj = {
+    id: "req_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+    name,
+    login,
+    salt,
+    hash,
+    criadoEm: new Date().toISOString()
+  };
+
+  const locais = lerSolicitacoesLocais();
+  locais.push(reqObj);
+  salvarSolicitacoesLocais(locais);
+
+  let enviadoNuvem = false;
+  if (typeof window.enviarSolicitacaoNuvem === "function") {
+    enviadoNuvem = await window.enviarSolicitacaoNuvem(reqObj);
+  }
+
+  if (codeArea && codeBox) {
+    codeArea.value = btoa(unescape(encodeURIComponent(JSON.stringify(reqObj))));
+    codeBox.classList.remove("hidden");
+  }
+  renderSolicitacoes();
+  mostrarMsg(
+    enviadoNuvem
+      ? "Solicitação enviada! Aguarde a liberação do administrador para fazer login."
+      : "Solicitação registrada! Você também pode copiar o código abaixo e enviar ao administrador.",
+    true
+  );
+}
+
 function copiarCodigoSolicitacao() {
   const ta = document.getElementById("rq-code");
   if (!ta) return;
   ta.select();
   try { document.execCommand("copy"); } catch (e) {}
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(ta.value).catch(() => {});
-  }
-  const fb = document.getElementById("rq-feedback");
-  if (fb) {
-    fb.textContent = "Código copiado. Envie para o administrador no WhatsApp.";
-    fb.className = "font-semibold rounded-lg p-2.5 text-emerald-800 bg-emerald-50 border border-emerald-200";
-    fb.classList.remove("hidden");
-  }
-}
-
-async function enviarSolicitacaoAcesso(e) {
-  e.preventDefault();
-  const fb = document.getElementById("rq-feedback");
-  const cb = document.getElementById("rq-code-box");
-  const sub = document.getElementById("rq-submit");
-  const showMsg = (txt, ok) => {
-    fb.textContent = txt;
-    fb.className = "font-semibold rounded-lg p-2.5 " + (ok
-      ? "text-emerald-800 bg-emerald-50 border border-emerald-200"
-      : "text-red-700 bg-red-50 border border-red-200");
-    fb.classList.remove("hidden");
-  };
-
-  const name = document.getElementById("rq-name").value.trim();
-  const login = document.getElementById("rq-login").value.trim().toLowerCase();
-  const pass = document.getElementById("rq-pass").value;
-  const pass2 = document.getElementById("rq-pass2").value;
-
-  if (!name || name.length < 3) return showMsg("Informe seu nome completo.", false);
-  if (!/^[a-z0-9._-]{3,30}$/.test(login)) return showMsg("Use 3 a 30 caracteres (letras sem acento, números, ponto ou traço).", false);
-  if (pass.length < 4) return showMsg("A senha precisa ter pelo menos 4 caracteres.", false);
-  if (pass !== pass2) return showMsg("As duas senhas não conferem.", false);
-
-  const users = await initAuthStore();
-  if (users.some(u => u.login.toLowerCase() === login)) {
-    return showMsg("Esse usuário já está cadastrado. Tente entrar ou escolha outro nome de usuário.", false);
-  }
-
-  sub.disabled = true;
-  try {
-    const salt = "JRL_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8);
-    const hash = await sha256Hex(salt + pass);
-    const req = {
-      id: "req_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-      name,
-      login,
-      salt,
-      hash,
-      createdAt: Date.now()
-    };
-
-    const atuais = lerSolicitacoesLocais().filter(s => s.login !== login);
-    atuais.unshift(req);
-    salvarSolicitacoesLocais(atuais);
-
-    const enviouNuvem = typeof window.enviarSolicitacaoNuvem === "function"
-      ? await window.enviarSolicitacaoNuvem(req)
-      : false;
-
-    const codigo = "JRLREQ:" + btoa(unescape(encodeURIComponent(JSON.stringify(req))));
-    document.getElementById("rq-code").value = codigo;
-    cb.classList.remove("hidden");
-
-    if (enviouNuvem) {
-      showMsg("Solicitação enviada! O administrador recebeu seu pedido e vai liberar o acesso.", true);
-    } else {
-      showMsg("Solicitação registrada. Copie o código abaixo e envie para o administrador liberar seu acesso.", true);
-    }
-  } finally {
-    sub.disabled = false;
-  }
-}
-
-function renderSolicitacoes() {
-  const lista = listarSolicitacoesPendentes();
-  const countEl = document.getElementById("solic-count");
-  const badgeEl = document.getElementById("badge-solicitacoes");
-  if (countEl) countEl.textContent = lista.length;
-  if (badgeEl) {
-    badgeEl.textContent = lista.length;
-    badgeEl.classList.toggle("hidden", lista.length === 0);
-  }
-
-  const box = document.getElementById("lista-solicitacoes");
-  if (!box) return;
-  if (!lista.length) {
-    box.innerHTML = `<div class="text-xs text-gray-500 bg-white rounded-xl p-3 border border-amber-200/70">Nenhuma solicitação pendente no momento.</div>`;
-    return;
-  }
-
-  box.innerHTML = lista.map(s => {
-    const dt = s.createdAt ? new Date(s.createdAt).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "";
-    const escId = String(s.id).replace(/'/g, "\\'");
-    return `
-      <div class="bg-white rounded-xl p-3 border border-amber-200 flex flex-wrap items-center justify-between gap-2">
-        <div class="min-w-0">
-          <div class="font-bold text-[#123524] text-xs truncate">${s.name} <span class="font-mono text-gray-500">(${s.login})</span></div>
-          <div class="text-[11px] text-gray-400">Solicitado em ${dt}</div>
-        </div>
-        <div class="flex items-center gap-2 shrink-0">
-          <button type="button" onclick="abrirModalAutorizar('${escId}')" class="px-3 py-1.5 rounded-lg bg-[#123524] hover:bg-[#1B4D36] text-white text-xs font-bold">Autorizar</button>
-          <button type="button" onclick="abrirModalConfirmarRecusa('${escId}')" class="px-2.5 py-1.5 rounded-lg border border-red-200 text-red-700 hover:bg-red-50 text-xs font-semibold">Recusar</button>
-        </div>
-      </div>
-    `;
-  }).join("");
 }
 
 function importarCodigoSolicitacao() {
   const ta = document.getElementById("solic-import-code");
-  const raw = (ta ? ta.value : "").trim();
-  const fb = document.getElementById("user-save-feedback");
-  const showMsg = (txt, ok) => {
-    if (!fb) return;
-    fb.textContent = txt;
-    fb.className = "text-xs font-semibold rounded-lg p-2.5 " + (ok
-      ? "text-emerald-800 bg-emerald-50 border border-emerald-200"
-      : "text-red-700 bg-red-50 border border-red-200");
-    fb.classList.remove("hidden");
-  };
+  if (!ta || !ta.value.trim()) return;
   try {
-    const clean = raw.startsWith("JRLREQ:") ? raw.slice(7) : raw;
-    const req = JSON.parse(decodeURIComponent(escape(atob(clean))));
-    if (!req || !req.id || !req.login || !req.hash || !req.salt) throw new Error();
-    const atuais = lerSolicitacoesLocais().filter(s => s.id !== req.id);
-    atuais.unshift(req);
-    salvarSolicitacoesLocais(atuais);
-    if (ta) ta.value = "";
+    const parsed = JSON.parse(decodeURIComponent(escape(atob(ta.value.trim()))));
+    if (!parsed || !parsed.login || !parsed.hash) return;
+    const locais = lerSolicitacoesLocais().filter(x => x.id !== parsed.id);
+    locais.push(parsed);
+    salvarSolicitacoesLocais(locais);
+    ta.value = "";
     renderSolicitacoes();
-    showMsg(`Solicitação de ${req.name} (${req.login}) adicionada. Clique em Autorizar.`, true);
   } catch (e) {
-    showMsg("Código inválido. Verifique se copiou inteiro.", false);
+    console.warn("Código de solicitação inválido:", e);
   }
 }
 
-function abrirModalAutorizar(reqId) {
-  const req = listarSolicitacoesPendentes().find(s => s.id === reqId);
-  if (!req) return;
-  document.getElementById("auth-req-id").value = req.id;
-  document.getElementById("auth-title").textContent = `${req.name} (${req.login})`;
-  document.getElementById("auth-role").value = "visualizador";
-  document.querySelectorAll('input[name="auth-tab"]').forEach(cb => {
-    cb.checked = cb.value === "visao-geral" || cb.value === "fazendas";
-  });
+function abrirModalAutorizar(reqId, nome, login) {
+  document.getElementById("auth-req-id").value = reqId;
+  document.getElementById("auth-title").textContent = `${nome} (@${login})`;
   document.getElementById("auth-feedback").classList.add("hidden");
   document.getElementById("authorize-modal").classList.remove("hidden");
 }
@@ -5694,65 +5824,51 @@ function fecharModalAutorizar() {
 }
 
 async function confirmarAutorizacao() {
-  if (!currentUser || currentUser.role !== "master") return;
   const reqId = document.getElementById("auth-req-id").value;
-  const req = listarSolicitacoesPendentes().find(s => s.id === reqId);
-  if (!req) return;
-
+  const role = document.getElementById("auth-role").value || "visualizador";
   const tabs = Array.from(document.querySelectorAll('input[name="auth-tab"]:checked')).map(cb => cb.value);
   const fb = document.getElementById("auth-feedback");
-  if (!tabs.length) {
-    fb.textContent = "Selecione pelo menos um módulo.";
-    fb.className = "font-semibold rounded-lg p-2.5 text-red-700 bg-red-50 border border-red-200";
-    fb.classList.remove("hidden");
+
+  const lista = Array.isArray(solicitacoesNuvemCache) ? solicitacoesNuvemCache : lerSolicitacoesLocais();
+  const req = lista.find(r => r.id === reqId);
+  if (!req) {
+    if (fb) {
+      fb.textContent = "Solicitação não encontrada.";
+      fb.className = "font-semibold rounded-lg p-2.5 text-red-700 bg-red-50 border border-red-200";
+      fb.classList.remove("hidden");
+    }
     return;
   }
 
   const users = await initAuthStore();
-  if (users.some(u => u.login.toLowerCase() === req.login.toLowerCase())) {
-    fb.textContent = "Já existe um usuário com esse login.";
-    fb.className = "font-semibold rounded-lg p-2.5 text-red-700 bg-red-50 border border-red-200";
-    fb.classList.remove("hidden");
-    return;
-  }
-
-  const novo = {
-    id: "usr_" + Date.now(),
-    name: req.name,
-    login: req.login.toLowerCase(),
-    role: document.getElementById("auth-role").value,
+  const novoUsuario = {
+    id: "usr_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+    name: req.name || req.login,
+    login: req.login,
+    role,
     salt: req.salt,
     hash: req.hash,
-    tabs
+    tabs: tabs.length ? tabs : ["visao-geral"]
   };
-  users.push(novo);
-  salvarUsuariosPersistente(users);
 
-  salvarSolicitacoesLocais(lerSolicitacoesLocais().filter(s => s.id !== req.id));
-  if (Array.isArray(solicitacoesNuvemCache)) {
-    solicitacoesNuvemCache = solicitacoesNuvemCache.filter(s => s.id !== req.id);
-  }
+  const filtrados = users.filter(u => u.login.toLowerCase() !== novoUsuario.login.toLowerCase());
+  filtrados.push(novoUsuario);
+  salvarUsuariosPersistente(filtrados);
+
+  const restantes = lerSolicitacoesLocais().filter(r => r.id !== reqId);
+  salvarSolicitacoesLocais(restantes);
   if (typeof window.removerSolicitacaoNuvem === "function") {
-    await window.removerSolicitacaoNuvem(req.id);
+    await window.removerSolicitacaoNuvem(reqId);
   }
 
-  fecharModalAutorizar();
+  renderTabelaUsuarios();
   renderSolicitacoes();
-  await renderTabelaUsuarios();
-
-  const ufb = document.getElementById("user-save-feedback");
-  if (ufb) {
-    ufb.textContent = `Acesso liberado para ${novo.name} (${novo.login}). Já pode entrar com o usuário e senha escolhidos.`;
-    ufb.className = "text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg p-2.5";
-    ufb.classList.remove("hidden");
-  }
+  fecharModalAutorizar();
 }
 
-function abrirModalConfirmarRecusa(reqId) {
-  const req = listarSolicitacoesPendentes().find(s => s.id === reqId);
-  if (!req) return;
-  document.getElementById("recusa-req-id").value = req.id;
-  document.getElementById("recusa-req-texto").textContent = `Deseja recusar e apagar a solicitação de ${req.name} (${req.login})?`;
+function abrirModalConfirmarRecusa(reqId, nome) {
+  document.getElementById("recusa-req-id").value = reqId;
+  document.getElementById("recusa-req-texto").textContent = `Deseja recusar a solicitação de acesso de "${nome}"?`;
   document.getElementById("confirm-recusa-modal").classList.remove("hidden");
 }
 
@@ -5762,38 +5878,15 @@ function fecharModalConfirmarRecusa() {
 
 async function confirmarRecusaSolicitacao() {
   const reqId = document.getElementById("recusa-req-id").value;
-  if (!reqId) return;
-  salvarSolicitacoesLocais(lerSolicitacoesLocais().filter(s => s.id !== reqId));
-  if (Array.isArray(solicitacoesNuvemCache)) {
-    solicitacoesNuvemCache = solicitacoesNuvemCache.filter(s => s.id !== reqId);
-  }
+  const restantes = lerSolicitacoesLocais().filter(r => r.id !== reqId);
+  salvarSolicitacoesLocais(restantes);
   if (typeof window.removerSolicitacaoNuvem === "function") {
     await window.removerSolicitacaoNuvem(reqId);
   }
-  fecharModalConfirmarRecusa();
   renderSolicitacoes();
+  fecharModalConfirmarRecusa();
 }
 
-async function renderTabelaUsuarios() {
-  const users = await initAuthStore();
-  const tbody = document.getElementById("tbody-usuarios");
-  if (!tbody) return;
-  tbody.innerHTML = users.map(u => `
-    <tr>
-      <td class="py-2.5 px-3 font-semibold">${u.name}</td>
-      <td class="py-2.5 px-3 font-mono">${u.login}</td>
-      <td class="py-2.5 px-3 uppercase font-bold">${u.role}</td>
-      <td class="py-2.5 px-3 text-gray-600">${u.role === "master" ? "Acesso Total" : (u.tabs || []).join(", ")}</td>
-      <td class="py-2.5 px-3 text-right">
-        ${u.login === "lucasb"
-          ? `<span class="text-gray-400">Protegido</span>`
-          : `<button type="button" onclick="excluirUsuario('${u.id}', '${u.login}', '${u.uid || ""}')" class="text-red-600 hover:underline font-semibold">Remover</button>`
-        }
-      </td>
-    </tr>
-  `).join("");
-  aplicarOrdenacaoTodasTabelas();
-}
 window.renderTabelaUsuarios = renderTabelaUsuarios;
 
 async function excluirUsuario(id, loginRef, uidRef) {
